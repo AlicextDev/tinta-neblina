@@ -1,0 +1,7 @@
+dist
+node_modules
+prototipos
+casos/**/docs/*.html
+package-lock.json
+test-results
+playwright-report

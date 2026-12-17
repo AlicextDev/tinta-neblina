@@ -1,0 +1,233 @@
+/* Estilos dos documentos do caso, vindos do protótipo. */
+.pg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.pg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(255, 250, 230, 0.25), transparent 60%),
+    radial-gradient(ellipse at 85% 90%, rgba(120, 70, 20, 0.22), transparent 55%);
+}
+.pg > div {
+  position: absolute;
+  inset: 0;
+}
+.d-bil {
+  background: #eee0bd;
+  padding: 18px 22px;
+  font:
+    17px/1.35 Kalam,
+    cursive;
+}
+.d-bil h3 {
+  margin: 0 0 6px;
+  font:
+    400 15px/1.2 'IM Fell English',
+    serif;
+  color: #5a3c1c;
+  border-bottom: 1px solid #b89a6a;
+  padding-bottom: 5px;
+}
+.d-bil p {
+  margin: 0 0 6px;
+}
+.wax {
+  position: absolute;
+  left: 20px;
+  bottom: 12px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, #d2463a, #8e1a12 70%);
+  display: grid;
+  place-items: center;
+  font:
+    700 17px 'IM Fell English',
+    serif;
+  color: #5c0f0a;
+}
+.d-pto {
+  background: #e9dfc5;
+  padding: 12px 14px;
+  font:
+    14px/1.3 'Cormorant Garamond',
+    serif;
+}
+.d-pto h4 {
+  margin: 0 0 6px;
+  text-align: center;
+  font:
+    400 17px 'IM Fell English',
+    serif;
+}
+.d-pto table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.d-pto th {
+  font:
+    italic 13px 'IM Fell English',
+    serif;
+  text-align: left;
+  border-bottom: 1px solid #8d7650;
+  padding: 2px 3px;
+}
+.d-pto td {
+  font:
+    14px/1.4 Kalam,
+    cursive;
+  border-bottom: 1px solid rgba(120, 100, 70, 0.4);
+  padding: 1px 3px;
+}
+.d-ing {
+  background: #d9c08c;
+  display: flex;
+  border: 1px solid #9c7c45;
+}
+.d-ing .m {
+  flex: 1;
+  padding: 10px 14px;
+  border-right: 2px dashed #8d6d3a;
+  text-align: center;
+}
+.d-ing .t {
+  font:
+    400 20px/1 'IM Fell English',
+    serif;
+  color: #5a1a12;
+}
+.d-ing .s {
+  font:
+    italic 14px/1.3 'IM Fell English',
+    serif;
+  margin-top: 3px;
+}
+.d-ing .st {
+  font:
+    700 15px/1.4 'Cormorant Garamond',
+    serif;
+  margin-top: 6px;
+}
+.d-ing .tiny {
+  font:
+    600 5.5px/1.2 'Cormorant Garamond',
+    serif;
+  margin-top: 4px;
+  color: #3a2812;
+}
+.d-ing .stub {
+  width: 58px;
+  display: grid;
+  place-items: center;
+  font:
+    700 13px/1.1 'Cormorant Garamond',
+    serif;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  color: #5a1a12;
+}
+.d-tav {
+  background: #f1e8d0;
+  padding: 14px 16px;
+  font:
+    15px/1.35 'Cormorant Garamond',
+    serif;
+}
+.d-tav h4,
+.d-ser h4,
+.d-apo h4 {
+  margin: 0;
+  text-align: center;
+  font:
+    400 19px/1.1 'IM Fell English',
+    serif;
+}
+.sub {
+  text-align: center;
+  font:
+    italic 12.5px/1.2 'IM Fell English',
+    serif;
+  color: #6a4a2a;
+  margin: 3px 0 8px;
+  border-bottom: 1px solid #b9a27a;
+  padding-bottom: 7px;
+}
+.ln {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font:
+    15px/1.6 Kalam,
+    cursive;
+}
+.tot {
+  border-top: 1px solid #b9a27a;
+  margin-top: 6px;
+  padding-top: 4px;
+  font-weight: 700;
+}
+.sig {
+  font:
+    700 24px/1 Kalam,
+    cursive;
+  color: #1f2a52;
+  transform: rotate(-5deg);
+  margin-top: 12px;
+}
+.d-ser {
+  background: #e4dccb;
+  padding: 14px 16px;
+  font:
+    15px/1.4 Kalam,
+    cursive;
+}
+.d-cob {
+  background: #f3ecdb;
+  padding: 18px 20px;
+  font:
+    16px/1.4 Kalam,
+    cursive;
+  color: #2a1a0e;
+}
+.d-cob .who {
+  text-align: right;
+  margin-top: 8px;
+}
+.d-apo {
+  background: #ebe3cf;
+  padding: 14px 18px;
+  font:
+    14px/1.4 'Cormorant Garamond',
+    serif;
+  border: 3px double #7a5a2a;
+}
+.d-apo .f {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px dotted #8d7650;
+  padding: 3px 0;
+}
+.d-apo b {
+  font-weight: 700;
+}
+.d-card {
+  background: #f1e6c6;
+  padding: 14px 16px;
+  font:
+    18px/1.3 Kalam,
+    cursive;
+}
+.d-card small {
+  display: block;
+  font:
+    italic 13px 'IM Fell English',
+    serif;
+  color: #6a4a2a;
+  margin-bottom: 4px;
+}

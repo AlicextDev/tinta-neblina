@@ -1,0 +1,13 @@
+{
+  "caso": "a1-c1-confeitaria-ashby",
+  "respostas": {
+    "quem": { "resposta": "julian", "provas": ["t-assinatura-taverna", "t-hora-taverna"] },
+    "como": { "resposta": "chave", "provas": ["t-copia-chave"] },
+    "porque": { "resposta": "divida", "provas": ["t-divida"] }
+  },
+  "deducoes": [
+    { "de": "t-data-peca", "para": "alibi:julian", "tipo": "contradiz" },
+    { "de": "t-saida-rose", "para": "alibi:rose", "tipo": "confirma" },
+    { "de": "t-cobertura", "para": "motivo:thomas", "tipo": "contradiz" }
+  ]
+}

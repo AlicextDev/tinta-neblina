@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tinta & Neblina — protótipo da mesa</title>
+<meta name="claude:search" content="Protótipo jogável da mesa de investigação de um jogo de detetive vitoriano. O jogador abre a pasta do caso, tira documentos dos escaninhos, arrasta e amplia papéis, recorta frases para um caderno, liga recortes num quadro de cortiça, usa uma lupa grande, consulta referências, quebra envelopes de dica e entrega um relatório de acusação que recebe nota em lupas. Luz de lampião, neblina na janela e poeira animadas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Cormorant+Garamond:wght@500;600;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#0b0806;overflow:hidden}
+body{font:16px/1.5 "Cormorant Garamond",Georgia,serif;color:#2a1a0e}
+#view{position:fixed;inset:0}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;background:#3d1d10 0 0/1280px 720px no-repeat;user-select:none;-webkit-user-select:none}
+#scene{position:absolute;inset:0;transition:transform 1.4s cubic-bezier(.22,1,.36,1),opacity 1.1s ease}
+#scene.intro{transform:scale(1.08) translateY(-18px);opacity:0}
+
+/* parede (fica atrás: desfocada e fria) */
+#wall{position:absolute;left:0;right:0;top:0;height:262px;filter:blur(1.6px) brightness(.6) saturate(.8);background:repeating-linear-gradient(90deg,rgba(255,230,170,.05) 0 16px,transparent 16px 46px),linear-gradient(#1d2a25,#121b17)}
+.board{position:absolute;left:1100px;top:18px;width:164px;height:170px;border:8px solid #4a2a16;background:radial-gradient(rgba(70,40,15,.35) 1px,transparent 1.5px) 0 0/7px 7px,#b78655}
+.board i{position:absolute;background:#e7d8b4}
+
+/* escrivaninha */
+#hutch{position:absolute;left:200px;top:16px;width:880px;height:240px;box-shadow:0 -6px 18px rgba(0,0,0,.5)}
+#hutch .top{position:absolute;left:-12px;right:-12px;top:0;height:22px;background:linear-gradient(#7a4426,#4a2413);border-radius:3px 3px 0 0}
+#hutch .lip{position:absolute;left:-12px;right:-12px;bottom:-8px;height:12px;background:linear-gradient(#a8693d,#5b2d18)}
+#grid{position:absolute;left:0;right:0;top:22px;bottom:0;background:linear-gradient(#3d1d10,#5b2d18);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;padding:10px 10px 14px}
+.cb{position:relative;display:block;width:100%;height:100%;padding:0;border:0;font:inherit;color:inherit;background:linear-gradient(#070302,#1e0d06 70%,#2c140a);box-shadow:inset 0 10px 14px rgba(0,0,0,.8);transition:box-shadow .2s,background .2s}
+button.cb{cursor:pointer}
+button.cb:hover,button.cb:focus-visible{outline:0;background:linear-gradient(#170a04,#2e160b 70%,#3a1c0e);box-shadow:inset 0 0 0 2px #e9c46a,0 0 18px rgba(255,200,110,.45)}
+button.cb:hover .it,button.cb:focus-visible .it{transform:translateY(5px) scale(1.06)}
+.cb.glow{box-shadow:inset 0 0 0 3px #ffd27a,0 0 24px rgba(255,200,110,.8)}
+.cb.lock{cursor:not-allowed;background:repeating-linear-gradient(90deg,transparent 0 18px,#2a2622 18px 22px),linear-gradient(#050201,#140904)}
+.cb.shake .it{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-4px) rotate(-6deg)}50%{transform:translateX(4px) rotate(5deg)}75%{transform:translateX(-2px)}}
+.it{position:absolute;left:0;right:0;top:6px;bottom:24px;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.tag{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);padding:2px 8px;border-radius:3px;background:linear-gradient(160deg,#e6c36a,#b88b35);font:13px/1.2 "IM Fell English",serif;color:#241502;white-space:nowrap}
+.tag.off{background:#8a7c60;color:#2a2216}
+.env{position:absolute;left:18px;right:18px;bottom:6px;height:46px;background:linear-gradient(160deg,transparent 48%,rgba(120,90,50,.45) 49% 51%,transparent 52%),linear-gradient(20deg,transparent 48%,rgba(120,90,50,.45) 49% 51%,transparent 52%),#e6d6b0}
+.denv{position:absolute;left:20px;right:20px;bottom:6px;height:46px;background:#e6d6b0}
+.seal{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#d2463a,#8e1a12 70%);display:grid;place-items:center;font:700 15px "IM Fell English",serif;color:#f3c9b8}
+.denv.used{background:#d9c8a0}
+.denv.used::before{content:"";position:absolute;left:0;right:0;top:-20px;height:22px;background:#cdbb92;clip-path:polygon(0 100%,50% 0,100% 100%)}
+.denv.used .seal{width:12px;height:12px;margin:-6px 0 0 -14px;font-size:0;box-shadow:12px 4px 0 -1px #8e1a12}
+
+/* tampo */
+#desk{position:absolute;left:0;right:0;top:256px;bottom:0}
+#desk::before{content:"";position:absolute;left:0;right:0;top:0;height:60px;background:linear-gradient(rgba(0,0,0,.7),transparent)}
+#desk::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;background:linear-gradient(#7a4426,#2a1209)}
+.obj{position:absolute;filter:drop-shadow(6px 10px 8px rgba(0,0,0,.55))}
+#watch{left:14px;top:14px;width:130px;height:148px}
+.hand-s{transform-origin:75px 100px;animation:tick 60s steps(60) infinite}
+@keyframes tick{to{transform:rotate(360deg)}}
+
+/* pasta */
+#folder{position:absolute;left:0;top:0;width:340px;height:240px;z-index:5;cursor:pointer;perspective:1100px;transition:transform .9s cubic-bezier(.22,1,.36,1);will-change:transform}
+#folder .back,#folder .cover{position:absolute;inset:0;border-radius:4px 10px 10px 4px}
+#folder .back{background:#b98d4f;box-shadow:0 14px 26px rgba(0,0,0,.6)}
+#folder .back::before{content:"";position:absolute;left:18px;top:-14px;width:120px;height:24px;border-radius:8px 8px 0 0;background:#b98d4f}
+#folder .cover{transform-origin:0 50%;transition:transform .75s cubic-bezier(.65,0,.35,1);transform-style:preserve-3d}
+#folder.open .cover{transform:rotateY(-176deg)}
+.face{position:absolute;inset:0;border-radius:inherit;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.f{background:linear-gradient(170deg,#d8ae6c,#c49656);box-shadow:inset 0 0 0 1px rgba(90,55,15,.35)}
+.face.i{background:#a77b40;transform:rotateY(180deg)}
+.label{position:absolute;left:34px;top:46px;right:34px;padding:12px 14px;background:#f2e7cc;border:1px solid #8c6a3a;font:600 17px/1.25 "Cormorant Garamond",serif}
+.label small{display:block;font:italic 14px "IM Fell English",serif;color:#6a4a2a}
+.stamp{position:absolute;right:26px;bottom:26px;padding:4px 10px;border:3px double #a3241b;color:#a3241b;font:700 18px/1 "Cormorant Garamond",serif;letter-spacing:.06em;transform:rotate(-9deg);opacity:.85}
+.ftip{position:absolute;left:0;right:0;bottom:-34px;text-align:center;font:italic 17px "IM Fell English",serif;color:#f1d9a6;text-shadow:0 1px 3px #000;transition:opacity .4s}
+#folder.open .ftip,#folder.parked .ftip{opacity:0}
+#folder.parked{cursor:default}
+
+/* papéis */
+.paper{position:absolute;left:0;top:0;will-change:transform;touch-action:none;cursor:grab;opacity:0;visibility:hidden;transition:opacity .25s}
+.paper.out{opacity:1;visibility:visible}
+.paper.drag{cursor:grabbing}
+.sh{position:absolute;inset:6px;border-radius:2px;box-shadow:0 8px 22px rgba(0,0,0,.65)}
+.pg{position:absolute;inset:0;overflow:hidden}
+.pg::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 30% 20%,rgba(255,250,230,.25),transparent 60%),radial-gradient(ellipse at 85% 90%,rgba(120,70,20,.22),transparent 55%)}
+.paper.glow .pg{animation:glow .9s ease-in-out infinite alternate}
+@keyframes glow{from{box-shadow:0 0 0 2px rgba(255,210,110,.5),0 0 10px rgba(255,200,100,.3)}to{box-shadow:0 0 0 4px #ffd27a,0 0 30px rgba(255,200,100,.85)}}
+.mark{background:rgba(255,214,80,.6);box-shadow:0 0 0 2px rgba(255,214,80,.6);border-radius:1px}
+.d-bil{background:#eee0bd;padding:18px 22px;font:17px/1.35 Kalam,cursive}
+.d-bil h3{margin:0 0 6px;font:400 15px/1.2 "IM Fell English",serif;color:#5a3c1c;border-bottom:1px solid #b89a6a;padding-bottom:5px}
+.d-bil p{margin:0 0 6px}
+.wax{position:absolute;left:20px;bottom:12px;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#d2463a,#8e1a12 70%);display:grid;place-items:center;font:700 17px "IM Fell English",serif;color:#5c0f0a}
+.d-pto{background:#e9dfc5;padding:12px 14px;font:14px/1.3 "Cormorant Garamond",serif}
+.d-pto h4{margin:0 0 6px;text-align:center;font:400 17px "IM Fell English",serif}
+.d-pto table{width:100%;border-collapse:collapse;font-size:13.5px}
+.d-pto th{font:italic 13px "IM Fell English",serif;text-align:left;border-bottom:1px solid #8d7650;padding:2px 3px}
+.d-pto td{font:14px/1.4 Kalam,cursive;border-bottom:1px solid rgba(120,100,70,.4);padding:1px 3px}
+.d-ing{background:#d9c08c;display:flex;border:1px solid #9c7c45}
+.d-ing .m{flex:1;padding:10px 14px;border-right:2px dashed #8d6d3a;text-align:center}
+.d-ing .t{font:400 20px/1 "IM Fell English",serif;color:#5a1a12}
+.d-ing .s{font:italic 14px/1.3 "IM Fell English",serif;margin-top:3px}
+.d-ing .st{font:700 15px/1.4 "Cormorant Garamond",serif;margin-top:6px}
+.d-ing .tiny{font:600 5.5px/1.2 "Cormorant Garamond",serif;margin-top:4px;color:#3a2812}
+.d-ing .stub{width:58px;display:grid;place-items:center;font:700 13px/1.1 "Cormorant Garamond",serif;writing-mode:vertical-rl;transform:rotate(180deg);color:#5a1a12}
+.d-tav{background:#f1e8d0;padding:14px 16px;font:15px/1.35 "Cormorant Garamond",serif}
+.d-tav h4,.d-ser h4,.d-apo h4{margin:0;text-align:center;font:400 19px/1.1 "IM Fell English",serif}
+.sub{text-align:center;font:italic 12.5px/1.2 "IM Fell English",serif;color:#6a4a2a;margin:3px 0 8px;border-bottom:1px solid #b9a27a;padding-bottom:7px}
+.ln{display:flex;justify-content:space-between;gap:8px;font:15px/1.6 Kalam,cursive}
+.tot{border-top:1px solid #b9a27a;margin-top:6px;padding-top:4px;font-weight:700}
+.sig{font:700 24px/1 Kalam,cursive;color:#1f2a52;transform:rotate(-5deg);margin-top:12px}
+.d-ser{background:#e4dccb;padding:14px 16px;font:15px/1.4 Kalam,cursive}
+.d-cob{background:#f3ecdb;padding:18px 20px;font:16px/1.4 Kalam,cursive;color:#2a1a0e}
+.d-cob .who{text-align:right;margin-top:8px}
+.d-apo{background:#ebe3cf;padding:14px 18px;font:14px/1.4 "Cormorant Garamond",serif;border:3px double #7a5a2a}
+.d-apo .f{display:flex;justify-content:space-between;border-bottom:1px dotted #8d7650;padding:3px 0}
+.d-apo b{font-weight:700}
+.d-card{background:#f1e6c6;padding:14px 16px;font:18px/1.3 Kalam,cursive}
+.d-card small{display:block;font:italic 13px "IM Fell English",serif;color:#6a4a2a;margin-bottom:4px}
+
+#backdrop{position:absolute;inset:0;background:rgba(6,3,1,.62);opacity:0;pointer-events:none;transition:opacity .35s;z-index:30}
+#backdrop.on{opacity:1;pointer-events:auto;cursor:zoom-out}
+#fx{position:absolute;left:0;top:0;pointer-events:none;z-index:50}
+
+/* lupa: 280 px */
+#lens{position:absolute;left:0;top:0;width:280px;height:280px;z-index:60;pointer-events:none;opacity:0;transition:opacity .18s;will-change:transform}
+#lens.on{opacity:1}
+#lens .handle{position:absolute;left:84%;top:84%;width:130px;height:30px;border-radius:99px;background:linear-gradient(#6a3d1c,#2e1a0b);transform:rotate(45deg);transform-origin:0 50%;box-shadow:0 6px 10px rgba(0,0,0,.5)}
+#lens .glass{position:absolute;inset:0;border-radius:50%;overflow:hidden;border:13px solid #b8903e;box-shadow:0 0 0 2px #5e4212,0 18px 34px rgba(0,0,0,.6),inset 0 0 30px rgba(0,0,0,.45);background:#3d1d10}
+#lens .glass::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.25),transparent 38%)}
+#lens .w{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+#lens .d{position:absolute;inset:0}
+
+/* fichas, referências, HUD */
+#tip{position:absolute;z-index:66;width:240px;padding:10px 12px;background:#f1e6c6;box-shadow:0 8px 18px rgba(0,0,0,.6);font:14px/1.3 "Cormorant Garamond",serif;color:#2a1a0e;pointer-events:none;opacity:0;transform:translateY(-4px);transition:opacity .15s,transform .15s}
+#tip.on{opacity:1;transform:none}
+#tip b{display:block;font:400 17px/1.15 "IM Fell English",serif;color:#5a1a12;margin-bottom:3px}
+#tip em{display:block;font-style:normal;font-weight:700;color:#8e1a12;margin-top:5px}
+#ref{position:absolute;left:50%;top:50%;width:600px;z-index:64;padding:24px 28px;background:#efe3c4;box-shadow:0 20px 40px rgba(0,0,0,.7);transform:translate(-50%,-46%) scale(.96);opacity:0;pointer-events:none;transition:opacity .25s,transform .35s cubic-bezier(.34,1.56,.64,1);font:16px/1.4 "Cormorant Garamond",serif}
+#ref.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+#ref h2{margin:0;font:400 28px/1.1 "IM Fell English",serif;color:#5a1a12}
+#ref .sub2{font:italic 16px "IM Fell English",serif;color:#6a4a2a;margin:2px 0 12px}
+#ref table{width:100%;border-collapse:collapse}
+#ref th{font:italic 15px "IM Fell English",serif;border-bottom:1px solid #8d7650;padding:4px}
+#ref td{text-align:center;padding:6px 4px;font:600 17px "Cormorant Garamond",serif;border-bottom:1px solid rgba(120,100,70,.3)}
+#ref .tt td{text-align:left}
+#ref .x{position:absolute;right:12px;top:10px;width:44px;height:44px;border:0;border-radius:50%;background:transparent;font:28px/1 "Cormorant Garamond",serif;color:#5a1a12;cursor:pointer}
+#ref .x:focus-visible{outline:2px solid #5a1a12}
+#ref .foot{margin-top:10px;font-size:15px;color:#4a3420}
+#rep{position:absolute;left:50%;top:50%;width:860px;max-height:690px;overflow:auto;z-index:64;padding:22px 30px 20px;background:#efe3c4;box-shadow:0 24px 50px rgba(0,0,0,.75);transform:translate(-50%,-46%) scale(.96);opacity:0;pointer-events:none;transition:opacity .25s,transform .35s cubic-bezier(.34,1.56,.64,1);font:16px/1.4 "Cormorant Garamond",serif;color:#2a1a0e}
+#rep.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+#rep h2{margin:0;font:400 30px/1.1 "IM Fell English",serif;color:#5a1a12}
+#rep .sub2{font:italic 16px "IM Fell English",serif;color:#6a4a2a;margin:2px 0 10px}
+#rep .x{position:absolute;right:12px;top:10px;width:44px;height:44px;border:0;border-radius:50%;background:transparent;font:28px/1 "Cormorant Garamond",serif;color:#5a1a12;cursor:pointer}
+.q{border-top:1px solid #b89a6a;padding:9px 0 8px}
+.q h3{margin:0 0 6px;font:400 19px/1.1 "IM Fell English",serif}
+.ops{display:flex;flex-wrap:wrap;gap:6px}
+.op{font:600 15px/1.15 "Cormorant Garamond",serif;color:#2a1a0e;background:#f7efd9;border:1.5px solid #a58a5a;border-radius:6px;padding:6px 12px;min-height:40px;cursor:pointer;text-align:left}
+.op small{display:block;font:italic 13px "IM Fell English",serif;color:#6a4a2a}
+.op:hover{background:#fff6df}
+.op[aria-pressed="true"]{background:#5a1a12;border-color:#5a1a12;color:#f7e7c4}
+.op[aria-pressed="true"] small{color:#e8cfa0}
+.op:focus-visible{outline:2px solid #5a1a12;outline-offset:2px}
+.pr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.pr>span{font:italic 14px "IM Fell English",serif;color:#6a4a2a;margin-right:2px}
+.pr .op{font-size:14px;min-height:34px;padding:4px 10px;background:#ece1c3}
+.pr .op[aria-pressed="true"]{background:#2c3b52;border-color:#2c3b52;color:#f3ead2}
+.rf{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #b89a6a;padding-top:12px;margin-top:4px}
+.rf .msg{font:italic 16px/1.3 "IM Fell English",serif;color:#8e1a12}
+.sign{font:700 17px "Cormorant Garamond",serif;color:#f7e7c4;background:#8e1a12;border:0;border-radius:6px;padding:10px 20px;min-height:44px;cursor:pointer;white-space:nowrap}
+.sign:disabled{background:#a99a80;cursor:not-allowed}
+.sign:focus-visible{outline:2px solid #2a1a0e;outline-offset:2px}
+.sign.alt{background:#2c3b52}
+.lupas{display:flex;gap:8px;margin:6px 0 4px}
+.lupas svg{width:46px;height:46px}
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:6px}
+.res table{width:100%;border-collapse:collapse;font-size:15px}
+.res td{padding:4px 2px;border-bottom:1px solid rgba(120,100,70,.35)}
+.res td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.res tr.t td{border-top:2px solid #5a3c1c;border-bottom:0;font-size:17px}
+.res .cmt{font:17px/1.35 Kalam,cursive;background:#f7efd9;padding:10px 12px;border-left:0;margin:0 0 10px}
+.res ol{margin:0;padding-left:20px;font-size:15px}
+.res li{margin-bottom:4px}
+.stampE{position:absolute;right:40px;top:26px;padding:4px 14px;border:4px double #8e1a12;color:#8e1a12;font:700 24px "Cormorant Garamond",serif;letter-spacing:.08em;transform:rotate(-10deg);opacity:.85}
+#bAcc{background:#a3241b!important;color:#f7e7c4!important}
+#bAcc:hover{background:#c0392b!important}
+#bAcc:disabled{background:#6b5a48!important;color:#cdbb98!important;cursor:not-allowed}
+#hud{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:70;display:flex;gap:8px;align-items:center;padding:6px 8px 6px 16px;border-radius:999px;background:rgba(16,9,5,.8);color:#ead6ad;font:14px/1.2 "Cormorant Garamond",serif;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+#hud kbd{font:600 12px "Cormorant Garamond",serif;border:1px solid #8a6a3a;border-radius:4px;padding:0 4px}
+#hud button{font:600 14px "Cormorant Garamond",serif;color:#2a1a0e;background:#d9b46a;border:0;border-radius:999px;padding:7px 14px;min-height:34px;cursor:pointer}
+#hud button:hover{background:#ecc97e}
+#hud button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#score{font:700 15px "Cormorant Garamond",serif;color:#f3d48a;padding:0 6px}
+#fps{font:600 12px ui-monospace,monospace;color:#9fd18b;width:50px;text-align:right;padding-right:6px}
+#note{position:absolute;left:14px;top:226px;z-index:70;font:italic 13px "IM Fell English",serif;color:rgba(240,215,170,.6)}
+#rot{display:none;position:fixed;left:0;right:0;bottom:0;padding:10px;text-align:center;font:14px "Cormorant Garamond",serif;color:#ead6ad;background:#1a100a}
+@media (orientation:portrait) and (max-width:700px){#rot{display:block}}
+@media (prefers-reduced-motion:reduce){#scene,#folder,#folder .cover,.paper,#backdrop,.it,#ref,#tip,#nb,#quadro,#toast{transition-duration:.01s!important}.hand-s,.paper.glow .pg{animation:none}}
+
+/* ler e recortar */
+.paper.zoomed{cursor:text}
+.paper.zoomed .pg{user-select:text;-webkit-user-select:text}
+.pg ::selection{background:rgba(70,120,200,.35)}
+.flash{animation:flash 1.5s ease-out 2}
+@keyframes flash{0%{background:rgba(255,214,80,.95);box-shadow:0 0 0 3px rgba(255,214,80,.95)}100%{background:transparent;box-shadow:0 0 0 3px transparent}}
+#cut{position:absolute;z-index:66;display:none;gap:6px;padding:6px;background:#1c120a;border:1px solid #6a4a22;border-radius:8px;box-shadow:0 10px 20px rgba(0,0,0,.6)}
+#cut.on{display:flex}
+#cut button{font:600 15px "Cormorant Garamond",serif;border:0;border-radius:5px;padding:6px 12px;min-height:36px;cursor:pointer;background:transparent;color:#e9dcb6}
+#cut button.go{background:#d9b46a;color:#2a1a0e}
+#cut button:focus-visible{outline:2px solid #fff}
+#zhint{position:absolute;left:0;width:984px;bottom:72px;text-align:center;z-index:47;font:italic 18px "IM Fell English",serif;color:#f1d9a6;text-shadow:0 1px 3px #000;opacity:0;transition:opacity .3s;pointer-events:none}
+#zhint.on{opacity:1}
+#toast{position:absolute;left:492px;top:276px;transform:translate(-50%,-8px);z-index:74;padding:8px 16px;background:#1c120a;color:#f3d48a;border:1px solid #6a4a22;border-radius:6px;font:600 16px "Cormorant Garamond",serif;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.fly{position:absolute;left:0;top:0;z-index:68;width:230px;background:#fbf3dc;padding:6px 10px;font:15px/1.25 "Cormorant Garamond",serif;color:#2a1a0e;box-shadow:0 12px 22px rgba(0,0,0,.6);pointer-events:none}
+
+/* caderno na lateral */
+#nb{position:absolute;left:984px;top:266px;width:296px;height:394px;z-index:52;display:flex;transition:transform .45s cubic-bezier(.22,1,.36,1);filter:drop-shadow(-8px 12px 14px rgba(0,0,0,.6))}
+#nb.closed{transform:translateX(258px)}
+#nbTab{flex:0 0 38px;border:0;border-radius:0 8px 8px 0;background:linear-gradient(270deg,#6a3a1c,#3b2112);color:#efd9a6;font:400 17px "IM Fell English",serif;writing-mode:vertical-rl;transform:rotate(180deg);cursor:pointer;letter-spacing:.1em;padding:0}
+#nbTab:hover{color:#fff1cc}
+#nbTab:focus-visible{outline:2px solid #f3d48a;outline-offset:-5px}
+.nbIn{flex:1;min-width:0;display:flex;flex-direction:column;background:#3b2112;padding:8px 0 10px 6px}
+.nbTabs{display:flex;gap:3px;padding-left:4px}
+.nbTabs button{font:600 14px "Cormorant Garamond",serif;border:0;border-radius:6px 6px 0 0;padding:3px 9px;background:#b9a57c;color:#3a2412;cursor:pointer;min-height:30px}
+.nbTabs button[aria-selected="true"]{background:#f3e8cb;color:#5a1a12}
+.nbTabs button:focus-visible{outline:2px solid #f3d48a}
+.nbPage{flex:1;min-height:0;overflow:auto;background:linear-gradient(90deg,transparent 22px,rgba(179,22,26,.4) 22px 23.5px,transparent 23.5px),repeating-linear-gradient(transparent 0 25px,rgba(60,90,140,.2) 25px 26px),#f3e8cb;background-attachment:local;border-radius:3px 0 0 3px;padding:8px 10px 10px 30px;box-shadow:inset -12px 0 16px rgba(80,50,20,.2);overscroll-behavior:contain}
+.nbPage h3{margin:0 0 6px;font:400 21px/1.2 "IM Fell English",serif;color:#5a1a12}
+.empty{font:italic 15px/1.35 "Cormorant Garamond",serif;color:#5a3a1a;margin:0}
+.clipw{filter:drop-shadow(0 2px 2px rgba(0,0,0,.28));margin:0 0 9px}
+.clip{position:relative;background:#fbf3dc;padding:6px 26px 5px 10px;font:15px/1.25 "Cormorant Garamond",serif;color:#2a1a0e;clip-path:polygon(0 5%,2% 0,30% 4%,60% 0,98% 3%,100% 0,99% 50%,100% 96%,70% 100%,40% 96%,3% 100%,0 95%,1% 50%)}
+.clip .src{display:inline;border:0;background:none;padding:0;font:italic 13.5px "Cormorant Garamond",serif;color:#7a4a1a;cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px}
+.clip .src:focus-visible{outline:2px solid #5a1a12}
+.clip .del{position:absolute;right:1px;top:1px;width:24px;height:24px;border:0;background:none;color:#8a6a3a;font:18px/1 "Cormorant Garamond",serif;cursor:pointer}
+.clip .del:focus-visible{outline:2px solid #5a1a12}
+.clip.new{animation:newc 1.6s ease-out}
+@keyframes newc{0%{background:#ffe39a}100%{background:#fbf3dc}}
+.clipw.used{opacity:.42}
+#nb.repmode .clip{cursor:grab;touch-action:none}
+.sus{border-bottom:1px solid rgba(90,60,30,.25);padding:5px 0 8px;font:14.5px/1.3 "Cormorant Garamond",serif}
+.sus b{display:block;font:400 19px/1.15 "IM Fell English",serif}
+.sus i{display:block;color:#6a4a2a}
+#notes{display:block;width:100%;height:100%;min-height:290px;border:0;background:transparent;resize:none;font:16px/26px Kalam,cursive;color:#1f2f52;padding:0;margin-top:-1px;user-select:text;-webkit-user-select:text;outline:0}
+#bBoard{margin:8px 10px 0 4px;font:600 15px "Cormorant Garamond",serif;border:0;border-radius:6px;padding:7px 10px;background:#d9b46a;color:#2a1a0e;cursor:pointer;min-height:36px}
+#bBoard:hover{background:#ecc97e}
+#bBoard:focus-visible{outline:2px solid #fff}
+.boardHit{position:absolute;left:1092px;top:10px;width:180px;height:186px;z-index:3;border:0;background:transparent;cursor:pointer;border-radius:4px}
+.boardHit:hover,.boardHit:focus-visible{box-shadow:0 0 0 2px #e9c46a,0 0 18px rgba(255,200,110,.45);outline:0}
+
+/* prova = recorte */
+.slot{flex:1;min-height:44px;display:flex;align-items:center;gap:8px;padding:6px 10px;border:2px dashed rgba(122,90,30,.55);border-radius:5px;font:italic 15px "Cormorant Garamond",serif;color:#6a4a2a;cursor:pointer;background:transparent;text-align:left}
+.slot:hover,.slot:focus-visible{background:rgba(232,190,90,.12);outline:0;border-color:#8a6a3a}
+.slot.over{border-color:#b8903e;background:rgba(232,190,90,.28);box-shadow:0 0 16px rgba(232,190,90,.6)}
+.slot.full{border-style:solid;border-color:#2c3b52;background:#fbf3dc;font-style:normal;color:#2a1a0e}
+.slot.full small{display:block;font:italic 13px "Cormorant Garamond",serif;color:#7a4a1a}
+.plist{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0 70px}
+.plist .op{font-size:14px;min-height:34px;padding:4px 10px;background:#fbf3dc;max-width:260px}
+.ded{margin:8px 0 0;padding:0;list-style:none;font-size:15px}
+.ded li{margin:0 0 3px}
+
+/* quadro de conexões */
+#quadro{position:absolute;inset:0;z-index:72;background:#3b2112;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+#quadro.on{opacity:1;visibility:visible}
+#cork{position:absolute;inset:14px;background:radial-gradient(rgba(70,40,15,.35) 1px,transparent 1.6px) 0 0/7px 7px,radial-gradient(rgba(255,220,170,.18) 1px,transparent 1.6px) 3px 4px/9px 9px,linear-gradient(135deg,#bb8c5a,#a2733f);box-shadow:inset 0 0 40px rgba(40,20,5,.6);overflow:hidden}
+.qs{position:absolute;top:16px;width:250px;height:112px;background:#f1e6c6;box-shadow:0 6px 14px rgba(0,0,0,.45);padding:12px 10px 10px 92px}
+.qs .ph{position:absolute;left:10px;top:10px;width:70px;height:92px;border:4px solid #f8f0dc;background:radial-gradient(17px 20px at 50% 36%,#5a4a3a 98%,transparent),radial-gradient(36px 30px at 50% 106%,#4a3a2c 98%,transparent),linear-gradient(#c9b48c,#9c8458)}
+.qs b{display:block;font:400 21px/1.1 "IM Fell English",serif}
+.qs i{display:block;font:italic 14px/1.2 "Cormorant Garamond",serif;color:#6a4a22;margin-top:4px}
+.qt,.qc{position:absolute;text-align:left;cursor:pointer;color:#2a1a0e;border:0}
+.qt{top:140px;width:122px;min-height:46px;padding:5px 8px;background:#e9dcb6;box-shadow:0 4px 8px rgba(0,0,0,.4);font:14px/1.15 "Cormorant Garamond",serif}
+.qt b{display:block}
+.qc{width:200px;padding:14px 10px 6px;background:#f2e7c8;box-shadow:0 4px 9px rgba(0,0,0,.4);font:15px/1.22 "Cormorant Garamond",serif;touch-action:none;cursor:grab}
+.qc.mv{cursor:grabbing;box-shadow:0 14px 22px rgba(0,0,0,.5);z-index:2}
+.qc small{display:block;margin-top:3px;font:italic 13px "Cormorant Garamond",serif;color:#7a4a1a}
+.qt.sel,.qc.sel{box-shadow:0 0 0 3px #e8c070,0 0 22px rgba(232,192,112,.95)}
+.qt:focus-visible,.qc:focus-visible{outline:3px solid #2c3b52;outline-offset:2px}
+.pinD{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffb3a0,#b3161a 55%,#5a0808);box-shadow:1px 3px 3px rgba(0,0,0,.5);pointer-events:none;z-index:3}
+#qsvg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:1}
+#qlab{position:absolute;inset:0;pointer-events:none;z-index:4}
+.ql{position:absolute;transform:translate(-50%,-50%) rotate(-4deg);padding:2px 8px;background:#f6edd4;border:1.5px solid;font:700 14px "Cormorant Garamond",serif;cursor:pointer;box-shadow:0 2px 4px rgba(0,0,0,.4);white-space:nowrap;pointer-events:auto}
+.ql:hover::after,.ql:focus-visible::after{content:" · desfazer";font-weight:500;font-style:italic}
+.ql:focus-visible{outline:2px solid #2c3b52}
+#qpick{position:absolute;z-index:6;display:none;width:186px;padding:10px;background:#1c120a;border:1px solid #6a4a22;border-radius:8px;box-shadow:0 12px 24px rgba(0,0,0,.6);color:#e9dcb6}
+#qpick.on{display:block}
+#qpick p{margin:0 0 6px;font:italic 15px/1.2 "Cormorant Garamond",serif;color:#c8b48a}
+#qpick p+p,#qpick button+p{margin:6px 0 0}
+#qpick button{display:block;width:100%;text-align:left;font:600 16px "Cormorant Garamond",serif;border:0;border-radius:4px;padding:6px 8px;min-height:34px;background:transparent;color:#e9dcb6;cursor:pointer}
+#qpick button:hover,#qpick button:focus-visible{background:#b3161a;color:#fff;outline:0}
+#qbar{position:absolute;left:12px;bottom:10px;right:220px;display:flex;align-items:center;gap:16px;z-index:5;pointer-events:none}
+#qbar>*{pointer-events:auto}
+.qleg{display:flex;gap:16px;align-items:center;padding:6px 14px;background:rgba(28,18,10,.9);border-radius:6px;color:#e9dcb6;font:15px "Cormorant Garamond",serif}
+.qleg i{display:inline-block;width:26px;vertical-align:middle;margin-right:4px}
+.qleg em{color:#d9c49a}
+#qcount{margin-left:auto;padding:6px 12px;background:rgba(28,18,10,.9);border-radius:6px;color:#f3d48a;font:700 15px "Cormorant Garamond",serif}
+#qclose{font:600 15px "Cormorant Garamond",serif;border:0;border-radius:999px;padding:8px 16px;min-height:38px;background:#d9b46a;color:#2a1a0e;cursor:pointer}
+#qclose:focus-visible{outline:2px solid #fff}
+#qhelp{position:absolute;left:1058px;right:12px;top:14px;margin:0;font:italic 15px/1.28 "Cormorant Garamond",serif;color:#2a1a0e;background:rgba(246,237,212,.82);padding:8px 12px;box-shadow:0 3px 8px rgba(0,0,0,.3);transform:rotate(1deg)}
+#qempty{position:absolute;left:50%;top:420px;transform:translateX(-50%);font:italic 19px "IM Fell English",serif;color:#2a1a0e;background:rgba(246,237,212,.85);padding:10px 18px}
+</style>
+</head>
+<body>
+<div id="view">
+<div id="stage">
+ <div id="scene" class="intro">
+  <div id="wall" aria-hidden="true">
+   <div class="board"><i style="left:10px;top:10px;width:50px;height:66px;transform:rotate(-3deg)"></i><i style="left:76px;top:20px;width:50px;height:66px;transform:rotate(3deg)"></i><i style="left:20px;top:92px;width:60px;height:50px;background:#f1e6c6"></i><i style="left:30px;top:22px;width:84px;height:2px;background:#b3161a;transform:rotate(10deg);transform-origin:0 0"></i></div>
+  </div>
+  <button id="boardHit" class="boardHit" type="button" aria-label="Quadro de cortiça: abrir o quadro de conexões"></button>
+  <div id="hutch"><div class="top"></div><div id="grid"></div><div class="lip"></div></div>
+  <div id="desk">
+   <svg class="obj" id="watch" viewBox="0 0 150 170" aria-hidden="true">
+    <path d="M75 8c-14 0-18 10-18 14" stroke="#b38b3e" stroke-width="5" fill="none"/>
+    <rect x="67" y="18" width="16" height="16" rx="3" fill="#c9a24d"/>
+    <circle cx="75" cy="100" r="64" fill="#b38b3e"/><circle cx="75" cy="100" r="56" fill="#f3ead2" stroke="#7a5a1e" stroke-width="2"/>
+    <g stroke="#2a1a0e" stroke-width="2.5"><path d="M75 48v8M75 144v8M23 100h8M119 100h8"/></g>
+    <path d="M75 100L75 66" stroke="#2a1a0e" stroke-width="3.5" stroke-linecap="round"/><path d="M75 100L104 116" stroke="#2a1a0e" stroke-width="2.5" stroke-linecap="round"/>
+    <g class="hand-s"><path d="M75 112V52" stroke="#a3241b" stroke-width="1.3"/></g><circle cx="75" cy="100" r="3.5" fill="#2a1a0e"/>
+   </svg>
+  </div>
+  <div id="folder" role="button" tabindex="0" aria-label="Abrir a pasta do caso">
+   <div class="back"></div>
+   <div class="cover"><div class="face f"><div class="label">Caso nº 1 — Confeitaria Ashby<small>Furto de £32 do cofre · 8 de março de 1889</small></div><div class="stamp">CONFIDENCIAL</div></div><div class="face i"></div></div>
+   <div class="ftip">Clique na pasta para abrir o caso</div>
+  </div>
+  <div id="papers"></div>
+  <div id="backdrop"></div>
+ </div>
+ <div id="lens"><div class="handle"></div><div class="glass"><div class="w"><div class="d"></div></div></div></div>
+ <div id="tip"></div>
+ <div id="rep" role="dialog" aria-modal="true" aria-labelledby="repT"></div>
+ <div id="ref" role="dialog" aria-modal="true" aria-labelledby="refT"><button class="x" type="button" aria-label="Fechar">×</button><div id="refBody"></div></div>
+ <aside id="nb" aria-label="Caderno"><button id="nbTab" type="button" aria-expanded="true" aria-controls="nbIn">Fechar caderno</button><div class="nbIn" id="nbIn"><div class="nbTabs" role="tablist"><button type="button" role="tab" data-tab="rec">Recortes</button><button type="button" role="tab" data-tab="sus">Suspeitos</button><button type="button" role="tab" data-tab="not">Notas</button></div><div class="nbPage" id="nbPage" role="tabpanel"></div><button id="bBoard" type="button">Abrir o quadro de conexões</button></div></aside>
+ <div id="cut" role="toolbar" aria-label="Recortar trecho"><button id="cutGo" class="go" type="button">✂ Recortar para o caderno</button><button id="cutNo" type="button">Cancelar</button></div>
+ <div id="zhint">Selecione uma frase com o mouse para recortá-la</div>
+ <div id="toast" role="status" aria-live="polite"></div>
+ <div id="quadro" role="dialog" aria-modal="true" aria-label="Quadro de conexões"><div id="cork"><div id="qpick" role="menu"></div></div><button id="qclose" type="button" style="position:absolute;right:28px;bottom:24px;z-index:7">← Voltar à mesa · Esc</button></div>
+ <div id="note">Protótipo com o caso 1 de exemplo</div>
+ <div id="hud">
+  <span>Arraste · clique duplo lê e recorta · <kbd>Shift</kbd> lupa · <kbd>C</kbd> caderno · <kbd>Q</kbd> quadro</span>
+  <span id="score">Relatório: 100%</span>
+  <button id="bAcc" type="button" disabled>Fazer acusação</button>
+  <button id="bArr" type="button">Arrumar</button>
+  <button id="bReset" type="button">Recomeçar</button>
+  <button id="bSom" type="button" aria-pressed="true">Som: ligado</button>
+  <span id="fps">— fps</span>
+ </div>
+</div>
+</div>
+<div id="rot">Gire o aparelho: a mesa foi feita para tela deitada.</div>
+
+<script src="https://cdn.jsdelivr.net/npm/pixi.js@7.4.2/dist/pixi.min.js"></script>
+<script>
+{
+const W=1280,H=720,DESK=262;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=s=>document.querySelector(s);
+const stage=$('#stage'),scene=$('#scene'),folder=$('#folder'),papersEl=$('#papers'),backdrop=$('#backdrop'),lens=$('#lens'),lensW=lens.querySelector('.w'),grid=$('#grid'),tip=$('#tip'),ref=$('#ref'),refBody=$('#refBody'),scoreEl=$('#score');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ---------- mogno gerado uma vez ---------- */
+const bg=(()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
+ const lg=g.createLinearGradient(0,0,0,H);lg.addColorStop(0,'#5b2d18');lg.addColorStop(.6,'#4a2413');lg.addColorStop(1,'#34180c');g.fillStyle=lg;g.fillRect(0,0,W,H);
+ for(let i=0;i<1100;i++){const y=rnd()*H,a=rnd()*.09+.02,lw=rnd()*1.6+.3,f=rnd()*.01+.002,amp=rnd()*4+1,ph=rnd()*9;
+  g.strokeStyle=rnd()<.6?`rgba(20,7,2,${a})`:`rgba(170,90,50,${a*.8})`;g.lineWidth=lw;g.beginPath();
+  for(let x=-10;x<=W+10;x+=20){const yy=y+Math.sin(x*f+ph)*amp;x<0?g.moveTo(x,yy):g.lineTo(x,yy)}g.stroke()}
+ for(let y=DESK+128;y<H;y+=142){g.fillStyle='rgba(10,3,0,.45)';g.fillRect(0,y,W,2)}
+ return c.toDataURL('image/jpeg',.86)})();
+stage.style.backgroundImage=`url(${bg})`;lensW.querySelector('.d').style.background=`url(${bg}) 0 0/1280px 720px`;
+
+/* ---------- escala do palco ---------- */
+let K=1,rect={left:0,top:0};var fx=null;
+function fit(){K=Math.min(innerWidth/W,innerHeight/H);const x=(innerWidth-W*K)/2,y=(innerHeight-H*K)/2;stage.style.transform=`translate(${x}px,${y}px) scale(${K})`;rect={left:x,top:y};if(fx)fx.res()}
+const toStage=e=>[(e.clientX-rect.left)/K,(e.clientY-rect.top)/K];
+
+/* ---------- som sintetizado ---------- */
+const snd=(()=>{let ctx,master,noise,on=true;
+ function init(){if(ctx)return;try{ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=.9;master.connect(ctx.destination);
+  noise=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const s=ctx.createBufferSource();s.buffer=noise;s.loop=true;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=700;const amb=ctx.createGain();amb.gain.value=.022;s.connect(lp).connect(amb).connect(master);s.start();
+  setInterval(()=>{if(on&&ctx.state==='running')burst(.012,4200,6,.035)},1000)}catch(e){ctx=null}}
+ function burst(dur,f,q,vol,rate=1){if(!ctx||!on)return;const t=ctx.currentTime,s=ctx.createBufferSource();s.buffer=noise;s.playbackRate.value=rate;const b=ctx.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=q;const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(b).connect(g).connect(master);s.start(t,Math.random()*1.5);s.stop(t+dur+.05)}
+ function tone(f0,f1,dur,vol,type='sine'){if(!ctx||!on)return;const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur+.04);o.connect(g).connect(master);o.start(t);o.stop(t+dur+.06)}
+ return{init,resume(){init();ctx&&ctx.state!=='running'&&ctx.resume().catch(()=>{})},
+  pick(){burst(.14,2600+Math.random()*900,.9,.32,1+Math.random()*.3)},
+  drop(v){const a=clamp(v/1600,.15,1);burst(.1+a*.12,1700,.7,.18+a*.3);tone(120,45,.12,.08+a*.18)},
+  folder(){burst(.55,1200,.6,.35,.7);setTimeout(()=>burst(.3,2200,.8,.25),180)},
+  seal(){burst(.05,3200,3,.5,1.4);setTimeout(()=>burst(.08,1800,2,.4),70);tone(220,90,.08,.15,'triangle')},
+  lock(){tone(160,70,.09,.25,'square');setTimeout(()=>burst(.03,5000,8,.3),60)},
+  brass(){tone(880,860,.25,.05,'triangle')},
+  toggle(){on=!on;if(master)master.gain.value=on?.9:0;return on}}})();
+
+/* ---------- o caso 1 (dados) ---------- */
+const DOCS=[
+ {id:'doc-bilhete',name:'Bilhete do inspetor',w:290,h:250,home:[300,420,-4],html:`<div class="pg d-bil"><h3>Gabinete de Exame de Papéis — urgente</h3><p>Sumiram £32 do cofre da Confeitaria Ashby, sexta, 8 de março, <span data-t="t-janela">entre 20h e 23h</span>.</p><p>Cofre aberto com chave. Nada arrombado.</p><p style="text-align:right">Quero o relatório até as 8h.<br>— O Inspetor</p><div class="wax">G</div></div>`},
+ {id:'doc-ponto',name:'Livro de ponto',w:270,h:206,home:[610,395,3],html:`<div class="pg d-pto"><h4>Livro de ponto · Confeitaria Ashby</h4><div style="text-align:center;font:italic 13px 'IM Fell English',serif;margin:-4px 0 4px">Sexta-feira, 8 de março de 1889</div><table><tr><th>Nome</th><th>Entrada</th><th>Saída</th></tr><tr><td>Rose Hale</td><td>8h02</td><td><span data-t="t-saida-rose">19h05</span></td></tr><tr><td>Peter Moss</td><td>7h55</td><td>18h30</td></tr><tr><td>Edith Crowe</td><td>9h10</td><td>17h00</td></tr></table></div>`},
+ {id:'doc-ingresso',name:'Ingresso do teatro',w:286,h:124,home:[850,345,7],html:`<div class="pg d-ing"><div class="m"><div class="t">Teatro Alcyone</div><div class="s">Brighton · <i>A Dama do Farol</i>, drama em 3 atos</div><div class="st">Plateia · Fila F · Lugar 12</div><div class="tiny">Válido apenas para a sessão de <span data-t="t-data-peca">sábado, 9 de março de 1889</span>, às 19h30. Não reembolsável.</div></div><div class="stub">Nº 0417</div></div>`},
+ {id:'doc-taverna',name:'Conta da taverna',w:214,h:296,spot:[400,575,-6],html:`<div class="pg d-tav"><h4>Taverna do Ganso Cinzento</h4><div class="sub">Rua da Ferradura, 14 · vizinha à confeitaria</div><div class="ln"><span>2 canecas de cerveja</span><span>8d</span></div><div class="ln"><span>Torta de carne</span><span>1s</span></div><div class="ln tot"><span>Total</span><span>1s 8d</span></div><div style="margin-top:10px;font:14px/1.3 Kalam,cursive"><span data-t="t-hora-taverna">Sexta, 8 de março · 21h15</span><br>pago na conta da casa</div><div class="sig" data-t="t-assinatura-taverna">J. Ashby</div><div style="font:italic 12.5px 'IM Fell English',serif;color:#6a4a2a;border-top:1px solid #b9a27a;margin-top:2px;width:70%">assinatura do cliente</div></div>`},
+ {id:'doc-serralheiro',name:'Recibo do serralheiro',w:250,h:190,spot:[640,615,4],html:`<div class="pg d-ser"><h4>Pell &amp; Filho, fechaduras</h4><div class="sub">Rua do Arsenal, 3</div><div>1º de março de 1889</div><div class="ln"><span data-t="t-copia-chave">Cópia de chave de cofre</span><span>3s 6d</span></div><div style="margin-top:6px">Retirada por: <b style="font-size:20px">J.</b></div></div>`},
+ {id:'doc-cobranca',name:'Carta de cobrança',w:270,h:200,spot:[850,595,-4],html:`<div class="pg d-cob"><div>Sr. Julian Ashby,</div><div style="margin-top:6px">lembro-lhe que <span data-t="t-divida">as £30 vencem na segunda-feira, 11 de março</span>. Não me faça ir buscá-las.</div><div class="who">— H. Crane, empréstimos</div></div>`},
+ {id:'doc-apolice',name:'Apólice de seguro',w:250,h:200,spot:[770,480,6],html:`<div class="pg d-apo"><h4>Seguros Âncora</h4><div class="sub">Apólice nº 7731</div><div class="f"><span>Segurado</span><b>Thomas Ashby</b></div><div class="f"><span>Bem</span><b>Confeitaria Ashby</b></div><div class="f"><span>Furto</span><b data-t="t-cobertura">no máximo £20</b></div><div class="f"><span>Validade</span><b>até dez. de 1889</b></div></div>`},
+ {id:'card',name:'Pergunta do inspetor',w:230,h:120,spot:[200,560,-4],html:`<div class="pg d-card"><small>Dica 3 · Pergunta do inspetor</small>Em que dia foi mesmo a peça?</div>`}];
+
+const HINTS=[{n:1,name:'Olhar',cost:5,txt:'Mostra qual documento merece mais atenção.'},{n:2,name:'Foco',cost:10,txt:'Destaca o trecho do documento onde está a pista.'},{n:3,name:'Pergunta',cost:20,txt:'O inspetor faz uma pergunta que guia o raciocínio.'}];
+const CUB=[
+ {k:'doc',docs:['doc-taverna'],label:'Documento 4'},{k:'doc',docs:['doc-serralheiro'],label:'Documento 5'},{k:'doc',docs:['doc-cobranca','doc-apolice'],label:'Documentos 6 e 7'},
+ {k:'ink'},{k:'alm',label:'Almanaque 1889'},{k:'trem',label:'Horário de trens'},
+ {k:'dica',h:0},{k:'dica',h:1},{k:'dica',h:2},{k:'lupa'},{k:'uv'},{k:'cartas'}];
+
+/* ---------- estado ---------- */
+const st={opened:false,parked:false,used:[],lens:false,tries:0,done:null};
+const inCub=CUB.map(c=>c.docs?[...c.docs]:null);
+
+/* ---------- escaninhos ---------- */
+function cubHTML(c,i){
+ const tag=(t,off)=>`<span class="tag${off?' off':''}">${t}</span>`;
+ if(c.k==='doc'){const left=inCub[i].length;return `<span class="it">${left>1?'<span class="env" style="transform:rotate(4deg) translateY(-6px);background-color:#d8c69e"></span>':''}${left?'<span class="env" style="transform:rotate(-3deg)"></span>':''}</span>${tag(left?(left>1?c.label:(c.docs.length>1?'Documento 7':c.label)):'Examinado',!left)}`}
+ if(c.k==='ink')return `<span class="it"><span style="position:absolute;left:30px;bottom:0;width:34px;height:40px;border-radius:6px 6px 3px 3px;background:linear-gradient(90deg,#142028,#2c3e4a,#142028)"></span><span style="position:absolute;left:40px;bottom:38px;width:80px;height:6px;border-radius:0 50% 50% 0;background:#efe6d2;transform:rotate(-38deg);transform-origin:0 50%"></span><span style="position:absolute;left:86px;bottom:0;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#d2463a,#8e1a12 70%)"></span></span>`;
+ if(c.k==='alm')return `<span class="it"><span style="position:absolute;left:12px;right:12px;bottom:4px;height:34px;border-radius:2px;background:linear-gradient(#7a2a22,#561a14);box-shadow:inset 0 0 0 2px rgba(201,162,77,.6);display:grid;place-items:center;font:13px/1 'IM Fell English',serif;color:#f0d58c">Almanaque 1889</span></span>${tag('Referência')}`;
+ if(c.k==='trem')return `<span class="it"><span style="position:absolute;left:16px;right:16px;bottom:0;height:50px;background:repeating-linear-gradient(180deg,transparent 0 9px,rgba(60,40,20,.35) 9px 10px),repeating-linear-gradient(90deg,transparent 0 24px,rgba(60,40,20,.35) 24px 25px),#efe3c4;transform:rotate(2deg)"></span></span>${tag('Horário de trens')}`;
+ if(c.k==='dica'){const h=HINTS[c.h],u=st.used.includes(h.n);return `<span class="it"><span class="denv${u?' used':''}"><span class="seal">${h.n}</span></span></span>${tag(u?h.name+' · usada':h.name+' · −'+h.cost+'%',u)}`}
+ if(c.k==='lupa')return `<span class="it">${st.lens?'<span style="position:absolute;left:34px;bottom:4px;width:46px;height:46px;border-radius:50%;border:2px dashed rgba(217,180,106,.6)"></span>':'<span style="position:absolute;left:34px;bottom:4px;width:46px;height:46px;border-radius:50%;border:6px solid #b8903e;background:rgba(190,215,220,.18)"></span><span style="position:absolute;left:72px;bottom:8px;width:40px;height:9px;border-radius:6px;background:#5a3418;transform:rotate(-40deg);transform-origin:0 50%"></span>'}</span>${tag(st.lens?'Lupa · em uso':'Lupa')}`;
+ if(c.k==='uv')return `<span class="it"><svg viewBox="0 0 40 44" style="position:absolute;left:50%;bottom:2px;width:34px;height:38px;margin-left:-17px" aria-hidden="true"><path d="M10 20V13a10 10 0 0 1 20 0v7" fill="none" stroke="#8a8278" stroke-width="4"/><rect x="5" y="19" width="30" height="23" rx="3" fill="#6d665d"/><circle cx="20" cy="29" r="3" fill="#1b1714"/><path d="M20 30v6" stroke="#1b1714" stroke-width="2.5"/></svg></span><span class="tag" style="background:#8a8278;color:#161310">Luz UV · Arquivo 2</span>`;
+ return `<span class="it"><span style="position:absolute;left:18px;right:18px;bottom:0;height:12px;background:#d9c8a0"></span><span style="position:absolute;left:22px;right:14px;bottom:12px;height:12px;background:#cdb88e;transform:rotate(-2deg)"></span><span style="position:absolute;left:16px;right:20px;bottom:24px;height:12px;background:#e3d4ae;transform:rotate(2deg)"></span><span style="position:absolute;left:50%;bottom:0;width:3px;height:40px;background:#8e3a22"></span></span>`}
+const TIPS={doc:['Documento do caso','Ainda não examinado. Clique para levá-lo à mesa.'],alm:['Almanaque de 1889','Calendário, pôr do sol e feriados. Clique para consultar.'],trem:['Horário de trens','Londres ⇄ Brighton. Clique para consultar.'],lupa:['Lupa','Clique para pegar ou guardar. Também funciona segurando Shift.'],uv:['Lâmpada de exame','Revela tinta invisível. Chega no Arquivo 2.']};
+const cubEls=CUB.map((c,i)=>{const decor=c.k==='ink'||c.k==='cartas';const el=document.createElement(decor?'div':'button');el.className='cb'+(c.k==='uv'?' lock':'');if(decor)el.setAttribute('aria-hidden','true');else el.type='button';grid.appendChild(el);
+ if(!decor){el.addEventListener('click',()=>useCub(i));el.addEventListener('pointerenter',()=>showTip(i));el.addEventListener('pointerleave',hideTip);el.addEventListener('focus',()=>showTip(i));el.addEventListener('blur',hideTip)}
+ return el});
+function drawCub(i){const c=CUB[i],el=cubEls[i];el.innerHTML=cubHTML(c,i);
+ if(c.k==='doc')el.setAttribute('aria-label',inCub[i].length?`${c.label}: levar à mesa`:'Escaninho vazio: documento examinado');
+ if(c.k==='dica'){const h=HINTS[c.h];el.setAttribute('aria-label',`Dica ${h.n}, ${h.name}`+(st.used.includes(h.n)?', usada':`, custa ${h.cost}%`))}
+ if(c.k==='alm'||c.k==='trem')el.setAttribute('aria-label',TIPS[c.k][0]+': consultar');
+ if(c.k==='lupa')el.setAttribute('aria-label',st.lens?'Guardar a lupa':'Pegar a lupa');
+ if(c.k==='uv')el.setAttribute('aria-label','Lâmpada de exame, trancada até o Arquivo 2')}
+CUB.forEach((_,i)=>drawCub(i));
+function showTip(i){const c=CUB[i];let t,d,em='';
+ if(c.k==='dica'){const h=HINTS[c.h];t=`Dica ${h.n} · ${h.name}`;d=h.txt;em=st.used.includes(h.n)?'Já usada.':`Quebrar o lacre custa ${h.cost}% do relatório.`}
+ else if(c.k==='doc'&&!inCub[i].length){t='Escaninho vazio';d='Este documento já está na mesa.'}
+ else [t,d]=TIPS[c.k];
+ tip.innerHTML=`<b>${t}</b>${d}${em?`<em>${em}</em>`:''}`;
+ const [cx]=cubCenter(i);tip.style.left=clamp(cx-120,8,W-248)+'px';tip.style.top='268px';tip.classList.add('on')}
+function hideTip(){tip.classList.remove('on')}
+function cubCenter(i){const r=cubEls[i].getBoundingClientRect();return[(r.left+r.width/2-rect.left)/K,(r.top+r.height/2-rect.top)/K]}
+
+function useCub(i){snd.resume();const c=CUB[i];
+ if(c.k==='doc'){if(!st.opened){nudgeFolder();return}const id=inCub[i].shift();if(!id){return}fromCub(B[id],i);drawCub(i);showTip(i);save()}
+ else if(c.k==='alm'||c.k==='trem'){openRef(c.k)}
+ else if(c.k==='lupa'){setLens(!st.lens)}
+ else if(c.k==='uv'){cubEls[i].classList.remove('shake');void cubEls[i].offsetWidth;cubEls[i].classList.add('shake');snd.lock()}
+ else if(c.k==='dica'){const h=HINTS[c.h];if(st.used.includes(h.n))return;if(!st.opened){nudgeFolder();return}st.used.push(h.n);snd.seal();applyHint(h.n,i,true);drawCub(i);showTip(i);updScore();save()}}
+function nudgeFolder(){folder.animate([{filter:'brightness(1)'},{filter:'brightness(1.35)'},{filter:'brightness(1)'}],{duration:600});snd.pick()}
+
+/* ---------- dicas ---------- */
+function applyHint(n,i,live){
+ if(n===1)glowDoc('doc-ingresso');
+ if(n===2){B['doc-ingresso'].el.querySelector('[data-t="t-data-peca"]').classList.add('mark');glowDoc('doc-ingresso')}
+ if(n===3&&live)fromCub(B.card,i)}
+function glowDoc(id){const b=B[id];if(b.el.classList.contains('out')){b.el.classList.add('glow');setTimeout(()=>b.el.classList.remove('glow'),7000)}else{const k=inCub.findIndex(a=>a&&a.includes(id));if(k>=0){cubEls[k].classList.add('glow');setTimeout(()=>cubEls[k].classList.remove('glow'),7000)}}}
+function updScore(){const v=100-st.used.reduce((s,n)=>s+HINTS[n-1].cost,0);scoreEl.textContent=`Relatório: ${v}%`}
+
+/* ---------- referências ---------- */
+function openRef(k){snd.pick();
+ if(k==='alm'){const days=[];for(let i=0;i<5;i++)days.push('');for(let d=1;d<=31;d++)days.push(d);while(days.length%7)days.push('');
+  let rows='';for(let r=0;r<days.length;r+=7)rows+='<tr>'+days.slice(r,r+7).map(d=>`<td>${d}</td>`).join('')+'</tr>';
+  refBody.innerHTML=`<h2 id="refT">Almanaque de 1889</h2><div class="sub2">Março</div><table><tr>${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(d=>`<th>${d}</th>`).join('')}</tr>${rows}</table><div class="foot">Pôr do sol em Londres: dia 1, 17h45 · dia 15, 18h05 · dia 31, 18h35. Lua cheia no dia 17.</div>`}
+ else refBody.innerHTML=`<h2 id="refT">Horário de trens</h2><div class="sub2">Londres (Victoria) ⇄ Brighton · março de 1889</div><table class="tt"><tr><th>Partida</th><th>Chegada</th><th>Dias</th></tr><tr><td>Londres 16h00</td><td>Brighton 17h15</td><td>Todos os dias</td></tr><tr><td>Londres 17h45</td><td>Brighton 19h00</td><td>Todos os dias</td></tr><tr><td>Brighton 21h50</td><td>Londres 23h05</td><td>Segunda a sábado</td></tr><tr><td>Brighton 23h10</td><td>Londres 0h30</td><td>Só sábado</td></tr></table><div class="foot">Viagem de cerca de 1h15. Horários de exemplo do protótipo.</div>`;
+ ref.classList.add('on');backdrop.classList.add('on');fx&&fx.dim(true);ref.querySelector('.x').focus()}
+function closeRef(){if(!ref.classList.contains('on'))return;ref.classList.remove('on');backdrop.classList.remove('on');fx&&fx.dim(false)}
+ref.querySelector('.x').addEventListener('click',closeRef);
+
+/* ---------- relatório de acusação ---------- */
+const rep=$('#rep'),bAcc=$('#bAcc');
+const Q=[
+ {k:'quem',t:'Quem cometeu o crime?',opts:[['rose','Rose Hale','caixeira, tem a chave do cofre'],['julian','Julian Ashby','sobrinho do dono'],['thomas','Thomas Ashby','dono, registrou a queixa']],ans:'julian',proofT:['t-assinatura-taverna','t-hora-taverna'],pts:300},
+ {k:'como',t:'Como foi feito?',opts:[['chave','Chave copiada'],['arromb','Arrombamento'],['comb','Combinação anotada']],ans:'chave',proofT:['t-copia-chave'],pts:200},
+ {k:'porque',t:'Por quê?',opts:[['divida','Dívida'],['seguro','Seguro'],['vinganca','Vingança']],ans:'divida',proofT:['t-divida'],pts:200}];
+const pick={};let repMsg='',openList=null;
+const lupaSVG=on=>`<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="20" r="14" fill="${on?'rgba(190,215,220,.5)':'none'}" stroke="${on?'#b8903e':'#c9b99a'}" stroke-width="5"/><path d="M30 30l12 12" stroke="${on?'#5a3418':'#c9b99a'}" stroke-width="7" stroke-linecap="round"/></svg>`;
+function drawRep(){
+ if(st.done){drawResult();return}
+ const ready=Q.every(q=>pick[q.k]&&pick[q.k].a&&pick[q.k].p);
+ rep.innerHTML=`<button class="x" type="button" aria-label="Fechar">×</button><h2 id="repT">Relatório ao inspetor</h2><div class="sub2">Caso nº 1 — Confeitaria Ashby · tentativa ${st.tries+1} de 2</div>`+
+  Q.map(q=>`<div class="q"><h3>${q.t}</h3><div class="ops" role="group" aria-label="${q.t}">${q.opts.map(o=>`<button class="op" type="button" data-q="${q.k}" data-a="${o[0]}" aria-pressed="${pick[q.k]?.a===o[0]}">${o[1]}${o[2]?`<small>${o[2]}</small>`:''}</button>`).join('')}</div><div class="pr"><span>Prova:</span>${slotHTML(q)}</div>${openList===q.k?`<div class="plist" role="group" aria-label="Escolher recorte para: ${q.t}">${st.clips.length?st.clips.map(c=>`<button class="op" type="button" data-q="${q.k}" data-p="${c.id}" aria-pressed="${pick[q.k]?.p===c.id}">${esc(c.text)}<small>↗ ${esc(docName(c.doc))}</small></button>`).join(''):'<p class="empty">Ainda não há recortes. Leia os papéis e recorte frases.</p>'}</div>`:''}</div>`).join('')+
+  `<div class="rf"><span class="msg">${repMsg}</span><button class="sign" type="button" id="bSign" ${ready?'':'disabled'}>Assinar e entregar</button></div>`;
+ rep.querySelector('.x').addEventListener('click',closeRep);
+ rep.querySelectorAll('.op').forEach(btn=>btn.addEventListener('click',()=>{const q=btn.dataset.q;pick[q]=pick[q]||{};if(btn.dataset.a)pick[q].a=btn.dataset.a;else{pick[q].p=btn.dataset.p;openList=null}snd.pick();const y=rep.scrollTop;drawRep();rep.scrollTop=y;drawNb()}));
+ rep.querySelectorAll('.slot').forEach(sl=>sl.addEventListener('click',()=>{openList=openList===sl.dataset.q?null:sl.dataset.q;snd.pick();const y=rep.scrollTop;drawRep();rep.scrollTop=y}));
+ const bs=rep.querySelector('#bSign');bs&&bs.addEventListener('click',submitRep)}
+function slotHTML(q){const c=clipById(pick[q.k]?.p);return `<button type="button" class="slot${c?' full':''}" data-q="${q.k}" aria-expanded="${openList===q.k}">${c?`<span>${esc(c.text)}<small>↗ ${esc(docName(c.doc))}</small></span>`:'arraste um recorte do caderno até aqui, ou clique para escolher'}</button>`}
+function openRep(){if(!st.opened)return;snd.resume();if(zoomed)unzoom();closeRef();closeBoard();hideTip();hideCut();openList=null;st.tab='rec';setNb(true);rep.style.left=NBX/2+'px';repMsg=st.tries&&!st.done?'O inspetor devolveu o relatório: alguma resposta não fecha. Esta é a última tentativa e vale 25% a menos.':'';drawRep();rep.classList.add('on');backdrop.classList.add('on');fx&&fx.dim(true);snd.folder();drawNb();const f=rep.querySelector('.op,.sign');f&&f.focus()}
+function closeRep(){if(!rep.classList.contains('on'))return;rep.classList.remove('on');backdrop.classList.remove('on');fx&&fx.dim(false);openList=null;drawNb()}
+function submitRep(){const ok=Q.every(q=>pick[q.k].a===q.ans);snd.seal();
+ if(!ok&&st.tries===0){st.tries=1;repMsg='O inspetor devolveu o relatório: alguma resposta não fecha. Esta é a última tentativa e vale 25% a menos.';drawRep();save();return}
+ st.tries+=1;
+ if(!ok){st.done={solved:false};drawRep();save();return}
+ const rows=Q.map(q=>{const c=clipById(pick[q.k].p);const full=!!c&&q.proofT.includes(c.t);return[q.t.replace('?',''),full?q.pts:q.pts/2,full?'prova certa':'prova fraca: metade']});
+ const ev=evalLinks();
+ const base=rows.reduce((s,r)=>s+r[1],0)+ev.pts+150;
+ const hint=st.used.reduce((s,n)=>s+HINTS[n-1].cost,0);
+ let total=base*(1-hint/100);if(st.tries>1)total*=.75;total=Math.round(total);
+ st.done={solved:true,rows,hint,second:st.tries>1,total,ev};drawRep();save()}
+function grade(t){return t>=900?5:t>=750?4:t>=550?3:t>=350?2:1}
+const SOL=`<ol><li><b>O álibi de Julian é falso:</b> o ingresso vale para sábado, 9 de março; o furto foi na sexta, dia 8.</li><li><b>Quem:</b> a conta da taverna vizinha foi assinada por “J. Ashby” na sexta às 21h15.</li><li><b>Como:</b> o serralheiro fez uma cópia de chave de cofre em 1º de março, retirada por “J.”.</li><li><b>Por quê:</b> Julian devia £30 a um agiota, com prazo na segunda-feira.</li><li><b>Quadro:</b> o ingresso contradiz o álibi de Julian; o livro de ponto confirma o álibi de Rose; a apólice contradiz o motivo de Thomas.</li><li><b>Inocentes:</b> Rose saiu às 19h05 (livro de ponto); Thomas perderia dinheiro, pois o seguro só cobre £20.</li></ol>`;
+function drawResult(){const d=st.done;
+ if(!d.solved){rep.innerHTML=`<button class="x" type="button" aria-label="Fechar">×</button><h2 id="repT">Caso não resolvido</h2><div class="sub2">As duas tentativas foram usadas.</div><div class="res"><div><p class="cmt">“Não foi desta vez. Leia a solução e guarde o método para o próximo caso.” — O Inspetor</p></div><div><h3 style="margin:0 0 6px;font:400 19px 'IM Fell English',serif">Solução comentada</h3>${SOL}</div></div><div class="rf"><span></span><button class="sign alt" type="button" id="bAgain">Recomeçar o caso</button></div>`}
+ else{const g=grade(d.total);const ev=d.ev||{found:[true,true,true],wrong:0,pts:150};const cm=['','“Chegamos lá, mas este relatório não se sustentaria num tribunal.”','“Chegamos lá, mas este relatório não se sustentaria num tribunal.”','“Resolvido, mas com ajuda demais ou provas frágeis.”','“Bom trabalho. Um ou outro detalhe a lapidar.”','“Impecável. Cada resposta com seu papel.”'][g];
+  rep.innerHTML=`<button class="x" type="button" aria-label="Fechar">×</button><div class="stampE">RESOLVIDO</div><h2 id="repT">Relatório aceito</h2><div class="sub2">Caso nº 1 — Confeitaria Ashby</div><div class="lupas" role="img" aria-label="Nota: ${g} de 5 lupas">${[1,2,3,4,5].map(i=>lupaSVG(i<=g)).join('')}</div>
+  <div class="res"><div><table>${d.rows.map(r=>`<tr><td>${r[0]} <small style="color:#6a4a2a">(${r[2]})</small></td><td>${r[1]}</td></tr>`).join('')}<tr><td>Deduções no quadro <small style="color:#6a4a2a">(${ev.found.filter(Boolean).length} de 3${ev.wrong?`, ${ev.wrong} ${ev.wrong>1?'ligações erradas':'ligação errada'}`:''})</small></td><td>${ev.pts}</td></tr><tr><td>Bônus de tempo <small style="color:#6a4a2a">(tutorial sem relógio)</small></td><td>150</td></tr>${d.hint?`<tr><td>Dicas usadas</td><td>−${d.hint}%</td></tr>`:''}${d.second?'<tr><td>Segunda tentativa</td><td>−25%</td></tr>':''}<tr class="t"><td>Total</td><td>${d.total} / 1000</td></tr></table><p class="cmt" style="margin-top:12px">${cm} — O Inspetor</p><h3 style="margin:10px 0 0;font:400 18px 'IM Fell English',serif">Quadro de conexões</h3><ul class="ded">${DED.map((x,i)=>`<li>${ev.found[i]?'✓':'✗'} ${x.txt}</li>`).join('')}</ul></div><div><h3 style="margin:0 0 6px;font:400 19px 'IM Fell English',serif">Solução comentada</h3>${SOL}</div></div><div class="rf"><span></span><button class="sign alt" type="button" id="bAgain">Jogar de novo</button></div>`}
+ rep.querySelector('.x').addEventListener('click',closeRep);rep.querySelector('#bAgain').addEventListener('click',()=>{closeRep();resetCase()})}
+bAcc.addEventListener('click',openRep);
+
+/* ---------- corpos com mola ---------- */
+const B={};const bodies=DOCS.map(d=>{const el=document.createElement('div');el.className='paper';el.style.width=d.w+'px';el.style.height=d.h+'px';el.innerHTML=`<div class="sh"></div>${d.html}`;papersEl.appendChild(el);
+ const b={id:d.id,name:d.name,el,sh:el.firstChild,w:d.w,h:d.h,home:d.home,spot:d.spot,x:640,y:470,r:0,s:.8,l:0,vx:0,vy:0,vr:0,vs:0,vl:0,tx:640,ty:470,tr:0,ts:.8,tl:0,rest:0,awake:true,drag:false};
+ el.addEventListener('pointerdown',e=>down(e,b));B[d.id]=b;return b});
+let order=[];
+function front(b){order=order.filter(o=>o!==b);order.push(b);order.forEach((o,k)=>{if(o!==zoomed)o.el.style.zIndex=10+k})}
+function spring(b,p,v,t,k,z,dt){const c=2*Math.sqrt(k)*z;b[v]+=(-k*(b[p]-b[t])-c*b[v])*dt;b[p]+=b[v]*dt}
+function step(b,dt){if(RM){if(!b.drag){b.x=b.tx;b.y=b.ty}b.r=b.tr;b.s=b.ts;b.l=b.tl;return}
+ if(!b.drag){spring(b,'x','vx','tx',115,.72,dt);spring(b,'y','vy','ty',115,.72,dt)}
+ spring(b,'r','vr','tr',190,.5,dt);spring(b,'s','vs','ts',260,.55,dt);spring(b,'l','vl','tl',300,.8,dt)}
+function settled(b){return !b.drag&&Math.abs(b.x-b.tx)+Math.abs(b.y-b.ty)<.05&&Math.abs(b.vx)+Math.abs(b.vy)<.05&&Math.abs(b.r-b.tr)<.01&&Math.abs(b.vr)<.02&&Math.abs(b.s-b.ts)<.0005&&Math.abs(b.l-b.tl)<.002}
+function paint(b){b.el.style.transform=`translate3d(${(b.x-b.w/2).toFixed(2)}px,${(b.y-b.h/2).toFixed(2)}px,0) rotate(${b.r.toFixed(3)}deg) scale(${b.s.toFixed(4)})`;
+ b.sh.style.transform=`translate3d(${(b.l*12).toFixed(2)}px,${(b.l*20+2).toFixed(2)}px,0)`;b.sh.style.opacity=(.55+b.l*.35).toFixed(3)}
+const wake=b=>{if(!b.awake)b.el.style.willChange='transform';b.awake=true};
+function bounds(b,x,y){return[clamp(x,b.w*.25,st.nb?NBX-b.w*.45:W-b.w*.25),clamp(y,DESK+b.h*.3,H-b.h*.2)]}
+function fromCub(b,i){const [cx,cy]=cubCenter(i);b.x=cx;b.y=cy;b.s=.32;b.r=0;b.vx=b.vy=0;[b.tx,b.ty,b.rest]=b.spot;b.tr=b.rest;b.ts=1;b.vy=420;b.vr=(Math.random()-.5)*90;b.el.classList.add('out');front(b);wake(b);snd.pick()}
+
+/* ---------- arrastar, lançar, ampliar ---------- */
+let zoomed=null,lastTap={b:null,t:0},ptr=[640,400],inStage=false;
+function down(e,b){if(!st.opened)return;if(zoomed===b)return;e.preventDefault();snd.resume();
+ if(zoomed){unzoom();return}
+ const now=performance.now();if(lastTap.b===b&&now-lastTap.t<320){lastTap.b=null;zoom(b);return}lastTap={b,t:now};
+ const [px,py]=toStage(e);b.drag=true;b.off=[px-b.x,py-b.y];b.vx=b.vy=0;b.tl=1;b.ts=1.05;b.el.classList.add('drag');front(b);wake(b);
+ b.el.setPointerCapture(e.pointerId);snd.pick();
+ const mv=ev=>{const [x,y]=toStage(ev);b.want=[x-b.off[0],y-b.off[1]]};
+ const up=()=>{b.el.removeEventListener('pointermove',mv);b.el.removeEventListener('pointerup',up);b.el.removeEventListener('pointercancel',up);
+  b.drag=false;b.want=null;b.el.classList.remove('drag');b.tl=0;b.ts=1;
+  const sp=Math.hypot(b.vx,b.vy);[b.tx,b.ty]=bounds(b,b.x+b.vx*.13,b.y+b.vy*.13);
+  b.rest=clamp(b.r*.4+(Math.random()-.5)*6,-12,12);b.tr=b.rest;b.vr+=clamp(b.vx*.02,-60,60);snd.drop(sp);wake(b);save()};
+ b.el.addEventListener('pointermove',mv);b.el.addEventListener('pointerup',up);b.el.addEventListener('pointercancel',up)}
+function dragTick(b,dt){if(!b.drag||!b.want)return;const [nx,ny]=bounds(b,b.want[0],b.want[1]);
+ b.vx=b.vx*.6+(nx-b.x)/dt*.4;b.vy=b.vy*.6+(ny-b.y)/dt*.4;b.x=nx;b.y=ny;b.tr=b.rest+clamp(b.vx*.012,-14,14)}
+function zoom(b){zoomed=b;b.el.classList.add('zoomed');b.saved=[b.tx,b.ty,b.tr];b.tx=st.nb?NBX/2:640;b.ty=380;b.tr=0;b.ts=Math.min(2.2,560/b.h,900/b.w);b.tl=.6;b.el.style.zIndex=45;backdrop.classList.add('on');snd.pick();wake(b);fx&&fx.dim(true);updZhint()}
+function unzoom(){const b=zoomed;if(!b)return;zoomed=null;b.el.classList.remove('zoomed');hideCut();getSelection().removeAllRanges();updZhint();[b.tx,b.ty,b.tr]=b.saved;b.ts=1;b.tl=0;backdrop.classList.remove('on');front(b);snd.drop(300);wake(b);fx&&fx.dim(false)}
+backdrop.addEventListener('pointerdown',()=>{hideCut();closeRef();closeRep();unzoom()});
+function outBodies(){return bodies.filter(b=>b.el.classList.contains('out'))}
+function arrange(){if(!st.opened)return;if(zoomed)unzoom();const bs=outBodies().sort((a,b)=>a.x-b.x),n=bs.length,cols=Math.min(n,4),rows=Math.ceil(n/cols);
+ bs.forEach((b,k)=>{const c=k%cols,r=Math.floor(k/cols);b.tx=(st.nb?NBX:W)*(c+1)/(cols+1);b.ty=DESK+(H-DESK)*(r+1)/(rows+1);b.rest=b.tr=0;wake(b)});snd.folder();save()}
+
+/* ---------- pasta ---------- */
+const FOLDER_C=[640,470],PARK=[150,640];
+function folderAt([x,y],r=0,s=1){folder.style.transform=`translate(${x-170}px,${y-120}px) rotate(${r}deg) scale(${s})`}
+function openCase(){if(st.opened)return;st.opened=true;bAcc.disabled=false;drawNb();snd.resume();snd.folder();folder.classList.add('open');folder.setAttribute('aria-label','Pasta do caso aberta');
+ bodies.filter(b=>b.home).forEach((b,k)=>setTimeout(()=>{b.x=FOLDER_C[0];b.y=FOLDER_C[1];b.s=.8;b.el.classList.add('out');[b.tx,b.ty,b.rest]=b.home;b.tr=b.rest;b.ts=1;b.vy=-500;b.vr=(Math.random()-.5)*120;front(b);wake(b);snd.pick()},(RM?0:420)+k*(RM?0:150)));
+ setTimeout(()=>{folder.classList.remove('open');folder.classList.add('parked');folderAt(PARK,-7,.5);save()},RM?0:1300)}
+folder.addEventListener('click',openCase);
+folder.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openCase()}});
+function resetCase(){if(zoomed)unzoom();closeRef();closeRep();closeBoard();hideCut();setLens(false);st.clips=[];st.links=[];st.pos={};st.notes='';st.seq=0;st.tab='rec';st.opened=false;st.used=[];st.tries=0;st.done=null;Object.keys(pick).forEach(k=>delete pick[k]);bAcc.disabled=true;
+ CUB.forEach((c,i)=>{if(c.docs)inCub[i]=[...c.docs]});
+ bodies.forEach(b=>{b.el.classList.remove('out','glow');b.x=b.tx=FOLDER_C[0];b.y=b.ty=FOLDER_C[1];b.r=b.tr=0;b.s=b.ts=.8;wake(b)});
+ document.querySelectorAll('.mark').forEach(m=>m.classList.remove('mark'));
+ folder.classList.remove('parked','open');folderAt(FOLDER_C);folder.setAttribute('aria-label','Abrir a pasta do caso');
+ CUB.forEach((_,i)=>drawCub(i));updScore();drawNb();snd.folder();save()}
+
+/* ---------- lupa ---------- */
+let lensHeld=false,lensDoc=null,lensClone=null;const LR=140,LZ=2.7;
+function setLens(v){if(st.lens===v)return;st.lens=v;drawCub(9);snd.brass();save()}
+stage.addEventListener('pointermove',e=>{ptr=toStage(e);ptr.cx=e.clientX;ptr.cy=e.clientY;inStage=true});
+stage.addEventListener('pointerleave',()=>inStage=false);
+function lensTick(){const on=(lensHeld||st.lens)&&inStage&&ptr[1]>DESK-10&&!ref.classList.contains('on')&&!rep.classList.contains('on')&&!quadro.classList.contains('on')&&!(st.nb&&ptr[0]>NBX-6);lens.classList.toggle('on',on);if(!on)return;
+ const [mx,my]=ptr;lens.style.transform=`translate3d(${mx-LR}px,${my-LR}px,0)`;lensW.style.transform=`translate3d(${LR-13-mx*LZ}px,${LR-13-my*LZ}px,0) scale(${LZ})`;
+ let hit=null;if(ptr.cx!=null)for(const el of document.elementsFromPoint(ptr.cx,ptr.cy)){const p=el.closest&&el.closest('.paper');if(p){hit=bodies.find(b=>b.el===p);break}}
+ if(hit!==lensDoc||(hit&&lensClone&&lensClone.dataset.v!==hit.el.innerHTML.length+'')){lensClone&&lensClone.remove();lensClone=null;lensDoc=hit;if(hit){lensClone=hit.el.cloneNode(true);lensClone.dataset.v=hit.el.innerHTML.length+'';lensClone.style.zIndex='';lensClone.classList.remove('glow');lensW.appendChild(lensClone)}}
+ if(lensClone)lensClone.style.transform=lensDoc.el.style.transform}
+
+/* ---------- teclado e botões ---------- */
+addEventListener('keydown',e=>{const typing=e.target&&/^(TEXTAREA|INPUT)$/.test(e.target.tagName);
+ if(e.key==='Escape'){if(quadro.classList.contains('on')){if(qpend){closePick();setSel(null)}else if(qsel)setSel(null);else closeBoard()}else{hideCut();closeRef();closeRep();unzoom()}return}
+ if(typing)return;
+ if(e.key==='Shift'){lensHeld=true;return}
+ if(rep.classList.contains('on')||ref.classList.contains('on')||quadro.classList.contains('on')||e.metaKey||e.ctrlKey||e.altKey)return;
+ const k=e.key.toLowerCase();if(k==='r')arrange();else if(k==='l')setLens(!st.lens);else if(k==='c'){snd.pick();setNb(!st.nb)}else if(k==='q')openBoard()});
+addEventListener('keyup',e=>{if(e.key==='Shift')lensHeld=false});
+addEventListener('blur',()=>lensHeld=false);
+$('#bArr').addEventListener('click',arrange);$('#bReset').addEventListener('click',resetCase);
+$('#bSom').addEventListener('click',e=>{snd.resume();const on=snd.toggle();e.target.textContent='Som: '+(on?'ligado':'desligado');e.target.setAttribute('aria-pressed',on)});
+addEventListener('pointerdown',()=>snd.resume(),{once:true});
+
+
+/* ---------- caderno, recortes e quadro ---------- */
+const NBX=984;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SUS=[{id:'rose',nome:'Rose Hale',rel:'caixeira · tem a chave do cofre',alibi:'saiu às 19h e foi direto para casa'},{id:'julian',nome:'Julian Ashby',rel:'sobrinho do dono · não é funcionário',alibi:'estava em Brighton, assistindo a uma peça'},{id:'thomas',nome:'Thomas Ashby',rel:'dono · registrou a queixa',alibi:'jantar da associação de comerciantes'}];
+const TAGS=[];SUS.forEach((s,i)=>{TAGS.push({id:'alibi:'+s.id,sus:s,k:'Álibi',txt:['foi para casa','teatro em Brighton','jantar'][i],x:70+i*360,who:'o álibi de '+s.nome.split(' ')[0]});TAGS.push({id:'motivo:'+s.id,sus:s,k:'Motivo',txt:['?','?','seguro?'][i],x:198+i*360,who:'o motivo de '+s.nome.split(' ')[0]})});
+const DED=[{de:'t-data-peca',para:'alibi:julian',tipo:'contradiz',txt:'O ingresso contradiz o álibi de Julian'},{de:'t-saida-rose',para:'alibi:rose',tipo:'confirma',txt:'O livro de ponto confirma o álibi de Rose'},{de:'t-cobertura',para:'motivo:thomas',tipo:'contradiz',txt:'A apólice contradiz o motivo de Thomas'}];
+const REL={confirma:{c:'#2f3d52',line:'#efe2bc',dash:'',s:'confirma ✓'},contradiz:{c:'#b3161a',line:'#b3161a',dash:'',s:'contradiz ✕'},explica:{c:'#3e5570',line:'#6f8aa6',dash:'10 6',s:'explica →'}};
+Object.assign(st,{clips:[],links:[],pos:{},notes:'',nb:true,tab:'rec',seq:0});
+const nb=$('#nb'),nbTab=$('#nbTab'),nbPage=$('#nbPage'),cut=$('#cut'),zhint=$('#zhint'),toastEl=$('#toast'),quadro=$('#quadro'),cork=$('#cork'),qpick=$('#qpick');
+let toastT=0;function toast(t){toastEl.textContent=t;toastEl.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('on'),2200)}
+const clipById=id=>st.clips.find(c=>c.id===id);
+const docName=id=>(B[id]&&B[id].name)||'documento';
+
+function setNb(v){st.nb=v;nb.classList.toggle('closed',!v);nbTab.setAttribute('aria-expanded',v);nbTab.textContent=v?'Fechar caderno':'Caderno';
+ if(v)outBodies().forEach(b=>{const [x,y]=bounds(b,b.tx,b.ty);if(x!==b.tx||y!==b.ty){b.tx=x;b.ty=y;wake(b)}});save()}
+nbTab.addEventListener('click',()=>{snd.pick();setNb(!st.nb)});
+nb.querySelectorAll('.nbTabs button').forEach(bt=>bt.addEventListener('click',()=>{st.tab=bt.dataset.tab;snd.pick();drawNb()}));
+function drawNb(){
+ nb.querySelectorAll('.nbTabs button').forEach(bt=>bt.setAttribute('aria-selected',bt.dataset.tab===st.tab));
+ nb.querySelector('[data-tab="rec"]').textContent=`Recortes · ${st.clips.length}`;
+ nb.classList.toggle('repmode',rep.classList.contains('on'));
+ const used=new Set(Object.values(pick).map(p=>p&&p.p).filter(Boolean));
+ if(st.tab==='rec')nbPage.innerHTML=`<h3>Recortes</h3>`+(st.clips.length?st.clips.map(c=>`<div class="clipw${used.has(c.id)?' used':''}"><div class="clip" data-c="${c.id}">${esc(c.text)}<br><button class="src" type="button" data-src="${c.id}">↗ ${esc(docName(c.doc))}</button><button class="del" type="button" data-del="${c.id}" aria-label="Jogar fora o recorte">×</button></div></div>`).join(''):`<p class="empty">${st.opened?'Clique duas vezes num papel para ler. Depois selecione uma frase com o mouse para recortá-la.':'Abra a pasta do caso para começar.'}</p>`);
+ else if(st.tab==='sus')nbPage.innerHTML=`<h3>Suspeitos</h3>`+SUS.map(s=>`<div class="sus"><b>${s.nome}</b><i>${s.rel}</i><span><b style="display:inline;font:700 14.5px 'Cormorant Garamond',serif">Álibi declarado:</b> ${s.alibi}.</span></div>`).join('');
+ else{nbPage.innerHTML=`<h3>Notas</h3><textarea id="notes" aria-label="Notas do caderno" placeholder="Escreva aqui o que pensar…" maxlength="4000"></textarea>`;const ta=$('#notes');ta.value=st.notes;ta.addEventListener('input',()=>{st.notes=ta.value;save()})}
+ nbPage.querySelectorAll('[data-src]').forEach(bt=>bt.addEventListener('click',e=>{e.stopPropagation();goSrc(clipById(bt.dataset.src))}));
+ nbPage.querySelectorAll('[data-del]').forEach(bt=>bt.addEventListener('click',e=>{e.stopPropagation();delClip(bt.dataset.del)}));
+ nbPage.querySelectorAll('.clip').forEach(el=>el.addEventListener('pointerdown',e=>clipDown(e,el)))}
+function goSrc(c){if(!c)return;const b=B[c.doc];if(!b||!b.el.classList.contains('out'))return;if(rep.classList.contains('on'))return;if(quadro.classList.contains('on'))closeBoard();
+ if(zoomed!==b){if(zoomed)unzoom();zoom(b)}
+ if(c.t){const s=b.el.querySelector(`[data-t="${c.t}"]`);if(s){s.classList.remove('flash');void s.offsetWidth;s.classList.add('flash');setTimeout(()=>s.classList.remove('flash'),3200)}}}
+function delClip(id){st.clips=st.clips.filter(c=>c.id!==id);st.links=st.links.filter(l=>l.a!==id&&l.b!==id);delete st.pos[id];Object.values(pick).forEach(p=>{if(p&&p.p===id)delete p.p});if(qsel===id)qsel=null;snd.drop(200);drawNb();if(rep.classList.contains('on'))drawRep();if(quadro.classList.contains('on'))drawBoard();save()}
+
+/* selecionar e recortar */
+let cutInfo=null;
+function selInfo(){if(!zoomed)return null;const s=getSelection();if(!s||s.isCollapsed||!s.rangeCount)return null;
+ const r=s.getRangeAt(0),el=zoomed.el;if(!el.contains(r.startContainer)||!el.contains(r.endContainer))return null;
+ const text=s.toString().replace(/\s+/g,' ').trim();if(text.length<2)return null;
+ let t=null;for(const sp of el.querySelectorAll('[data-t]'))if(r.intersectsNode(sp)){t=sp.dataset.t;break}
+ return{text,t,doc:zoomed.id,rc:r.getBoundingClientRect()}}
+function showCut(){cutInfo=selInfo();if(!cutInfo){cut.classList.remove('on');return}
+ const x=(cutInfo.rc.left+cutInfo.rc.width/2-rect.left)/K,yb=(cutInfo.rc.bottom-rect.top)/K,yt=(cutInfo.rc.top-rect.top)/K;cut.classList.add('on');
+ cut.style.left=clamp(x-120,8,NBX-260)+'px';cut.style.top=(yb+58<H-66?yb+10:Math.max(8,yt-58))+'px'}
+function hideCut(){cut.classList.remove('on');cutInfo=null}
+document.addEventListener('pointerup',()=>setTimeout(()=>{if(zoomed&&!quadro.classList.contains('on'))showCut()},0));
+document.addEventListener('keyup',e=>{if(zoomed&&e.shiftKey)showCut()});
+cut.addEventListener('pointerdown',e=>e.preventDefault());
+$('#cutGo').addEventListener('click',()=>{const c=cutInfo;hideCut();if(!c)return;
+ if(c.text.length>140){toast('Recorte uma frase curta, de até uma linha ou duas.');return}
+ const dup=st.clips.find(k=>k.doc===c.doc&&(k.text===c.text||(c.t&&k.t===c.t&&k.text.length<=c.text.length+12&&c.text.includes(k.text))));
+ getSelection().removeAllRanges();
+ if(dup){st.tab='rec';setNb(true);drawNb();const el=nbPage.querySelector(`[data-c="${dup.id}"]`);el&&(el.scrollIntoView({block:'nearest'}),el.classList.remove('new'),void el.offsetWidth,el.classList.add('new'));toast('Esse trecho já está no caderno.');return}
+ const clip={id:'r'+(++st.seq),text:c.text.slice(0,140),doc:c.doc,t:c.t};st.clips.unshift(clip);st.tab='rec';setNb(true);drawNb();nbPage.scrollTop=0;
+ const el=nbPage.querySelector(`[data-c="${clip.id}"]`);snd.pick();setTimeout(()=>snd.drop(120),RM?0:520);
+ if(el&&!RM){const to=el.getBoundingClientRect();const f=document.createElement('div');f.className='fly';f.textContent=clip.text;stage.appendChild(f);
+  const x0=(c.rc.left+c.rc.width/2-rect.left)/K-115,y0=(c.rc.top-rect.top)/K-6,x1=(to.left-rect.left)/K,y1=(to.top-rect.top)/K;el.style.visibility='hidden';
+  f.animate([{transform:`translate(${x0}px,${y0}px) rotate(0deg) scale(.9)`,opacity:.4},{transform:`translate(${(x0+x1)/2}px,${Math.min(y0,y1)-90}px) rotate(9deg) scale(1.05)`,opacity:1,offset:.55},{transform:`translate(${x1}px,${y1}px) rotate(0deg) scale(1)`,opacity:1}],{duration:620,easing:'cubic-bezier(.3,.7,.3,1)'}).onfinish=()=>{f.remove();el.style.visibility='';el.classList.add('new')}}
+ else el&&el.classList.add('new');
+ updZhint();save()});
+$('#cutNo').addEventListener('click',()=>{getSelection().removeAllRanges();hideCut()});
+function updZhint(){zhint.classList.toggle('on',!!zoomed&&st.clips.length<3&&!quadro.classList.contains('on'))}
+
+/* arrastar recorte até a prova do relatório */
+function clipDown(e,el){if(!rep.classList.contains('on')||e.target.closest('button'))return;e.preventDefault();
+ const c=clipById(el.dataset.c);if(!c||st.done)return;snd.pick();
+ const g=document.createElement('div');g.className='fly';g.textContent=c.text;stage.appendChild(g);let over=null;
+ const mv=ev=>{const [x,y]=toStage(ev);g.style.transform=`translate(${x-60}px,${y-16}px) rotate(-4deg)`;
+  const s=document.elementsFromPoint(ev.clientX,ev.clientY).map(n=>n.closest&&n.closest('.slot')).find(Boolean)||null;if(s!==over){over&&over.classList.remove('over');over=s;over&&over.classList.add('over')}};
+ mv(e);el.setPointerCapture(e.pointerId);
+ const up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);g.remove();
+  if(over){const q=over.dataset.q;pick[q]=pick[q]||{};pick[q].p=c.id;openList=null;snd.seal();const y=rep.scrollTop;drawRep();rep.scrollTop=y;drawNb()}else snd.drop(100)};
+ el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
+
+/* quadro de conexões */
+let qsel=null,qpend=null,qptr=null;
+const isTag=id=>id.includes(':');
+function defPos(k){return[30+(k%5)*240,300+Math.floor(k/5)*118]}
+function cpos(c){if(!st.pos[c.id]){const k=st.clips.slice().reverse().indexOf(c);st.pos[c.id]=defPos(Math.max(0,k))}return st.pos[c.id]}
+function epPin(id){if(isTag(id)){const t=TAGS.find(t=>t.id===id);return[t.x+61,144]}const c=clipById(id);const p=cpos(c);return[p[0]+100,p[1]+6]}
+function epName(id){if(isTag(id))return TAGS.find(t=>t.id===id).who;const c=clipById(id);return'“'+(c.text.length>38?c.text.slice(0,36)+'…':c.text)+'”'}
+function openBoard(){if(rep.classList.contains('on'))closeRep();if(zoomed)unzoom();closeRef();hideCut();hideTip();snd.folder();drawBoard();quadro.classList.add('on');updZhint();setTimeout(()=>{const f=cork.querySelector('.qc,.qt');f&&f.focus({preventScroll:true})},60)}
+function closeBoard(){if(!quadro.classList.contains('on'))return;quadro.classList.remove('on');qsel=null;closePick();snd.drop(200);save()}
+$('#bBoard').addEventListener('click',openBoard);$('#boardHit').addEventListener('click',openBoard);$('#qclose').addEventListener('click',closeBoard);
+function drawBoard(){
+ let h=SUS.map((s,i)=>`<div class="qs" style="left:${70+i*360}px"><div class="ph"></div><b>${s.nome}</b><i>${s.rel}</i></div><div class="pinD" style="left:${195+i*360}px;top:22px"></div>`).join('');
+ h+=TAGS.map(t=>`<button type="button" class="qt${qsel===t.id?' sel':''}" data-ep="${t.id}" style="left:${t.x}px" aria-label="${t.k} de ${t.sus.nome}: ${t.txt}"><b>${t.k}</b>${t.txt}</button><div class="pinD" style="left:${t.x+61}px;top:144px"></div>`).join('');
+ h+=st.clips.slice().reverse().map(c=>{const p=cpos(c);return`<button type="button" class="qc${qsel===c.id?' sel':''}" data-ep="${c.id}" style="left:${p[0]}px;top:${p[1]}px">${esc(c.text)}<small>↗ ${esc(docName(c.doc))}</small></button><div class="pinD" data-pin="${c.id}" style="left:${p[0]+100}px;top:${p[1]+6}px"></div>`}).join('');
+ if(!st.clips.length)h+=`<p id="qempty">Ainda não há recortes. Leia os papéis e recorte frases para pregá-las aqui.</p>`;
+ h+=`<svg id="qsvg" width="1252" height="692"></svg><div id="qlab"></div>
+ <p id="qhelp">Clique num recorte e depois noutro recorte ou numa etiqueta de álibi ou motivo para ligá-los com um fio. Arraste um recorte para mudá-lo de lugar.</p>
+ <div id="qbar"><div class="qleg"><span><i style="border-top:3px solid #efe2bc"></i>confirma ✓</span><span><i style="border-top:3px solid #b3161a"></i>contradiz ✕</span><span><i style="border-top:3px dashed #6f8aa6"></i>explica →</span><em>nenhum fio é conferido antes da acusação</em></div><span id="qcount"></span></div>`;
+ cork.innerHTML=h;cork.appendChild(qpick);
+ cork.querySelectorAll('[data-ep]').forEach(el=>{el.addEventListener('pointerdown',e=>epDown(e,el));el.addEventListener('click',e=>{if(e.detail===0)epClick(el.dataset.ep)})});
+ drawLinks()}
+function drawLinks(){const svg=$('#qsvg'),lab=$('#qlab');if(!svg)return;
+ let s='',l='';st.links.forEach((k,i)=>{const [x1,y1]=epPin(k.a),[x2,y2]=epPin(k.b),R=REL[k.type],mx=(x1+x2)/2,my=(y1+y2)/2+Math.min(40,Math.hypot(x2-x1,y2-y1)*.08);
+  s+=`<path d="M${x1} ${y1} Q ${mx} ${my+12} ${x2} ${y2}" stroke="${R.line}" stroke-width="3.5" fill="none" ${R.dash?`stroke-dasharray="${R.dash}"`:''} style="filter:drop-shadow(0 2px 1px rgba(0,0,0,.5))"/>`;
+  l+=`<button type="button" class="ql" data-l="${i}" style="left:${mx}px;top:${my+6}px;color:${R.c};border-color:${R.c}" aria-label="${epName(k.a)} ${k.type} ${epName(k.b)}. Desfazer">${R.s}</button>`});
+ if(qsel&&qptr){const [x1,y1]=epPin(qsel);s+=`<path d="M${x1} ${y1} L ${qptr[0]} ${qptr[1]}" stroke="#f3e2a8" stroke-width="2.5" stroke-dasharray="3 7" stroke-linecap="round" fill="none"/>`}
+ svg.innerHTML=s;lab.innerHTML=l;
+ lab.querySelectorAll('.ql').forEach(b=>b.addEventListener('click',()=>{st.links.splice(+b.dataset.l,1);snd.drop(150);drawLinks();save()}));
+ const n=st.links.length;$('#qcount').textContent=`Conexões: ${n}`}
+const corkXY=e=>{const r=cork.getBoundingClientRect();return[(e.clientX-r.left)/K,(e.clientY-r.top)/K]};
+cork.addEventListener('pointermove',e=>{if(qsel&&!qpend){qptr=corkXY(e);drawLinks()}});
+function epDown(e,el){const id=el.dataset.ep;if(isTag(id)||e.button)return;const c=clipById(id);const p0=cpos(c).slice(),s0=corkXY(e);let moved=false;
+ el.setPointerCapture(e.pointerId);
+ const mv=ev=>{const [x,y]=corkXY(ev);if(!moved&&Math.hypot(x-s0[0],y-s0[1])<5)return;if(!moved){moved=true;el.classList.add('mv');snd.pick()}
+  const nx=clamp(p0[0]+x-s0[0],0,1252-200),ny=clamp(p0[1]+y-s0[1],0,692-60);st.pos[id]=[nx,ny];el.style.left=nx+'px';el.style.top=ny+'px';const pin=cork.querySelector(`[data-pin="${id}"]`);pin.style.left=nx+100+'px';pin.style.top=ny+6+'px';drawLinks()};
+ const up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);if(moved){el.classList.remove('mv');snd.drop(250);save()}else epClick(id)};
+ el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
+cork.addEventListener('pointerdown',e=>{if(e.target.closest('.qt')){e.preventDefault();epClick(e.target.closest('.qt').dataset.ep)}},true);
+function setSel(id){qsel=id;cork.querySelectorAll('[data-ep]').forEach(el=>el.classList.toggle('sel',el.dataset.ep===id));qptr=null;drawLinks()}
+function epClick(id){if(qpend)closePick();
+ if(!qsel){setSel(id);snd.brass();return}
+ if(qsel===id||(isTag(qsel)&&isTag(id))){setSel(qsel===id?null:id);return}
+ qpend=[qsel,id];const [x,y]=epPin(id);qpick.innerHTML=`<p>${esc(epName(qpend[0]))}…</p>${Object.keys(REL).map(k=>`<button type="button" data-r="${k}">${REL[k].s}</button>`).join('')}<p>…${esc(epName(id))}</p><button type="button" data-r="">Cancelar</button>`;
+ qpick.style.left=clamp(x+16,6,1252-196)+'px';qpick.style.top=clamp(y+10,6,692-250)+'px';qpick.classList.add('on');
+ qpick.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>choose(b.dataset.r)));qpick.querySelector('button').focus()}
+function choose(r){const p=qpend;closePick();if(r&&p){const i=st.links.findIndex(l=>(l.a===p[0]&&l.b===p[1])||(l.a===p[1]&&l.b===p[0]));if(i>=0)st.links[i].type=r;else st.links.push({a:p[0],b:p[1],type:r});snd.seal();save()}
+ setSel(null);const f=p&&cork.querySelector(`[data-ep="${p[1]}"]`);f&&f.focus({preventScroll:true})}
+function closePick(){qpick.classList.remove('on');qpend=null}
+
+/* conferência das deduções, só na entrega */
+function evalLinks(){const tOf=id=>isTag(id)?null:(clipById(id)||{}).t;
+ const match=(l,d)=>l.type===d.tipo&&((tOf(l.a)===d.de&&l.b===d.para)||(tOf(l.b)===d.de&&l.a===d.para));
+ const found=DED.map(d=>st.links.some(l=>match(l,d)));
+ const wrong=st.links.filter(l=>(isTag(l.a)||isTag(l.b))&&!DED.some(d=>match(l,d))).length;
+ return{found,wrong,pts:Math.max(0,50*found.filter(Boolean).length-25*wrong)}}
+
+/* ---------- atmosfera em WebGL (PixiJS) ---------- */
+function makeFx(){if(!window.PIXI)return null;
+ const app=new PIXI.Application({width:W,height:H,backgroundAlpha:0,antialias:true,resolution:1,autoDensity:true});
+ const view=app.view;view.id='fx';stage.appendChild(view);
+ const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);return PIXI.Texture.from(c)};
+ const radial=s=>tex(256,256,g=>{const r=g.createRadialGradient(128,128,0,128,128,128);s.forEach(([o,c])=>r.addColorStop(o,c));g.fillStyle=r;g.fillRect(0,0,256,256)});
+ const glowT=radial([[0,'rgba(255,255,255,1)'],[.3,'rgba(255,255,255,.45)'],[1,'rgba(255,255,255,0)']]);
+ const dotT=radial([[0,'rgba(255,255,255,1)'],[.5,'rgba(255,255,255,.35)'],[1,'rgba(255,255,255,0)']]);
+ const cloudT=tex(240,100,(g,w,h)=>{for(let i=0;i<28;i++){const x=24+Math.random()*(w-48),y=30+Math.random()*(h-60),r=14+Math.random()*28,rg=g.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,'rgba(255,255,255,.32)');rg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=rg;g.fillRect(0,0,w,h)}});
+ // janela na parede (desfocada, como a parede)
+ const win=new PIXI.Container();app.stage.addChild(win);
+ const X0=30,Y0=26,WW=150,WH=124;
+ const m=new PIXI.Graphics();m.beginFill(0xffffff).drawRect(X0,Y0,WW,WH).endFill();win.mask=m;app.stage.addChild(m);
+ win.addChild(new PIXI.Sprite(tex(WW,WH,(g,w,h)=>{const l=g.createLinearGradient(0,0,0,h);l.addColorStop(0,'#26343c');l.addColorStop(1,'#56645f');g.fillStyle=l;g.fillRect(0,0,w,h)}))).position.set(X0,Y0);
+ const city=new PIXI.Graphics();city.beginFill(0x1a2327);[[0,58,30],[30,46,26],[56,64,24],[80,40,34],[114,54,36]].forEach(([x,y,w])=>{city.drawRect(X0+x,Y0+y,w,90);city.drawRect(X0+x+w*.6,Y0+y-10,5,12)});city.endFill();
+ city.beginFill(0xe9b866,.55);[[10,80],[40,70],[92,62],[100,80],[130,74]].forEach(([x,y])=>city.drawRect(X0+x,Y0+y,4,6));city.endFill();win.addChild(city);
+ const lamp=new PIXI.Sprite(glowT);lamp.anchor.set(.5);lamp.position.set(X0+100,Y0+70);lamp.scale.set(.32);lamp.tint=0xffc070;lamp.blendMode=PIXI.BLEND_MODES.ADD;win.addChild(lamp);
+ const fogs=Array.from({length:5},(_,k)=>{const s=new PIXI.Sprite(cloudT);s.tint=0xc9d1cc;s.alpha=.35+Math.random()*.3;s.scale.set(.7+Math.random()*.5);s.position.set(X0-160+k*70,Y0+10+Math.random()*60);s.sp=4+Math.random()*9;win.addChild(s);return s});
+ const frame=new PIXI.Graphics();frame.lineStyle(9,0x3a2414).drawRect(X0-4,Y0-4,WW+8,WH+8);frame.lineStyle(5,0x3a2414).moveTo(X0+WW/2,Y0).lineTo(X0+WW/2,Y0+WH).moveTo(X0,Y0+WH/2).lineTo(X0+WW,Y0+WH/2);app.stage.addChild(frame);
+ const wf=new PIXI.Container();app.stage.removeChild(win);app.stage.removeChild(m);app.stage.removeChild(frame);wf.addChild(win,m,frame);app.stage.addChild(wf);
+ try{const bf=new PIXI.BlurFilter(1.6);wf.filters=[bf];wf.alpha=.8}catch(e){}
+ // poeira no feixe
+ const dust=new PIXI.Container();app.stage.addChild(dust);
+ const motes=Array.from({length:60},()=>{const s=new PIXI.Sprite(dotT);s.anchor.set(.5);s.tint=0xffd9a0;s.blendMode=PIXI.BLEND_MODES.ADD;const z=Math.random();s.scale.set(.012+z*.03);
+  s.d={a:Math.random()*6.28,r:Math.sqrt(Math.random()),vx:(Math.random()-.5)*6,vy:-2-Math.random()*5,ph:Math.random()*9,z};s.x=640+Math.cos(s.d.a)*s.d.r*380;s.y=470+Math.sin(s.d.a)*s.d.r*200;dust.addChild(s);return s});
+ // escuridão nos cantos (a escrivaninha fica iluminada) + calor no centro
+ const darkT=tex(W,H,g=>{const r=g.createRadialGradient(640,400,160,640,400,900);r.addColorStop(0,'rgba(0,0,0,0)');r.addColorStop(.42,'rgba(12,6,2,.2)');r.addColorStop(.75,'rgba(8,4,1,.66)');r.addColorStop(1,'rgba(4,2,0,.88)');g.fillStyle=r;g.fillRect(0,0,W,H)});
+ const dark=new PIXI.Sprite(darkT);app.stage.addChild(dark);
+ const warm=new PIXI.Sprite(glowT);warm.anchor.set(.5);warm.position.set(640,460);warm.scale.set(4.4,2.8);warm.tint=0xffa850;warm.alpha=.1;warm.blendMode=PIXI.BLEND_MODES.ADD;app.stage.addChild(warm);
+ let t=0,dimT=0,dimV=0;
+ app.ticker.add(()=>{const dt=Math.min(app.ticker.deltaMS/1000,.05);t+=dt;const sp=RM?.15:1;
+  const fl=Math.sin(t*7.3)*.012+Math.sin(t*13.1)*.008+Math.sin(t*2.1)*.01+(Math.random()-.5)*.012;
+  dimV+=((dimT?1:0)-dimV)*Math.min(1,dt*6);dark.alpha=(1-dimV*.75)+fl*2;warm.alpha=.1+fl*1.5;lamp.alpha=.85+Math.sin(t*5)*.06;
+  fogs.forEach(f=>{f.x+=f.sp*dt*sp;if(f.x>X0+WW+10)f.x=X0-240});
+  motes.forEach(s=>{const d=s.d;s.x+=(d.vx+Math.sin(t*.7+d.ph)*4)*dt*sp;s.y+=(d.vy*.4+Math.cos(t*.5+d.ph)*3)*dt*sp;
+   const ex=(s.x-640)/400,ey=(s.y-470)/220,q=ex*ex+ey*ey;if(q>1){d.a=Math.random()*6.28;d.r=Math.sqrt(Math.random())*.9;s.x=640+Math.cos(d.a)*d.r*380;s.y=470+Math.sin(d.a)*d.r*200}
+   s.alpha=(1-q)*(.35+.35*Math.sin(t*1.7+d.ph))*(.5+d.z*.6)})});
+ return{dim(v){dimT=v},res(){const r=Math.min(2,(devicePixelRatio||1)*K);if(Math.abs(app.renderer.resolution-r)>.01){app.renderer.resolution=r;app.renderer.resize(W,H);view.style.width=W+'px';view.style.height=H+'px'}}}}
+
+/* ---------- laço principal ---------- */
+let prev=performance.now(),frames=0,fpsT=prev;const fpsEl=$('#fps');
+function loop(now){const dt=Math.min((now-prev)/1000,1/30);prev=now;
+ for(const b of bodies){if(b.drag)dragTick(b,dt);if(!b.awake)continue;const h=dt/2;step(b,h);step(b,h);paint(b);if(settled(b)){b.x=b.tx;b.y=b.ty;b.r=b.tr;b.s=b.ts;b.l=b.tl;paint(b);b.awake=false;b.el.style.willChange='auto'}}
+ lensTick();frames++;if(now-fpsT>500){fpsEl.textContent=Math.round(frames*1000/(now-fpsT))+' fps';frames=0;fpsT=now}
+ requestAnimationFrame(loop)}
+
+/* ---------- guardar entre recarregamentos ---------- */
+function save(){}
+const hot=window.claude?.hot;
+hot?.snapshot(()=>({v:3,opened:st.opened,used:st.used,lens:st.lens,tries:st.tries,done:st.done,clips:st.clips,links:st.links,pos:st.pos,notes:st.notes,nb:st.nb,seq:st.seq,out:Object.fromEntries(outBodies().map(b=>[b.id,[b.tx,b.ty,b.tr]]))}));
+function start(d){
+ try{fx=makeFx()}catch(e){fx=null}
+ fit();addEventListener('resize',fit);folderAt(FOLDER_C);
+ bodies.forEach(b=>{b.x=b.tx=FOLDER_C[0];b.y=b.ty=FOLDER_C[1]});
+ if(d&&(d.v===2||d.v===3)&&d.opened){st.opened=true;folder.style.transition='none';folder.classList.add('parked');folderAt(PARK,-7,.5);requestAnimationFrame(()=>folder.style.transition='');
+  const out=d.out||{};Object.keys(out).forEach(id=>{const b=B[id];if(!b)return;const p=out[id];b.x=b.tx=+p[0]||640;b.y=b.ty=+p[1]||470;b.r=b.tr=b.rest=+p[2]||0;b.s=b.ts=1;b.el.classList.add('out');front(b);CUB.forEach((c,i)=>{if(inCub[i])inCub[i]=inCub[i].filter(x=>x!==id)})});
+  st.used=(Array.isArray(d.used)?d.used:[]).filter(n=>n>=1&&n<=3);st.used.forEach(n=>{if(n===2)B['doc-ingresso'].el.querySelector('[data-t="t-data-peca"]').classList.add('mark')});
+  st.lens=!!d.lens;st.tries=d.tries===1||d.tries===2?d.tries:0;st.done=d.done&&typeof d.done==='object'&&Array.isArray(d.done.rows||[])?d.done:null;if(st.done&&st.done.solved&&!(Array.isArray(st.done.rows)&&typeof st.done.total==='number'))st.done=null;bAcc.disabled=false;CUB.forEach((_,i)=>drawCub(i));updScore();
+  if(st.done&&st.done.ev&&!(Array.isArray(st.done.ev.found)&&st.done.ev.found.length===3&&typeof st.done.ev.pts==='number'&&typeof st.done.ev.wrong==='number'))st.done.ev=null;
+  if(d.v===3){const okC=c=>c&&typeof c.id==='string'&&/^r\d+$/.test(c.id)&&typeof c.text==='string'&&typeof c.doc==='string'&&Object.hasOwn(B,c.doc)&&(c.t===null||typeof c.t==='string');
+   st.clips=(Array.isArray(d.clips)?d.clips:[]).filter(okC).slice(0,80).map(c=>({id:c.id,text:c.text.slice(0,140),doc:c.doc,t:c.t}));
+   const ids=new Set(st.clips.map(c=>c.id)),okE=x=>typeof x==='string'&&(ids.has(x)||TAGS.some(t=>t.id===x));
+   st.links=(Array.isArray(d.links)?d.links:[]).filter(l=>l&&okE(l.a)&&okE(l.b)&&l.a!==l.b&&typeof l.type==='string'&&Object.hasOwn(REL,l.type)).map(l=>({a:l.a,b:l.b,type:l.type}));
+   if(d.pos&&typeof d.pos==='object')for(const k of ids){const p=d.pos[k];if(Array.isArray(p)&&isFinite(p[0])&&isFinite(p[1]))st.pos[k]=[clamp(+p[0],0,1052),clamp(+p[1],0,632)]}
+   st.notes=typeof d.notes==='string'?d.notes.slice(0,4000):'';st.seq=Math.max(0,...st.clips.map(c=>+c.id.slice(1)));if(typeof d.nb==='boolean')st.nb=d.nb}}
+ nb.classList.toggle('closed',!st.nb);nbTab.setAttribute('aria-expanded',st.nb);nbTab.textContent=st.nb?'Fechar caderno':'Caderno';drawNb();
+ bodies.forEach(paint);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>scene.classList.remove('intro')));
+ requestAnimationFrame(loop)}
+hot&&hot.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
