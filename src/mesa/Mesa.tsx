@@ -12,6 +12,7 @@ import { Caderno } from '../caderno/Caderno'
 import { recortar, trechoNaSelecao, type Recorte } from '../caderno/recortes'
 import { Quadro } from '../quadro/Quadro'
 import { som } from '../som/som'
+import { enviarNota } from '../ranking/cliente'
 import { Relatorio } from '../relatorio/Relatorio'
 import { montarEntrega } from '../relatorio/entrega'
 import { Atmosfera } from './Atmosfera'
@@ -474,6 +475,7 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
     s.registrarEntrega(r)
     som.tocar('carimbo')
     if (!r.devolvido) useProgresso.getState().registrar(caso.id, r)
+    if (r.resolvido) void enviarNota(caso.id, entrega, s.relaxado)
   }
 
   const idSeguinte = proximo(

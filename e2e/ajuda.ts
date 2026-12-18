@@ -66,16 +66,21 @@ export async function escolher(page: Page, pergunta: string, opcao: string, prov
 }
 
 /** Libera os casos (como se os anteriores estivessem resolvidos) e abre este. */
-export async function abrirCaso(page: Page, id: string, anteriores: string[]) {
+export async function abrirCaso(page: Page, id: string, anteriores: string[], apelido?: string) {
   await page.goto('/')
-  await page.evaluate((resolvidos) => {
-    localStorage.clear()
-    const estado = Object.fromEntries(resolvidos.map((c) => [c, { total: 700, lupas: 3 }]))
-    localStorage.setItem(
-      'tinta-neblina:progresso',
-      JSON.stringify({ state: { resolvidos: estado }, version: 1 }),
-    )
-  }, anteriores)
+  await page.evaluate(
+    ({ resolvidos, apelido }) => {
+      localStorage.clear()
+      const estado = Object.fromEntries(resolvidos.map((c) => [c, { total: 700, lupas: 3 }]))
+      localStorage.setItem(
+        'tinta-neblina:progresso',
+        JSON.stringify({ state: { resolvidos: estado }, version: 1 }),
+      )
+      if (apelido)
+        localStorage.setItem('tinta-neblina:opcoes', JSON.stringify({ state: { apelido }, version: 4 }))
+    },
+    { resolvidos: anteriores, apelido },
+  )
   await page.goto(`/?caso=${id}`)
   await page.locator('[data-atalhos="prontos"]').waitFor()
 }

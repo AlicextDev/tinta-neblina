@@ -4,6 +4,7 @@ import { Pergunta, type Caso, type Solucao } from '../caso/schema'
 import type { Recorte } from '../caderno/recortes'
 import { PERGUNTAS, comentarioDoInspetor, prontoParaEntregar, type Escolha, type Escolhas } from './entrega'
 import { useOpcoes } from '../estado/opcoes'
+import { useEnvio } from '../ranking/cliente'
 import './relatorio.css'
 
 interface Props {
@@ -45,6 +46,33 @@ function Lupinha({ cheia }: { cheia: boolean }) {
 /** Negrito com **asteriscos**, o único destaque usado na solução comentada. */
 function ComNegrito({ texto }: { texto: string }) {
   return <>{texto.split(/\*\*(.+?)\*\*/g).map((parte, i) => (i % 2 ? <b key={i}>{parte}</b> : parte))}</>
+}
+
+const TEXTO_ENVIO = {
+  enviando: () => 'Enviando a nota ao ranking…',
+  gravada: (p: number) => `Nota de ${p} pontos conferida e enviada ao ranking.`,
+  'sem-apelido': () => 'Esta nota não foi ao ranking: escolha um apelido em “Ranking”, no menu.',
+  relaxado: () => 'Fora do ranking: o modo relaxado foi usado neste caso.',
+  'sem-relogio': () => 'Este caso não tem relógio e fica fora do ranking.',
+}
+
+/** Uma linha sob o resultado dizendo o que aconteceu com a nota no ranking. */
+function NotaNoRanking({ casoId }: { casoId: string }) {
+  const { casoId: doEnvio, situacao } = useEnvio()
+  if (!situacao || doEnvio !== casoId) return null
+  const texto =
+    situacao.estado === 'gravada'
+      ? TEXTO_ENVIO.gravada(situacao.pontos)
+      : situacao.estado === 'fora'
+        ? TEXTO_ENVIO[situacao.motivo]()
+        : situacao.estado === 'falhou'
+          ? `A nota não foi ao ranking: ${situacao.mensagem}`
+          : TEXTO_ENVIO[situacao.estado]()
+  return (
+    <p className={`nota-ranking ${situacao.estado}`} role="status">
+      {texto}
+    </p>
+  )
 }
 
 export function Relatorio(props: Props) {
@@ -280,6 +308,7 @@ function TelaResultado(props: Props & { resultado: Resultado }) {
           <p>{solucao.gancho}</p>
         </div>
       )}
+      <NotaNoRanking casoId={caso.id} />
       <div className="rodape-relatorio">
         <button type="button" className="assinar alt" onClick={props.aoRecomecar}>
           Jogar de novo

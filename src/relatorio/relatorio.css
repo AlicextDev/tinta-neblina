@@ -337,3 +337,13 @@
     serif;
   color: #6a4a2a;
 }
+
+.nota-ranking {
+  margin: 10px 0 0;
+  font-style: italic;
+  text-align: center;
+}
+.nota-ranking.falhou,
+.nota-ranking.sem-apelido {
+  color: #8a1a12;
+}

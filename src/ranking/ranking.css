@@ -1,0 +1,62 @@
+.ranking-conteudo {
+  display: grid;
+  gap: 14px;
+}
+.ranking-apelido label,
+.ranking-escolha {
+  font-weight: 600;
+}
+.ranking-apelido > div {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+.ranking-apelido input,
+.ranking-escolha select {
+  color-scheme: light;
+  font: inherit;
+  padding: 4px 8px;
+  border: 1px solid #8d7650;
+  background: #fbf6e6;
+  color: #2a1a0e;
+}
+.ranking-apelido input {
+  flex: 1;
+}
+.ranking-escolha {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.ranking-escolha select {
+  flex: 1;
+  font-weight: normal;
+}
+.ranking-tabela {
+  width: 100%;
+  border-collapse: collapse;
+}
+.ranking-tabela th,
+.ranking-tabela td {
+  padding: 5px 8px;
+  border-bottom: 1px solid rgba(90, 62, 30, 0.25);
+  text-align: left;
+}
+.ranking-tabela td:nth-child(3),
+.ranking-tabela td:nth-child(4),
+.ranking-tabela thead th:nth-child(3),
+.ranking-tabela thead th:nth-child(4) {
+  text-align: right;
+}
+.ranking-tabela tbody th {
+  font-weight: normal;
+}
+.ranking-tabela tr.voce {
+  background: rgba(179, 22, 26, 0.1);
+}
+.ranking-tabela tr.voce th {
+  font-weight: 700;
+}
+.voce-marca {
+  font-style: italic;
+}
