@@ -10,6 +10,7 @@ import { proximo, useProgresso } from '../estado/progresso'
 import { Caderno } from '../caderno/Caderno'
 import { recortar, trechoNaSelecao, type Recorte } from '../caderno/recortes'
 import { Quadro } from '../quadro/Quadro'
+import { som } from '../som/som'
 import { Relatorio } from '../relatorio/Relatorio'
 import { montarEntrega } from '../relatorio/entrega'
 import { Atmosfera } from './Atmosfera'
@@ -253,12 +254,15 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
       avisar('Falta 1 minuto para o prazo.', 4000)
     else if (antes > 0 && restante === 0)
       avisar('O prazo acabou. Você ainda pode acusar, mas sem bônus de tempo.', 6000)
+    // No último minuto o relógio de bolso tiquetaqueia cada vez mais depressa (GDD 8).
+    som.tiquetaque(restante)
   }, [restante, avisar])
 
   const mandarTelegrama = () => {
     const doc = caso.documentos.find((d) => d.id === caso.telegrama?.documento)
     if (!doc || mesa.telegrama) return
     mesa.mandarTelegrama(prazo === null ? 0 : CUSTO_TELEGRAMA_MS)
+    som.tocar('telegrafo')
     origens.current.set(doc.id, [120, -160])
     mesa.porNaMesa(doc.id, poseInicial(doc))
     setJanela(null)
@@ -272,6 +276,7 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
       origens.current.set(d.id, CENTRO_PASTA)
     }
     mesa.abrirPasta(poses)
+    som.tocar('folhear')
   }
 
   const balancar = (i: number) => {
@@ -291,6 +296,7 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
       if (!proximo) return
       origens.current.set(proximo.id, centroEscaninho(i))
       mesa.porNaMesa(proximo.id, poseInicial(proximo))
+      som.tocar('folhear')
     }
     if (g.tipo === 'dica') abrirDica(g.nivel, i)
   }
@@ -298,6 +304,7 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
   const abrirDica = (n: NivelDica, i: number) => {
     if (mesa.dicas.includes(n)) return
     mesa.abrirDica(n)
+    som.tocar('lacre')
     setBrilhoAte(Date.now() + 7000)
     setTimeout(() => setBrilhoAte(0), 7000)
     if (caso.dicas[n - 1].nivel === 'pergunta') {
@@ -464,6 +471,7 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
     const entrega = montarEntrega(caso, s, s.tentativas === 0 ? 1 : 2, fracaoRestante(prazo, s.gastoMs))
     const r = pontuar(solucao, entrega)
     s.registrarEntrega(r)
+    som.tocar('carimbo')
     if (!r.devolvido) useProgresso.getState().registrar(caso.id, r)
   }
 
@@ -536,6 +544,7 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
     e.currentTarget.setPointerCapture(e.pointerId)
     const [px, py] = paraPalco(e)
     mesa.trazerParaFrente(id)
+    som.tocar('folhear')
     arrasto.current = { id, dx: c.x - px, dy: c.y - py, r0: c.tr, ux: px, t: performance.now() }
     c.preso = true
     c.ts = 1.04
@@ -775,7 +784,10 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
             fios={mesa.fios}
             posicoes={mesa.noQuadro}
             nomeDoc={nomeDoc}
-            aoLigar={mesa.ligarFio}
+            aoLigar={(...a: Parameters<typeof mesa.ligarFio>) => {
+              mesa.ligarFio(...a)
+              som.tocar('carimbo')
+            }}
             aoDesfazer={mesa.desfazerFio}
             aoMover={mesa.moverNoQuadro}
             aoFechar={fecharJanela}
