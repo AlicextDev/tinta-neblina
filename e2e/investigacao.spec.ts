@@ -224,3 +224,20 @@ test('o primeiro relatório errado volta; o segundo errado fecha o caso', async 
   await expect(fim).toBeVisible()
   await expect(fim).toContainText('O álibi de Julian é falso')
 })
+
+test('o telegrama ao inspetor traz um documento a mais, uma vez só', async ({ page }) => {
+  await abrirPasta(page)
+  await page.getByRole('button', { name: 'Telegrama' }).click()
+  const janela = page.getByRole('dialog', { name: 'Telegrama ao inspetor' })
+  await expect(janela).toContainText('Teatro Alcyone')
+  await expect(janela).toContainText('não custa nada')
+  await janela.getByRole('button', { name: 'Mandar telegrama' }).click()
+  await expect(janela).toBeHidden()
+  await expect(papel(page, 'doc-telegrama')).toBeVisible()
+  await expect(papel(page, 'doc-telegrama')).toContainText('CASA FECHADA PARA ENSAIO GERAL')
+  await page.getByRole('button', { name: 'Telegrama' }).click()
+  await expect(janela).toContainText('Telegrama mandado')
+  await expect(janela.getByRole('button', { name: 'Mandar telegrama' })).toHaveCount(0)
+  // O tutorial não tem relógio.
+  await expect(page.getByTestId('relogio')).toHaveCount(0)
+})

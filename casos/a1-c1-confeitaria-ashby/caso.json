@@ -109,6 +109,17 @@
       "tamanho": [250, 200],
       "posicao": [770, 480, 6],
       "trechos": [{ "id": "t-cobertura", "texto": "no máximo £20" }]
+    },
+    {
+      "id": "doc-telegrama",
+      "nome": "Telegrama do teatro",
+      "tipo": "telegrama",
+      "local": "telegrama",
+      "frente": "docs/telegrama-teatro.html",
+      "verso": null,
+      "tamanho": [300, 262],
+      "posicao": [520, 545, -3],
+      "trechos": [{ "id": "t-teatro-fechado", "texto": "ONTEM SEXTA CASA FECHADA PARA ENSAIO GERAL" }]
     }
   ],
   "acusacao": {
@@ -132,5 +143,9 @@
     { "nivel": "olhar", "alvo": "doc-ingresso" },
     { "nivel": "foco", "alvo": "t-data-peca" },
     { "nivel": "pergunta", "texto": "Em que dia foi mesmo a peça?" }
-  ]
+  ],
+  "telegrama": {
+    "pedido": "Pedir à bilheteria do Teatro Alcyone, em Brighton, a programação da semana.",
+    "documento": "doc-telegrama"
+  }
 }

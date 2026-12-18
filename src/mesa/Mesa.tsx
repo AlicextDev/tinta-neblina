@@ -3,16 +3,22 @@ import type { CasoCarregado } from '../caso/casos'
 import type { Documento } from '../caso/schema'
 import { descontoDicas, efeitosDasDicas, type NivelDica } from '../caso/dicas'
 import { pontuar } from '../caso/pontuacao'
+import { CUSTO_TELEGRAMA_MS, fracaoRestante, prazoMs, restanteMs } from '../caso/relogio'
 import { useMesa, type Pose } from '../estado/mesa'
+import { escalaDeLeitura, useOpcoes } from '../estado/opcoes'
 import { Caderno } from '../caderno/Caderno'
 import { recortar, trechoNaSelecao, type Recorte } from '../caderno/recortes'
 import { Quadro } from '../quadro/Quadro'
 import { Relatorio } from '../relatorio/Relatorio'
 import { montarEntrega } from '../relatorio/entrega'
+import { Atmosfera } from './Atmosfera'
 import { Escrivaninha } from './Escrivaninha'
+import { Opcoes } from './Opcoes'
 import { montarGavetas, restantes } from './gavetas'
 import { Lupa } from './Lupa'
 import { Referencia } from './Referencia'
+import { Relogio } from './Relogio'
+import { Telegrama } from './Telegrama'
 import { criarCorpo, criarLaco, pintar, type Corpo } from './mola'
 import './mesa.css'
 import './documentos.css'
@@ -75,11 +81,16 @@ function mirar(c: Corpo, x: number, y: number) {
 const escapar = (s: string) =>
   s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
 
-type Janela = null | 'quadro' | 'relatorio' | 'almanaque-1889' | 'horario-de-trens'
+type Janela = null | 'quadro' | 'relatorio' | 'opcoes' | 'telegrama' | 'almanaque-1889' | 'horario-de-trens'
 
 export function Mesa({ dados }: { dados: CasoCarregado }) {
   const { caso, solucao } = dados
   const mesa = useMesa()
+  const letraLegivel = useOpcoes((o) => o.letraLegivel)
+  const relaxado = useOpcoes((o) => o.relaxado)
+  // Relógio do caso (GDD 4.6): null no tutorial e no modo relaxado.
+  const prazo = prazoMs(caso, relaxado)
+  const restante = prazo === null ? null : restanteMs(prazo, mesa.gastoMs)
   const { iniciarCaso } = mesa
   const palco = useRef<HTMLDivElement>(null)
   const escala = useRef({ k: 1, x: 0, y: 0 })
@@ -204,10 +215,52 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
     if (Object.keys(ajustes).length) useMesa.getState().arrumar(ajustes)
   }, [cadernoAberto, documentos, ampliado])
 
-  const avisar = useCallback((texto: string) => {
+  const avisar = useCallback((texto: string, ms = 2200) => {
     setAviso(texto)
-    setTimeout(() => setAviso((a) => (a === texto ? null : a)), 2200)
+    setTimeout(() => setAviso((a) => (a === texto ? null : a)), ms)
   }, [])
+
+  // O modo relaxado num caso com relógio tira o caso do ranking.
+  const { usarModoRelaxado, passarTempo } = mesa
+  useEffect(() => {
+    if (relaxado && caso.tempoLimiteMin !== null && mesa.pastaAberta) usarModoRelaxado()
+  }, [relaxado, caso.tempoLimiteMin, mesa.pastaAberta, usarModoRelaxado])
+
+  // O relógio anda com a pasta aberta, a página visível e o caso sem resultado.
+  const relogioAndando = prazo !== null && mesa.pastaAberta && !mesa.resultado
+  useEffect(() => {
+    if (!relogioAndando) return
+    let antes = performance.now()
+    const id = setInterval(() => {
+      const agora = performance.now()
+      if (document.visibilityState === 'visible') passarTempo(agora - antes)
+      antes = agora
+    }, 1000)
+    return () => clearInterval(id)
+  }, [relogioAndando, passarTempo])
+
+  // Avisos de prazo para quem não está olhando o relógio (e para o leitor de tela).
+  const restanteAntes = useRef(restante)
+  useEffect(() => {
+    const antes = restanteAntes.current
+    restanteAntes.current = restante
+    if (antes === null || restante === null || restante >= antes) return
+    if (antes > 300_000 && restante <= 300_000 && restante > 0) avisar('Faltam 5 minutos para o prazo.', 4000)
+    else if (antes > 60_000 && restante <= 60_000 && restante > 0)
+      avisar('Falta 1 minuto para o prazo.', 4000)
+    else if (antes > 0 && restante === 0)
+      avisar('O prazo acabou. Você ainda pode acusar, mas sem bônus de tempo.', 6000)
+  }, [restante, avisar])
+
+  const mandarTelegrama = () => {
+    const doc = caso.documentos.find((d) => d.id === caso.telegrama?.documento)
+    if (!doc || mesa.telegrama) return
+    mesa.mandarTelegrama(prazo === null ? 0 : CUSTO_TELEGRAMA_MS)
+    origens.current.set(doc.id, [120, -160])
+    mesa.porNaMesa(doc.id, poseInicial(doc))
+    setJanela(null)
+    avisar('Chegou a resposta do telegrama.', 3000)
+  }
 
   const abrirPasta = () => {
     const poses: Record<string, Pose> = {}
@@ -271,10 +324,15 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
       if (!c) return
       const d = doc(id)
       useMesa.getState().trazerParaFrente(id)
-      c.tx = useMesa.getState().caderno.aberto ? BORDA_CADERNO / 2 : LARGURA / 2
-      c.ty = 380
+      const comCaderno = useMesa.getState().caderno.aberto
+      c.tx = comCaderno ? BORDA_CADERNO / 2 : LARGURA / 2
       c.tr = 0
-      c.ts = Math.min(2.2, 560 / d.tamanho[1], 900 / d.tamanho[0])
+      c.ts = Math.min(
+        escalaDeLeitura(d.tamanho, useOpcoes.getState().leitura),
+        comCaderno ? (BORDA_CADERNO - 24) / d.tamanho[0] : Infinity,
+      )
+      // Documento muito alto sobe um pouco para não passar da borda de baixo.
+      c.ty = d.tamanho[1] * c.ts > 600 ? 360 : 380
       laco.current.acordar(c)
       setAmpliado(id)
     },
@@ -400,7 +458,7 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
 
   const entregar = () => {
     const s = useMesa.getState()
-    const entrega = montarEntrega(caso, s, s.tentativas === 0 ? 1 : 2)
+    const entrega = montarEntrega(caso, s, s.tentativas === 0 ? 1 : 2, fracaoRestante(prazo, s.gastoMs))
     s.registrarEntrega(pontuar(solucao, entrega))
   }
 
@@ -507,8 +565,9 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
 
   return (
     <div className="vista">
-      <div className="palco" ref={palco} data-testid="palco">
+      <div className={`palco${letraLegivel ? ' letra-legivel' : ''}`} ref={palco} data-testid="palco">
         <div className="parede" aria-hidden="true" />
+        <div className="janela-parede" aria-hidden="true" />
         <button
           type="button"
           className="quadro-parede"
@@ -560,9 +619,10 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
               .filter(Boolean)
               .join(' ')}
             data-doc={d.id}
-            role="button"
+            role="group"
+            aria-roledescription="documento"
             tabIndex={0}
-            aria-label={`${d.nome}. Clique duplo para ler.`}
+            aria-label={`${d.nome}. Enter ou clique duplo para ler.`}
             style={{
               width: d.tamanho[0],
               height: d.tamanho[1],
@@ -590,7 +650,7 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
 
         {ampliado && mesa.recortes.length < 3 && !selecao && (
           <div className="dica-recorte" style={{ width: cadernoAberto ? BORDA_CADERNO : LARGURA }}>
-            Selecione uma frase com o mouse para recortá-la
+            <span>Selecione uma frase com o mouse para recortá-la</span>
           </div>
         )}
         {selecao && (
@@ -615,6 +675,9 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
             </button>
           </div>
         )}
+
+        <Atmosfera progresso={prazo === null ? 0 : Math.min(1, mesa.gastoMs / prazo)} />
+        <div className="janela-caixilho" aria-hidden="true" />
 
         <Caderno
           caso={caso}
@@ -646,6 +709,30 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
           <>
             <div className="fundo janela" onPointerDown={fecharJanela} />
             <Referencia qual={janela} caso={caso} aoFechar={fecharJanela} />
+          </>
+        )}
+
+        {prazo !== null && restante !== null && mesa.pastaAberta && (
+          <Relogio prazo={prazo} restante={restante} />
+        )}
+
+        {janela === 'telegrama' && (
+          <>
+            <div className="fundo janela" onPointerDown={fecharJanela} />
+            <Telegrama
+              caso={caso}
+              mandado={mesa.telegrama}
+              custoMin={prazo === null ? null : CUSTO_TELEGRAMA_MS / 60_000}
+              aoMandar={mandarTelegrama}
+              aoFechar={fecharJanela}
+            />
+          </>
+        )}
+
+        {janela === 'opcoes' && (
+          <>
+            <div className="fundo janela" onPointerDown={fecharJanela} />
+            <Opcoes temRelogio={caso.tempoLimiteMin !== null} aoFechar={fecharJanela} />
           </>
         )}
 
@@ -689,8 +776,7 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
 
         <div className="hud">
           <span>
-            Arraste · clique duplo lê e recorta · <kbd>Shift</kbd> lupa · <kbd>C</kbd> caderno · <kbd>Q</kbd>{' '}
-            quadro
+            Clique duplo lê · <kbd>Shift</kbd> lupa · <kbd>C</kbd> caderno · <kbd>Q</kbd> quadro
           </span>
           <span className="placar" data-testid="placar">
             {caso.dicasGratis ? 'Dicas grátis' : `Relatório: ${100 - desconto}%`}
@@ -698,11 +784,17 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
           <button type="button" className="acusar" onClick={abrirRelatorio} disabled={!mesa.pastaAberta}>
             {mesa.resultado ? 'Ver resultado' : 'Fazer acusação'}
           </button>
+          <button type="button" onClick={() => setJanela('telegrama')} disabled={!mesa.pastaAberta}>
+            Telegrama
+          </button>
           <button type="button" onClick={arrumar} disabled={!mesa.pastaAberta}>
             Arrumar
           </button>
           <button type="button" onClick={recomecar}>
             Recomeçar
+          </button>
+          <button type="button" onClick={() => setJanela('opcoes')}>
+            Opções
           </button>
         </div>
       </div>

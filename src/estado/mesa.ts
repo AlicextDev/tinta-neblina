@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { Resultado } from '../caso/pontuacao'
+import { avancar } from '../caso/relogio'
 import type { Pergunta, TipoLigacao } from '../caso/schema'
 import type { NivelDica } from '../caso/dicas'
 import { MAX_RECORTES, type Recorte } from '../caderno/recortes'
@@ -38,6 +39,12 @@ interface Partida {
   /** Relatórios entregues: 1 depois de um devolvido, 2 quando o caso fechou. */
   tentativas: 0 | 1 | 2
   resultado: Resultado | null
+  /** Tempo de relógio já gasto no caso, em milissegundos (GDD 4.6). */
+  gastoMs: number
+  /** Telegrama ao inspetor já mandado (um por caso). */
+  telegrama: boolean
+  /** O modo relaxado foi usado neste caso: fica fora do ranking. */
+  relaxado: boolean
 }
 
 interface EstadoMesa extends Partida {
@@ -59,6 +66,9 @@ interface EstadoMesa extends Partida {
   moverNoQuadro: (id: string, pos: [number, number]) => void
   escolher: (p: Pergunta, e: Escolha) => void
   registrarEntrega: (resultado: Resultado) => void
+  passarTempo: (ms: number) => void
+  mandarTelegrama: (custoMs: number) => void
+  usarModoRelaxado: () => void
   recomecar: () => void
 }
 
@@ -77,6 +87,9 @@ export const partidaNova = (): Partida => ({
   escolhas: {},
   tentativas: 0,
   resultado: null,
+  gastoMs: 0,
+  telegrama: false,
+  relaxado: false,
 })
 
 export const useMesa = create<EstadoMesa>()(
@@ -130,11 +143,15 @@ export const useMesa = create<EstadoMesa>()(
         set((s) =>
           resultado.devolvido ? { tentativas: 1 } : { tentativas: s.tentativas === 0 ? 1 : 2, resultado },
         ),
+      passarTempo: (ms) => set((s) => ({ gastoMs: avancar(s.gastoMs, ms) })),
+      mandarTelegrama: (custoMs) =>
+        set((s) => (s.telegrama ? s : { telegrama: true, gastoMs: s.gastoMs + custoMs })),
+      usarModoRelaxado: () => set((s) => (s.relaxado ? s : { relaxado: true })),
       recomecar: () => set(partidaNova()),
     }),
     {
       name: 'tinta-neblina:mesa',
-      version: 2,
+      version: 3,
       // Da versão 1 (só a mesa) aproveita a posição dos papéis e zera o resto.
       migrate: (salvo, versao) => {
         const antigo = (salvo ?? {}) as Partial<EstadoMesa>
@@ -147,7 +164,8 @@ export const useMesa = create<EstadoMesa>()(
             pilha: antigo.pilha ?? [],
           }
         }
-        return antigo as EstadoMesa
+        // Da versão 2 para a 3: entram o relógio, o telegrama e o modo relaxado.
+        return { ...partidaNova(), ...antigo } as EstadoMesa
       },
     },
   ),

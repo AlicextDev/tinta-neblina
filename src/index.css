@@ -1,5 +1,11 @@
 :root {
   color-scheme: dark;
+  /* Letra de mão dos documentos; a opção “letra legível” troca por Atkinson Hyperlegible. */
+  --mao: Kalam, cursive;
+}
+
+.letra-legivel {
+  --mao: 'Atkinson Hyperlegible', Arial, sans-serif;
 }
 
 *,

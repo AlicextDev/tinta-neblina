@@ -189,10 +189,9 @@ export function Quadro(props: Props) {
             data-ponta={t.id}
             className={`etiqueta-quadro${selecionado === t.id ? ' selecionado' : ''}`}
             style={{ left: t.x, top: ETIQUETA.y, width: ETIQUETA.w }}
-            aria-label={`${t.tipo} de ${t.dono.split(' de ')[1]}: ${t.texto}`}
             onClick={() => clicar(t.id)}
           >
-            <b>{t.tipo}</b>
+            <b>{`${t.tipo} de ${t.dono.split(' de ')[1]}`}</b>
             {t.texto}
             <span className="alfinete" />
           </button>

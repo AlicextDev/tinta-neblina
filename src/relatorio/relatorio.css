@@ -261,9 +261,7 @@
   margin: 12px 0 10px;
   padding: 10px 12px;
   background: #f7efd9;
-  font:
-    17px/1.35 Kalam,
-    cursive;
+  font: 17px/1.35 var(--mao);
 }
 
 .resultado ol {
@@ -296,4 +294,12 @@
   letter-spacing: 0.08em;
   opacity: 0.85;
   transform: rotate(-10deg);
+}
+
+.como-anexar {
+  flex: 0 0 150px;
+  font:
+    italic 13px/1.2 'Cormorant Garamond',
+    serif;
+  color: #6a4a2a;
 }

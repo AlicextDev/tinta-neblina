@@ -19,7 +19,8 @@ export const Documento = z.object({
   id: z.string().regex(/^doc-[a-z0-9-]+$/, 'documentos começam com "doc-"'),
   nome: z.string().min(1),
   tipo: z.string().min(1),
-  local: z.enum(['mesa', 'escaninho']),
+  /** Onde o papel começa: na mesa, num escaninho, ou só chega se o jogador mandar o telegrama. */
+  local: z.enum(['mesa', 'escaninho', 'telegrama']),
   frente: z.string().endsWith('.html'),
   verso: z.string().endsWith('.html').nullable(),
   /** Largura e altura na mesa, em pixels do palco de 1280 × 720. */
@@ -68,6 +69,11 @@ export const Caso = z
       porque: z.array(Opcao).min(2),
     }),
     dicas: z.tuple([Dica, Dica, Dica]),
+    /**
+     * Ajuda extra (GDD 4.10): uma vez por caso, um telegrama ao inspetor pede
+     * um documento a mais. Custa tempo no relógio, não pontos.
+     */
+    telegrama: z.object({ pedido: z.string().min(1), documento: z.string() }).optional(),
   })
   .superRefine((caso, ctx) => {
     const docs = new Set<string>()
@@ -91,6 +97,17 @@ export const Caso = z
       if (d.nivel === 'foco' && !trechos.has(d.alvo))
         ctx.addIssue({ code: 'custom', message: `dica aponta trecho inexistente: ${d.alvo}` })
     }
+    const doTelegrama = caso.documentos.filter((d) => d.local === 'telegrama').map((d) => d.id)
+    if (caso.telegrama) {
+      const alvo = caso.documentos.find((d) => d.id === caso.telegrama!.documento)
+      if (alvo?.local !== 'telegrama')
+        ctx.addIssue({
+          code: 'custom',
+          message: `o telegrama pede um documento que não chega por telegrama: ${caso.telegrama.documento}`,
+        })
+    }
+    if (doTelegrama.length > (caso.telegrama ? 1 : 0))
+      ctx.addIssue({ code: 'custom', message: `documentos com local "telegrama" sem pedido: ${doTelegrama}` })
     if ((caso.dificuldade === 'tutorial') !== (caso.tempoLimiteMin === null))
       ctx.addIssue({ code: 'custom', message: 'só o tutorial fica sem relógio' })
   })
@@ -111,7 +128,16 @@ export const Solucao = z.object({
     porque: z.object({ resposta: id, provas: z.array(trechoId).min(1) }),
   }),
   deducoes: z
-    .array(z.object({ de: trechoId, para: Alvo, tipo: TipoLigacao, texto: z.string().min(1) }))
+    .array(
+      z.object({
+        de: trechoId,
+        /** Outros trechos que provam a mesma coisa (ex.: o telegrama repete o que o ingresso mostra). */
+        alternativas: z.array(trechoId).optional(),
+        para: Alvo,
+        tipo: TipoLigacao,
+        texto: z.string().min(1),
+      }),
+    )
     .min(1),
   /** Solução comentada, mostrada na tela de resultado: um item por passo do raciocínio. */
   explicacao: z.array(z.string().min(1)).min(1),
@@ -131,7 +157,8 @@ export function conferirSolucao(caso: Caso, solucao: Solucao): string[] {
     for (const t of r.provas) if (!trechos.has(t)) erros.push(`${p}: prova "${t}" não existe`)
   }
   for (const d of solucao.deducoes) {
-    if (!trechos.has(d.de)) erros.push(`dedução parte de trecho inexistente: ${d.de}`)
+    for (const t of [d.de, ...(d.alternativas ?? [])])
+      if (!trechos.has(t)) erros.push(`dedução parte de trecho inexistente: ${t}`)
     const quem = d.para.split(':')[1]
     if (!suspeitos.has(quem)) erros.push(`dedução aponta suspeito inexistente: ${d.para}`)
   }

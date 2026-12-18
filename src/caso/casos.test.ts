@@ -42,6 +42,12 @@ describe.each(pastas)('caso %s', (pasta) => {
     },
   )
 
+  it('usa a letra de mão pela variável --mao, para a opção “letra legível” funcionar', () => {
+    for (const doc of caso.documentos) {
+      expect(ler(pasta, doc.frente), doc.frente).not.toMatch(/Kalam|Caveat/)
+    }
+  })
+
   it('escreve cada data com o dia da semana certo no calendário de 1889', () => {
     const ano = Number(caso.data.slice(0, 4))
     let conferidas = 0

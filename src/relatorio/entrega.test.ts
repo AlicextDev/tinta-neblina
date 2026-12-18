@@ -48,6 +48,20 @@ describe('relatório de acusação', () => {
     expect(r.linhas[0]).toEqual({ pergunta: 'quem', pontos: 150, provaCerta: false })
   })
 
+  it('leva ao relatório o tempo que sobrou no relógio', () => {
+    const metade = pontuar(
+      solucao,
+      montarEntrega(caso, { escolhas: certas, recortes, fios, dicas: [] }, 1, 0.5),
+    )
+    expect(metade.bonusTempo).toBe(75)
+    const esgotado = pontuar(
+      solucao,
+      montarEntrega(caso, { escolhas: certas, recortes, fios, dicas: [] }, 1, 0),
+    )
+    expect(esgotado.bonusTempo).toBe(0)
+    expect(esgotado.resolvido).toBe(true)
+  })
+
   it('devolve o primeiro relatório errado e fecha o caso no segundo', () => {
     const erradas = { ...certas, quem: { opcao: 'rose', recorte: 'r1' } }
     const primeira = pontuar(

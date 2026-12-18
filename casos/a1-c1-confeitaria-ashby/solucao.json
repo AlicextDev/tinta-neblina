@@ -8,6 +8,7 @@
   "deducoes": [
     {
       "de": "t-data-peca",
+      "alternativas": ["t-teatro-fechado"],
       "para": "alibi:julian",
       "tipo": "contradiz",
       "texto": "O ingresso contradiz o álibi de Julian"

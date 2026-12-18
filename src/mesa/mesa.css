@@ -935,3 +935,293 @@ button.escaninho:hover .lupa-guardada {
 button.escaninho:hover .envelope.de-baixo {
   transform: rotate(4deg) translateY(-1px) scale(1.06);
 }
+
+/* Janela da parede: a rua com neblina é desenhada pela camada de atmosfera. */
+.janela-parede {
+  position: absolute;
+  left: 18px;
+  top: 18px;
+  z-index: 3;
+  width: 164px;
+  height: 170px;
+  border: 8px solid #4a2a16;
+  background:
+    linear-gradient(90deg, transparent 71px, #4a2a16 71px 77px, transparent 77px),
+    linear-gradient(transparent 62px, #4a2a16 62px 68px, transparent 68px),
+    radial-gradient(circle at 30% 62%, rgba(255, 200, 120, 0.35), transparent 22%),
+    linear-gradient(#3a4a52, #2a363c);
+  box-shadow:
+    inset 0 0 18px rgba(0, 0, 0, 0.6),
+    0 6px 14px rgba(0, 0, 0, 0.5);
+}
+
+/* Neblina e luz do lampião (PixiJS): por cima dos papéis, sem receber cliques. */
+.atmosfera {
+  position: absolute;
+  inset: 0;
+  z-index: 300;
+  pointer-events: none;
+}
+
+.atmosfera canvas {
+  display: block;
+  width: 1280px;
+  height: 720px;
+}
+
+/* Opções de leitura e de ritmo. */
+.opcoes {
+  width: 520px;
+  color-scheme: light;
+}
+
+.opcoes h2 {
+  margin-bottom: 12px;
+}
+
+.opcoes .opcao {
+  display: flex;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+
+.opcoes fieldset.opcao {
+  display: block;
+  cursor: default;
+}
+
+.opcoes .opcao b,
+.opcoes legend b {
+  display: block;
+  font:
+    400 19px/1.2 'IM Fell English',
+    serif;
+  color: #5a1a12;
+}
+
+.opcoes legend {
+  padding: 0;
+}
+
+.opcoes input[type='checkbox'],
+.opcoes input[type='radio'] {
+  width: 20px;
+  height: 20px;
+  margin: 3px 0 0;
+  accent-color: #8e1a12;
+}
+
+.opcoes .escolhas {
+  display: flex;
+  gap: 18px;
+  margin-top: 6px;
+}
+
+.opcoes .escolhas label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  cursor: pointer;
+}
+
+.opcoes .escolhas input {
+  margin: 0;
+}
+
+.opcoes .rodape {
+  margin: 4px 0 0;
+  font-style: italic;
+  color: #6a4a2a;
+}
+
+/* Pistas de cor sempre com um segundo sinal (GDD 7): o trecho marcado pelo
+   Foco ganha sublinhado ondulado, e o que brilha pelo Olhar ganha uma estrela. */
+.papel .marca {
+  text-decoration: underline wavy #8e1a12 1px;
+  text-underline-offset: 3px;
+}
+
+button.escaninho.brilha::after,
+.papel.brilha::after {
+  content: '★';
+  position: absolute;
+  top: 2px;
+  right: 6px;
+  z-index: 2;
+  font-size: 20px;
+  line-height: 1;
+  color: #ffd27a;
+  text-shadow: 0 0 6px rgba(0, 0, 0, 0.8);
+}
+
+.papel.brilha::after {
+  top: -12px;
+  right: -10px;
+  font-size: 26px;
+}
+
+/* Letreiros pintados nos objetos (lombada do almanaque, número do lacre) vêm
+   do CSS: são desenho, e o nome do botão já diz o que cada um é. */
+.livro::before,
+.lacre::before {
+  content: attr(data-texto);
+}
+
+.dica-recorte span {
+  padding: 4px 14px;
+  border-radius: 14px;
+  background: rgba(20, 10, 5, 0.82);
+}
+
+/* Caixilho nítido por cima da neblina da janela. */
+.janela-caixilho {
+  position: absolute;
+  left: 26px;
+  top: 26px;
+  z-index: 301;
+  width: 148px;
+  height: 154px;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent 71px, #4a2a16 71px 77px, transparent 77px),
+    linear-gradient(transparent 62px, #4a2a16 62px 68px, transparent 68px);
+}
+
+/* Relógio de bolso do caso, no alto da mesa (GDD 4.6 e 7). */
+.relogio {
+  position: absolute;
+  left: 34px;
+  top: 270px;
+  z-index: 250;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.55));
+}
+
+.relogio .argola,
+.relogio .coroa,
+.relogio .caixa {
+  fill: #c9a24a;
+  stroke: #6b4e14;
+  stroke-width: 1.5;
+}
+
+.relogio .argola {
+  fill: none;
+  stroke-width: 2.5;
+}
+
+.relogio .mostrador {
+  fill: #f4ead0;
+  stroke: #8a6a2a;
+  stroke-width: 1;
+}
+
+.relogio .marca-hora {
+  stroke: #3a2a1a;
+  stroke-width: 1.6;
+}
+
+.relogio .passado {
+  fill: rgba(122, 90, 30, 0.28);
+}
+
+.relogio .ponteiro {
+  stroke: #2a1a0e;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.relogio .eixo {
+  fill: #2a1a0e;
+}
+
+.relogio .placa {
+  padding: 1px 10px;
+  border-radius: 3px;
+  background: linear-gradient(160deg, #e6c36a, #b88b35);
+  font:
+    600 17px/1.2 'Cormorant Garamond',
+    serif;
+  font-variant-numeric: tabular-nums;
+  color: #241502;
+}
+
+/* Último minuto: vermelho e pulsando; o texto da placa diz o mesmo sem depender da cor. */
+.relogio.ultimo-minuto .passado,
+.relogio.esgotado .passado {
+  fill: rgba(163, 36, 27, 0.4);
+}
+
+.relogio.ultimo-minuto .placa,
+.relogio.esgotado .placa {
+  background: #a3241b;
+  color: #fff3e0;
+}
+
+.relogio.ultimo-minuto svg {
+  animation: pulso-relogio 1s ease-in-out infinite;
+}
+
+@keyframes pulso-relogio {
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .relogio.ultimo-minuto svg {
+    animation: none;
+  }
+}
+
+/* Formulário do telegrama ao inspetor. */
+.telegrama {
+  width: 500px;
+}
+
+.telegrama .formulario {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-top: 5px solid #a3241b;
+  background: #fbf7ea;
+  box-shadow: 0 1px 2px rgba(80, 60, 30, 0.35);
+  font:
+    600 15px/1.45 'Courier New',
+    monospace;
+}
+
+.telegrama .formulario .para {
+  display: block;
+  margin-bottom: 6px;
+  font:
+    italic 15px 'IM Fell English',
+    serif;
+  color: #6a4a2a;
+}
+
+.telegrama .custo {
+  margin: 0 0 14px;
+}
+
+.telegrama .mandar {
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 4px;
+  background: #8e1a12;
+  font:
+    600 17px 'Cormorant Garamond',
+    serif;
+  color: #fff3e0;
+  cursor: pointer;
+}
+
+.telegrama .mandar:focus-visible {
+  outline: 2px solid #5a1a12;
+  outline-offset: 3px;
+}

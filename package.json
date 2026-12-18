@@ -21,12 +21,14 @@
     "@fontsource/im-fell-english": "^5.3.1",
     "@fontsource/kalam": "^5.3.1",
     "@fontsource/special-elite": "^5.3.1",
+    "pixi.js": "^8.23.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zod": "^4.6.7",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "1.63.0",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",

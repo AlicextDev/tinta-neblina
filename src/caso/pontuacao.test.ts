@@ -55,6 +55,11 @@ describe('pontuar', () => {
     })
   })
 
+  it('aceita um trecho alternativo que prova a mesma dedução, como o telegrama do teatro', () => {
+    const r = avaliarDeducoes(solucao, [{ de: 't-teatro-fechado', para: 'alibi:julian', tipo: 'contradiz' }])
+    expect(r).toEqual({ encontradas: [true, false, false], erradas: 0, pontos: 50 })
+  })
+
   it('não deixa as deduções ficarem negativas', () => {
     const r = avaliarDeducoes(solucao, [
       { de: 't-janela', para: 'alibi:rose', tipo: 'contradiz' },

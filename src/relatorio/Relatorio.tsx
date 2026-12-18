@@ -95,7 +95,7 @@ function Formulario(props: Props) {
                 aria-expanded={lista === p}
                 aria-label={
                   prova
-                    ? `Prova de “${PERGUNTAS[p]}”: ${prova.texto}. Trocar`
+                    ? `${prova.texto} ↗ ${props.nomeDoc(prova.doc)}: prova de “${PERGUNTAS[p]}”, clique para trocar`
                     : `Escolher a prova de “${PERGUNTAS[p]}”`
                 }
                 onClick={() => setLista(lista === p ? null : p)}
@@ -106,9 +106,10 @@ function Formulario(props: Props) {
                     <small>↗ {props.nomeDoc(prova.doc)}</small>
                   </span>
                 ) : (
-                  'arraste um recorte do caderno até aqui, ou clique para escolher'
+                  'Escolher a prova'
                 )}
               </button>
+              {!prova && <small className="como-anexar">ou arraste um recorte do caderno até aqui</small>}
             </div>
             {lista === p && (
               <div

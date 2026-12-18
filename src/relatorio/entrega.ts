@@ -30,6 +30,8 @@ export function montarEntrega(
   caso: Caso,
   estado: { escolhas: Escolhas; recortes: Recorte[]; fios: Fio[]; dicas: NivelDica[] },
   tentativa: 1 | 2,
+  /** Fração do prazo que sobrou (0 a 1), ou null sem relógio. */
+  tempoRestante: number | null = null,
 ): Entrega {
   const resposta = (p: Pergunta): Resposta => {
     const e = estado.escolhas[p]
@@ -41,8 +43,7 @@ export function montarEntrega(
     ligacoes: paraPontuacao(estado.fios, estado.recortes),
     dicas: estado.dicas,
     dicasGratis: caso.dicasGratis,
-    // O relógio entra no ciclo 4; por enquanto só o tutorial, que não tem relógio.
-    tempoRestante: null,
+    tempoRestante,
     tentativa,
   }
 }

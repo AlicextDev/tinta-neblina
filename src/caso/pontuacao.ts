@@ -53,15 +53,16 @@ export interface Resultado {
 
 const ehTag = (alvo: string) => alvo.startsWith('alibi:') || alvo.startsWith('motivo:')
 
+type Deducao = Solucao['deducoes'][number]
+
+/** A ligação prova a dedução se sai do trecho dela (ou de uma alternativa) para o mesmo alvo, com o mesmo tipo. */
+const prova = (d: Deducao, l: Ligacao) =>
+  (l.de === d.de || !!d.alternativas?.includes(l.de)) && l.para === d.para && l.tipo === d.tipo
+
 export function avaliarDeducoes(solucao: Solucao, ligacoes: Ligacao[]) {
-  const encontradas = solucao.deducoes.map((d) =>
-    ligacoes.some((l) => l.de === d.de && l.para === d.para && l.tipo === d.tipo),
-  )
+  const encontradas = solucao.deducoes.map((d) => ligacoes.some((l) => prova(d, l)))
   // Ligações entre dois recortes não valem nem tiram pontos.
-  const erradas = ligacoes.filter(
-    (l) =>
-      ehTag(l.para) && !solucao.deducoes.some((d) => d.de === l.de && d.para === l.para && d.tipo === l.tipo),
-  ).length
+  const erradas = ligacoes.filter((l) => ehTag(l.para) && !solucao.deducoes.some((d) => prova(d, l))).length
   const achadas = encontradas.filter(Boolean).length
   const pontos = Math.max(0, achadas * PONTOS_DEDUCAO - erradas * PENALIDADE_LIGACAO_ERRADA)
   return { encontradas, erradas, pontos }

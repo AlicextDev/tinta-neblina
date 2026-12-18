@@ -229,9 +229,7 @@
   outline: 0;
   background: transparent;
   resize: none;
-  font:
-    16px/26px Kalam,
-    cursive;
+  font: 16px/26px var(--mao);
   color: #1f2f52;
 }
 
