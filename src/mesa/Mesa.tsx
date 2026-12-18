@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { CasoCarregado } from '../caso/casos'
-import type { Documento } from '../caso/schema'
+import { casoPorId, casos, type CasoCarregado } from '../caso/casos'
+import { REFERENCIAS, type Documento, type Referencia as Ref } from '../caso/schema'
 import { descontoDicas, efeitosDasDicas, type NivelDica } from '../caso/dicas'
 import { pontuar } from '../caso/pontuacao'
 import { CUSTO_TELEGRAMA_MS, fracaoRestante, prazoMs, restanteMs } from '../caso/relogio'
 import { useMesa, type Pose } from '../estado/mesa'
 import { escalaDeLeitura, useOpcoes } from '../estado/opcoes'
+import { proximo, useProgresso } from '../estado/progresso'
 import { Caderno } from '../caderno/Caderno'
 import { recortar, trechoNaSelecao, type Recorte } from '../caderno/recortes'
 import { Quadro } from '../quadro/Quadro'
@@ -81,7 +82,9 @@ function mirar(c: Corpo, x: number, y: number) {
 const escapar = (s: string) =>
   s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
 
-type Janela = null | 'quadro' | 'relatorio' | 'opcoes' | 'telegrama' | 'almanaque-1889' | 'horario-de-trens'
+type Janela = null | 'quadro' | 'relatorio' | 'opcoes' | 'telegrama' | Ref
+
+const ehReferencia = (j: Janela): j is Ref => j !== null && (REFERENCIAS as readonly string[]).includes(j)
 
 export function Mesa({ dados }: { dados: CasoCarregado }) {
   const { caso, solucao } = dados
@@ -459,8 +462,16 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
   const entregar = () => {
     const s = useMesa.getState()
     const entrega = montarEntrega(caso, s, s.tentativas === 0 ? 1 : 2, fracaoRestante(prazo, s.gastoMs))
-    s.registrarEntrega(pontuar(solucao, entrega))
+    const r = pontuar(solucao, entrega)
+    s.registrarEntrega(r)
+    if (!r.devolvido) useProgresso.getState().registrar(caso.id, r)
   }
+
+  const idSeguinte = proximo(
+    casos.map((c) => c.caso.id),
+    caso.id,
+  )
+  const casoSeguinte = idSeguinte ? casoPorId(idSeguinte)?.caso : undefined
 
   const recomecar = () => {
     setAmpliado(null)
@@ -705,7 +716,7 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
           palco={palco}
         />
 
-        {(janela === 'almanaque-1889' || janela === 'horario-de-trens') && (
+        {ehReferencia(janela) && (
           <>
             <div className="fundo janela" onPointerDown={fecharJanela} />
             <Referencia qual={janela} caso={caso} aoFechar={fecharJanela} />
@@ -751,6 +762,8 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
               aoEntregar={entregar}
               aoFechar={fecharJanela}
               aoRecomecar={recomecar}
+              proximo={casoSeguinte}
+              aoProximo={() => casoSeguinte && mesa.iniciarCaso(casoSeguinte.id)}
             />
           </>
         )}

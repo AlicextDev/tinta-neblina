@@ -17,6 +17,9 @@ interface Props {
   aoEntregar: () => void
   aoFechar: () => void
   aoRecomecar: () => void
+  /** Caso seguinte, liberado quando este é resolvido. */
+  proximo?: Caso
+  aoProximo?: () => void
 }
 
 const AVISO_DEVOLVIDO =
@@ -267,10 +270,14 @@ function TelaResultado(props: Props & { resultado: Resultado }) {
         {solucaoComentada}
       </div>
       <div className="rodape-relatorio">
-        <span />
         <button type="button" className="assinar alt" onClick={props.aoRecomecar}>
           Jogar de novo
         </button>
+        {props.proximo && props.aoProximo && (
+          <button type="button" className="assinar" onClick={props.aoProximo}>
+            Próximo caso: {props.proximo.titulo}
+          </button>
+        )}
       </div>
     </>
   )

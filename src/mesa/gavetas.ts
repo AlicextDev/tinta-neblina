@@ -68,4 +68,19 @@ export const NOME_REFERENCIA: Record<
     etiqueta: 'Horário de trens',
     ficha: 'Partidas e chegadas entre Londres e outras cidades. Clique para consultar.',
   },
+  'tabela-de-moedas': {
+    nome: 'Tabela de moedas',
+    etiqueta: 'Moedas',
+    ficha: 'Valor de cada moeda e os anos em que foi cunhada. Clique para consultar.',
+  },
+  'guia-de-carimbos': {
+    nome: 'Guia de carimbos postais',
+    etiqueta: 'Carimbos',
+    ficha: 'Como ler a cidade, o distrito e a data de um carimbo. Clique para consultar.',
+  },
+  'anuario-de-enderecos': {
+    nome: 'Anuário de endereços',
+    etiqueta: 'Anuário 1889',
+    ficha: 'Quem mora em cada número das ruas do bairro. Clique para consultar.',
+  },
 }

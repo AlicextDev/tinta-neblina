@@ -1,55 +1,10 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { abrirPasta, escolher, ligar, papel, recarregar, recortar, tirar } from './ajuda'
 
 /**
  * Ciclos 1 a 3 do cronograma: lupa, dicas, referências, caderno, recortes,
  * quadro de conexões e relatório, jogando o caso 1 de ponta a ponta.
  */
-
-const papel = (page: Page, id: string) => page.locator(`[data-doc="${id}"]`)
-
-async function abrirPasta(page: Page) {
-  await page.getByTestId('pasta').click()
-  await expect(page.locator('.papel')).toHaveCount(3)
-}
-
-async function tirar(page: Page, nome: string) {
-  await page.getByRole('button', { name: `${nome}: levar à mesa` }).click()
-}
-
-/** Amplia o papel, seleciona o trecho marcado e o recorta para o caderno. */
-async function recortar(page: Page, doc: string, trecho: string) {
-  const p = papel(page, doc)
-  await p.focus()
-  await p.press('Enter')
-  await expect(p).toHaveClass(/ampliado/)
-  await page.evaluate(
-    ([doc, trecho]) => {
-      const el = document.querySelector(`[data-doc="${doc}"] [data-t="${trecho}"]`)!
-      const range = document.createRange()
-      range.selectNodeContents(el)
-      getSelection()!.removeAllRanges()
-      getSelection()!.addRange(range)
-      document.dispatchEvent(new PointerEvent('pointerup'))
-    },
-    [doc, trecho],
-  )
-  await page.getByRole('button', { name: '✂ Recortar para o caderno' }).click()
-  await page.keyboard.press('Escape')
-  await expect(p).not.toHaveClass(/ampliado/)
-}
-
-/** Liga, no quadro, o recorte com este texto a uma etiqueta de álibi ou motivo. */
-async function ligar(page: Page, texto: string, etiqueta: RegExp, tipo: string) {
-  await page.locator('.cartao', { hasText: texto }).click()
-  await page.getByRole('button', { name: etiqueta }).click()
-  await page.getByRole('menuitem', { name: tipo }).click()
-}
-
-/** Recarrega e espera os atalhos de teclado ficarem prontos. */
-async function recarregar(page: Page) {
-  await page.reload()
-  await page.locator('[data-atalhos="prontos"]').waitFor()
-}
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
@@ -155,16 +110,6 @@ test('recorta um trecho, não repete e liga o recorte ao álibi no quadro', asyn
   await expect(page.getByRole('dialog', { name: 'Quadro de conexões' })).toBeHidden()
 })
 
-async function escolher(page: Page, pergunta: string, opcao: string, prova: string) {
-  const relatorio = page.getByRole('dialog', { name: 'Relatório ao inspetor' })
-  await relatorio.getByRole('group', { name: pergunta }).getByRole('button', { name: opcao }).click()
-  await relatorio.getByRole('button', { name: `Escolher a prova de “${pergunta}”` }).click()
-  await relatorio
-    .getByRole('group', { name: `Escolher recorte para: ${pergunta}` })
-    .getByRole('button', { name: prova })
-    .click()
-}
-
 test('resolve o caso 1 com provas e deduções e recebe 5 lupas', async ({ page }) => {
   test.slow()
   await abrirPasta(page)
@@ -196,6 +141,8 @@ test('resolve o caso 1 com provas e deduções e recebe 5 lupas', async ({ page 
   await expect(resultado.getByTestId('total')).toHaveText('1000 / 1000')
   await expect(resultado.getByRole('img', { name: 'Nota: 5 de 5 lupas' })).toBeVisible()
   await expect(resultado).toContainText('✓ O ingresso contradiz o álibi de Julian')
+  // Resolver o caso 1 libera o caso 2 (GDD 5.2).
+  await expect(resultado.getByRole('button', { name: 'Próximo caso: As coroas de chumbo' })).toBeVisible()
 
   // O resultado fica salvo; “Jogar de novo” recomeça o caso.
   await recarregar(page)

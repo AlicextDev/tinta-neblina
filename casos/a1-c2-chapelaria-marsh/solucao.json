@@ -1,0 +1,37 @@
+{
+  "caso": "a1-c2-chapelaria-marsh",
+  "respostas": {
+    "quem": { "resposta": "sallow", "provas": ["t-penhorante", "t-cautela-sallow"] },
+    "como": { "resposta": "moeda-falsa", "provas": ["t-ano-1883", "t-sem-coroa"] },
+    "porque": { "resposta": "trocar", "provas": ["t-moeda-boa"] }
+  },
+  "deducoes": [
+    {
+      "de": "t-ficou-bath",
+      "alternativas": ["t-porteiro", "t-carta-bath"],
+      "para": "alibi:quill",
+      "tipo": "confirma",
+      "texto": "A carta de Bath confirma o álibi de Quill"
+    },
+    {
+      "de": "t-nota-nell",
+      "para": "alibi:nell",
+      "tipo": "confirma",
+      "texto": "A nota na margem do livro confirma o álibi de Nell"
+    },
+    {
+      "de": "t-cautela-sallow",
+      "alternativas": ["t-penhorante"],
+      "para": "alibi:sallow",
+      "tipo": "contradiz",
+      "texto": "A cautela da Wexley contradiz o álibi de Sallow"
+    }
+  ],
+  "explicacao": [
+    "**Quem:** na sexta às 9h10, Victor Sallow penhorou na Casa Wexley uma cartola Marsh nº 7⅛, nova: a mesma vendida na véspera às 15h50.",
+    "**Como:** as quatro coroas trazem a data de 1883, e nenhuma coroa foi cunhada de 1848 a 1886 (tabela de moedas). Quem pagou se apresentou como Sr. Quill, um cliente de conta que Sallow atendia.",
+    "**Por quê:** o bilhete de H.C. cobra as coroas “em moeda boa até sábado”. Sallow trocou moeda falsa por uma cartola, e a cartola por 12s de verdade.",
+    "**Inocentes:** Quill estava em Bath (a carta saiu de lá na quinta, às 16h), só compra na conta e usa nº 7⅜. Nell desconfiou na hora e anotou na margem: “pesadas, conferir”.",
+    "**H.C.:** as mesmas iniciais de H. Crane, o agiota do caso 1, e o mesmo lacre do grou na cautela e no bilhete."
+  ]
+}

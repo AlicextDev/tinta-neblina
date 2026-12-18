@@ -117,7 +117,7 @@
       "local": "telegrama",
       "frente": "docs/telegrama-teatro.html",
       "verso": null,
-      "tamanho": [300, 262],
+      "tamanho": [300, 280],
       "posicao": [520, 545, -3],
       "trechos": [{ "id": "t-teatro-fechado", "texto": "ONTEM SEXTA CASA FECHADA PARA ENSAIO GERAL" }]
     }

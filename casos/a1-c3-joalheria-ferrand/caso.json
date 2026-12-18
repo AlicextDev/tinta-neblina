@@ -1,0 +1,181 @@
+{
+  "id": "a1-c3-joalheria-ferrand",
+  "arquivo": 1,
+  "numero": 3,
+  "titulo": "O anel de vidro",
+  "data": "1889-04-13",
+  "dificuldade": "facil",
+  "tempoLimiteMin": 20,
+  "dicasGratis": false,
+  "ferramentas": ["lupa"],
+  "referencias": ["guia-de-carimbos", "anuario-de-enderecos"],
+  "suspeitos": [
+    {
+      "id": "drury",
+      "nome": "Samuel Drury",
+      "relacao": "Ajudante novo, contratado em abril",
+      "alibi": "Quando a cliente voltou no sábado, ele estava no banco"
+    },
+    {
+      "id": "voss",
+      "nome": "Cordelia Voss",
+      "relacao": "Cliente que pediu para ver o anel",
+      "alibi": "Viu o anel pela primeira vez no sábado e só olhou"
+    },
+    {
+      "id": "arthur",
+      "nome": "Arthur Ferrand",
+      "relacao": "Filho do joalheiro",
+      "alibi": "Atendeu a cliente no sábado e guardou o anel de volta na vitrine"
+    }
+  ],
+  "documentos": [
+    {
+      "id": "doc-bilhete",
+      "nome": "Bilhete do inspetor",
+      "tipo": "bilhete",
+      "local": "mesa",
+      "frente": "docs/bilhete-inspetor.html",
+      "verso": null,
+      "tamanho": [280, 250],
+      "posicao": [280, 420, -4],
+      "trechos": [{ "id": "t-sabado", "texto": "sábado, 13 de abril" }]
+    },
+    {
+      "id": "doc-laudo",
+      "nome": "Laudo do avaliador",
+      "tipo": "documento-oficial",
+      "local": "mesa",
+      "frente": "docs/laudo-avaliador.html",
+      "verso": null,
+      "tamanho": [290, 270],
+      "posicao": [590, 410, 3],
+      "trechos": [
+        { "id": "t-laudo-vidro", "texto": "vidro lapidado, sem marca de contraste" },
+        { "id": "t-cera", "texto": "resíduo de cera nas garras" },
+        { "id": "t-marca", "texto": "coroa e o número 18: ouro de 18 quilates", "soComLupa": true }
+      ]
+    },
+    {
+      "id": "doc-agenda",
+      "nome": "Agenda do balcão",
+      "tipo": "agenda",
+      "local": "mesa",
+      "frente": "docs/agenda-balcao.html",
+      "verso": null,
+      "tamanho": [300, 270],
+      "posicao": [850, 390, -2],
+      "trechos": [
+        { "id": "t-agenda-quarta", "texto": "Sra. Voss viu o solitário, segurou-o por um bom tempo" },
+        { "id": "t-agenda-sabado", "texto": "Sra. Voss voltou ao solitário" }
+      ]
+    },
+    {
+      "id": "doc-tapp",
+      "nome": "Recibo da Oficina Tapp",
+      "tipo": "recibo",
+      "local": "escaninho",
+      "frente": "docs/recibo-tapp.html",
+      "verso": null,
+      "tamanho": [280, 250],
+      "posicao": [400, 570, -5],
+      "trechos": [
+        { "id": "t-tapp-copia", "texto": "Cópia em vidro de um solitário, a partir de molde de cera" },
+        { "id": "t-tapp-endereco", "texto": "C. V., Rua das Tílias, 4" },
+        { "id": "t-tapp-hc", "texto": "Pago por conta de H.C." }
+      ]
+    },
+    {
+      "id": "doc-recomendacao",
+      "nome": "Carta de recomendação de Drury",
+      "tipo": "carta",
+      "local": "escaninho",
+      "frente": "docs/carta-recomendacao.html",
+      "verso": null,
+      "tamanho": [290, 300],
+      "posicao": [640, 550, 3],
+      "trechos": [
+        { "id": "t-york", "texto": "York" },
+        { "id": "t-carimbo-londres", "texto": "LONDON E.C." }
+      ]
+    },
+    {
+      "id": "doc-deposito",
+      "nome": "Comprovante de depósito",
+      "tipo": "documento-oficial",
+      "local": "escaninho",
+      "frente": "docs/deposito-banco.html",
+      "verso": null,
+      "tamanho": [260, 230],
+      "posicao": [870, 575, -3],
+      "trechos": [
+        { "id": "t-deposito-drury", "texto": "S. Drury, pela Joalheria Ferrand" },
+        { "id": "t-deposito-hora", "texto": "atendido às 11h20" }
+      ]
+    },
+    {
+      "id": "doc-jornal",
+      "nome": "Anúncio de jornal",
+      "tipo": "jornal",
+      "local": "escaninho",
+      "frente": "docs/anuncio-jornal.html",
+      "verso": null,
+      "tamanho": [250, 250],
+      "posicao": [760, 470, 4],
+      "trechos": [
+        {
+          "id": "t-falencia",
+          "texto": "Ateliê de Madame C. Voss, Rua das Tílias, 4: liquidação total por falência"
+        }
+      ]
+    },
+    {
+      "id": "doc-aposta",
+      "nome": "Recibo de aposta de Arthur",
+      "tipo": "recibo",
+      "local": "escaninho",
+      "frente": "docs/recibo-aposta.html",
+      "verso": null,
+      "tamanho": [240, 210],
+      "posicao": [510, 520, -6],
+      "trechos": [{ "id": "t-aposta", "texto": "Valor apostado" }]
+    },
+    {
+      "id": "doc-telegrama",
+      "nome": "Telegrama da Oficina Tapp",
+      "tipo": "telegrama",
+      "local": "telegrama",
+      "frente": "docs/telegrama-tapp.html",
+      "verso": null,
+      "tamanho": [300, 280],
+      "posicao": [520, 545, -3],
+      "trechos": [{ "id": "t-tapp-voss", "texto": "MOLDE DE CERA TRAZIDO QUARTA A NOITE POR MADAME VOSS" }]
+    }
+  ],
+  "acusacao": {
+    "quem": [
+      { "id": "drury", "texto": "Samuel Drury" },
+      { "id": "voss", "texto": "Cordelia Voss" },
+      { "id": "arthur", "texto": "Arthur Ferrand" }
+    ],
+    "como": [
+      { "id": "copia", "texto": "Trocou o anel por uma cópia de vidro" },
+      { "id": "furto", "texto": "Furtou a vitrine à noite" },
+      { "id": "engano", "texto": "O anel foi vendido por engano" }
+    ],
+    "porque": [
+      { "id": "dividas", "texto": "Dívidas do ateliê falido" },
+      { "id": "aposta", "texto": "Aposta perdida" },
+      { "id": "vinganca", "texto": "Vingança contra o joalheiro" }
+    ]
+  },
+  "dicas": [
+    { "nivel": "olhar", "alvo": "doc-tapp" },
+    { "nivel": "foco", "alvo": "t-tapp-endereco" },
+    { "nivel": "pergunta", "texto": "Quem mora na Rua das Tílias, 4?" }
+  ],
+  "telegrama": {
+    "pedido": "Perguntar à Oficina Tapp quem trouxe o molde de cera para a cópia.",
+    "documento": "doc-telegrama"
+  }
+}

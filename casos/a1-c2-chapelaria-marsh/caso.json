@@ -1,0 +1,178 @@
+{
+  "id": "a1-c2-chapelaria-marsh",
+  "arquivo": 1,
+  "numero": 2,
+  "titulo": "As coroas de chumbo",
+  "data": "1889-04-04",
+  "dificuldade": "facil",
+  "tempoLimiteMin": 20,
+  "dicasGratis": false,
+  "ferramentas": ["lupa"],
+  "referencias": ["tabela-de-moedas", "almanaque-1889"],
+  "suspeitos": [
+    {
+      "id": "quill",
+      "nome": "Ambrose Quill",
+      "relacao": "Cliente antigo; o nome dele está no livro de vendas",
+      "alibi": "Não comprou nada na quinta; estava em Bath"
+    },
+    {
+      "id": "sallow",
+      "nome": "Victor Sallow",
+      "relacao": "Ex-caixeiro, dispensado em fevereiro",
+      "alibi": "Não pisa na chapelaria desde que saiu"
+    },
+    {
+      "id": "nell",
+      "nome": "Nell Brigg",
+      "relacao": "Caixeira que recebeu as moedas",
+      "alibi": "Anotou tudo exatamente como recebeu"
+    }
+  ],
+  "documentos": [
+    {
+      "id": "doc-bilhete",
+      "nome": "Bilhete do inspetor",
+      "tipo": "bilhete",
+      "local": "mesa",
+      "frente": "docs/bilhete-inspetor.html",
+      "verso": null,
+      "tamanho": [280, 250],
+      "posicao": [280, 420, -4],
+      "trechos": [{ "id": "t-quinta", "texto": "quinta, 4 de abril" }]
+    },
+    {
+      "id": "doc-livro",
+      "nome": "Livro de vendas",
+      "tipo": "livro-de-vendas",
+      "local": "mesa",
+      "frente": "docs/livro-de-vendas.html",
+      "verso": null,
+      "tamanho": [350, 250],
+      "posicao": [590, 410, 2],
+      "trechos": [
+        { "id": "t-venda-quill", "texto": "Sr. Quill" },
+        { "id": "t-cartola-livro", "texto": "cartola nº 7⅛" },
+        { "id": "t-nota-nell", "texto": "pesadas, conferir. N.", "soComLupa": true }
+      ]
+    },
+    {
+      "id": "doc-banco",
+      "nome": "Aviso do Banco Holloway",
+      "tipo": "documento-oficial",
+      "local": "mesa",
+      "frente": "docs/aviso-banco.html",
+      "verso": null,
+      "tamanho": [250, 236],
+      "posicao": [855, 370, 5],
+      "trechos": [{ "id": "t-ano-1883", "texto": "Todas trazem a data de 1883" }]
+    },
+    {
+      "id": "doc-ficha",
+      "nome": "Ficha de cliente de Quill",
+      "tipo": "ficha",
+      "local": "escaninho",
+      "frente": "docs/ficha-quill.html",
+      "verso": null,
+      "tamanho": [250, 240],
+      "posicao": [390, 575, -5],
+      "trechos": [
+        { "id": "t-cabeca-quill", "texto": "nº 7⅜" },
+        { "id": "t-conta-quill", "texto": "só na conta mensal, nunca em dinheiro" }
+      ]
+    },
+    {
+      "id": "doc-bath",
+      "nome": "Carta do Hotel das Termas",
+      "tipo": "carta",
+      "local": "escaninho",
+      "frente": "docs/carta-bath.html",
+      "verso": null,
+      "tamanho": [280, 310],
+      "posicao": [640, 540, 3],
+      "trechos": [
+        { "id": "t-carta-bath", "texto": "Bath, quinta-feira, 4 de abril de 1889" },
+        {
+          "id": "t-ficou-bath",
+          "texto": "estou aqui para as águas desde segunda e só volto a Londres no sábado"
+        },
+        { "id": "t-porteiro", "texto": "Entregue ao correio pelo porteiro do hotel às 16h" }
+      ]
+    },
+    {
+      "id": "doc-dispensa",
+      "nome": "Carta de dispensa de Sallow",
+      "tipo": "carta",
+      "local": "escaninho",
+      "frente": "docs/dispensa-sallow.html",
+      "verso": null,
+      "tamanho": [290, 260],
+      "posicao": [860, 570, -3],
+      "trechos": [{ "id": "t-clientes-conta", "texto": "atendia os clientes de conta" }]
+    },
+    {
+      "id": "doc-cautela",
+      "nome": "Cautela da Casa de Penhores Wexley",
+      "tipo": "cautela",
+      "local": "escaninho",
+      "frente": "docs/cautela-wexley.html",
+      "verso": null,
+      "tamanho": [250, 250],
+      "posicao": [760, 470, 5],
+      "trechos": [
+        { "id": "t-cautela-sallow", "texto": "1 cartola Marsh nº 7⅛, nova" },
+        { "id": "t-penhorante", "texto": "V. Sallow" }
+      ]
+    },
+    {
+      "id": "doc-bilhete-hc",
+      "nome": "Bilhete achado no casaco de Sallow",
+      "tipo": "bilhete",
+      "local": "escaninho",
+      "frente": "docs/bilhete-hc.html",
+      "verso": null,
+      "tamanho": [230, 150],
+      "posicao": [500, 520, -6],
+      "trechos": [
+        { "id": "t-moeda-boa", "texto": "As coroas que lhe adiantei voltam em moeda boa até sábado" }
+      ]
+    },
+    {
+      "id": "doc-telegrama",
+      "nome": "Telegrama da Casa da Moeda",
+      "tipo": "telegrama",
+      "local": "telegrama",
+      "frente": "docs/telegrama-casa-da-moeda.html",
+      "verso": null,
+      "tamanho": [300, 280],
+      "posicao": [520, 545, -3],
+      "trechos": [{ "id": "t-sem-coroa", "texto": "NENHUMA COROA CUNHADA DE 1848 A 1886" }]
+    }
+  ],
+  "acusacao": {
+    "quem": [
+      { "id": "quill", "texto": "Ambrose Quill" },
+      { "id": "sallow", "texto": "Victor Sallow" },
+      { "id": "nell", "texto": "Nell Brigg" }
+    ],
+    "como": [
+      { "id": "moeda-falsa", "texto": "Pagou com moedas falsas usando o nome de outro cliente" },
+      { "id": "caixa", "texto": "Tirou dinheiro do caixa" },
+      { "id": "troco", "texto": "Deu troco errado de propósito" }
+    ],
+    "porque": [
+      { "id": "trocar", "texto": "Trocar moeda falsa por dinheiro de verdade" },
+      { "id": "vinganca", "texto": "Vingança contra a patroa" },
+      { "id": "revender", "texto": "Revender chapéus" }
+    ]
+  },
+  "dicas": [
+    { "nivel": "olhar", "alvo": "doc-cautela" },
+    { "nivel": "foco", "alvo": "t-cautela-sallow" },
+    { "nivel": "pergunta", "texto": "Quem tinha uma cartola nova nº 7⅛ na sexta de manhã?" }
+  ],
+  "telegrama": {
+    "pedido": "Perguntar à Casa da Moeda Real se houve coroas cunhadas em 1883.",
+    "documento": "doc-telegrama"
+  }
+}
