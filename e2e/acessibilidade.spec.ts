@@ -6,6 +6,9 @@ import { semProblemasGraves } from './ajuda'
  * não pode achar nenhum problema grave ou crítico.
  */
 
+// O axe é lento: cada teste o roda em várias telas.
+test.describe.configure({ timeout: 90_000 })
+
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
   await page.evaluate(() => localStorage.clear())
@@ -26,7 +29,6 @@ test('mesa, pasta aberta e documento ampliado', async ({ page }) => {
 })
 
 test('referências, quadro, relatório e opções', async ({ page }) => {
-  test.slow()
   await page.getByTestId('pasta').click()
   await page.getByRole('button', { name: 'Almanaque de 1889: consultar' }).click()
   await semProblemasGraves(page, 'almanaque')

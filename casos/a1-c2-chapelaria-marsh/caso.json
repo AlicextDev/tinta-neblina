@@ -144,7 +144,7 @@
       "local": "telegrama",
       "frente": "docs/telegrama-casa-da-moeda.html",
       "verso": null,
-      "tamanho": [300, 262],
+      "tamanho": [300, 280],
       "posicao": [520, 545, -3],
       "trechos": [{ "id": "t-sem-coroa", "texto": "NENHUMA COROA CUNHADA DE 1848 A 1886" }]
     }
