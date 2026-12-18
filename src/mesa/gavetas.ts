@@ -83,4 +83,14 @@ export const NOME_REFERENCIA: Record<
     etiqueta: 'Anuário 1889',
     ficha: 'Quem mora em cada número das ruas do bairro. Clique para consultar.',
   },
+  'mapa-do-bairro': {
+    nome: 'Mapa do bairro',
+    etiqueta: 'Mapa',
+    ficha: 'Ruas, praças e a estação, com o tempo a pé entre elas. Clique para consultar.',
+  },
+  'fichario-da-delegacia': {
+    nome: 'Fichário da delegacia',
+    etiqueta: 'Fichário',
+    ficha: 'Fichas de quem passou pelos casos anteriores. Clique para consultar.',
+  },
 }

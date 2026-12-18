@@ -145,7 +145,9 @@ test('resolve o caso 1 com provas e deduções e recebe 5 lupas', async ({ page 
   await expect(resultado.getByRole('button', { name: 'Próximo caso: As coroas de chumbo' })).toBeVisible()
 
   // O resultado fica salvo; “Jogar de novo” recomeça o caso.
-  await recarregar(page)
+  // Com o caso 1 resolvido, “Continuar” leva ao caso 2; o caso 1 se abre pela lista do menu.
+  await page.reload()
+  await page.getByRole('button', { name: /^Caso nº 1/ }).click()
   await page.getByRole('button', { name: 'Ver resultado' }).click()
   await page.getByRole('button', { name: 'Jogar de novo' }).click()
   await expect(page.getByTestId('pasta')).toBeVisible()

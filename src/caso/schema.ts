@@ -16,6 +16,8 @@ export const REFERENCIAS = [
   'tabela-de-moedas',
   'guia-de-carimbos',
   'anuario-de-enderecos',
+  'mapa-do-bairro',
+  'fichario-da-delegacia',
 ] as const
 export type Referencia = (typeof REFERENCIAS)[number]
 
@@ -151,6 +153,8 @@ export const Solucao = z.object({
     .min(1),
   /** Solução comentada, mostrada na tela de resultado: um item por passo do raciocínio. */
   explicacao: z.array(z.string().min(1)).min(1),
+  /** Fecho do arquivo: o envelope que o inspetor manda depois do último caso (GDD 9.1, caso 5). */
+  gancho: z.string().min(1).optional(),
 })
 export type Solucao = z.infer<typeof Solucao>
 

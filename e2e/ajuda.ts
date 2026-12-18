@@ -43,10 +43,16 @@ export async function ligar(page: Page, texto: string, etiqueta: RegExp, tipo: s
   await page.getByRole('menuitem', { name: tipo }).click()
 }
 
-/** Recarrega e espera os atalhos de teclado ficarem prontos. */
+/** Passa pelo menu inicial: na primeira visita escolhe “examinadora”; depois, “Continuar”. */
+export async function entrar(page: Page) {
+  await page.getByRole('button', { name: /^(Entrar como examinadora|Continuar:)/ }).click()
+  await page.locator('[data-atalhos="prontos"]').waitFor()
+}
+
+/** Recarrega, passa pelo menu e espera os atalhos de teclado ficarem prontos. */
 export async function recarregar(page: Page) {
   await page.reload()
-  await page.locator('[data-atalhos="prontos"]').waitFor()
+  await entrar(page)
 }
 
 export async function escolher(page: Page, pergunta: string, opcao: string, prova: string) {

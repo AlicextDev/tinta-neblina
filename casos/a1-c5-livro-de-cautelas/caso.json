@@ -1,0 +1,199 @@
+{
+  "id": "a1-c5-livro-de-cautelas",
+  "arquivo": 1,
+  "numero": 5,
+  "titulo": "O livro de cautelas",
+  "data": "1889-05-07",
+  "dificuldade": "medio",
+  "tempoLimiteMin": 30,
+  "dicasGratis": false,
+  "ferramentas": ["lupa"],
+  "referencias": ["mapa-do-bairro", "fichario-da-delegacia"],
+  "suspeitos": [
+    {
+      "id": "wexley",
+      "nome": "Silas Wexley",
+      "relacao": "Penhorista, dono do livro",
+      "alibi": "Fechou às 20h e estava de cama, no andar de cima"
+    },
+    {
+      "id": "voss",
+      "nome": "Cordelia Voss",
+      "relacao": "Ré do caso 3, solta sob fiança",
+      "alibi": "Passou o dia em Brighton e voltou no trem das 21h50"
+    },
+    {
+      "id": "sallow",
+      "nome": "Victor Sallow",
+      "relacao": "Réu do caso 2, solto sob fiança",
+      "alibi": "Ficou na Taverna do Ganso Cinzento até fechar"
+    },
+    {
+      "id": "crewe",
+      "nome": "Hollis Crewe",
+      "relacao": "Secretário da Associação de Comerciantes",
+      "alibi": "Passou a noite na sede da associação, fechando as contas da quermesse"
+    }
+  ],
+  "documentos": [
+    {
+      "id": "doc-bilhete",
+      "nome": "Bilhete do inspetor",
+      "tipo": "bilhete",
+      "local": "mesa",
+      "frente": "docs/bilhete-inspetor.html",
+      "verso": null,
+      "tamanho": [280, 275],
+      "posicao": [280, 410, -4],
+      "trechos": [{ "id": "t-terca", "texto": "terça, 7 de maio" }]
+    },
+    {
+      "id": "doc-vigia",
+      "nome": "Relatório do vigia",
+      "tipo": "relatorio",
+      "local": "mesa",
+      "frente": "docs/relatorio-vigia.html",
+      "verso": null,
+      "tamanho": [300, 250],
+      "posicao": [590, 410, 2],
+      "trechos": [
+        { "id": "t-vigia-chave", "texto": "22h30: um homem de cartola abriu a porta da Wexley com chave" }
+      ]
+    },
+    {
+      "id": "doc-contrato",
+      "nome": "Contrato de aluguel da loja",
+      "tipo": "contrato",
+      "local": "mesa",
+      "frente": "docs/contrato-aluguel.html",
+      "verso": null,
+      "tamanho": [290, 260],
+      "posicao": [870, 390, 5],
+      "trechos": [
+        { "id": "t-locador", "texto": "H. Crewe" },
+        { "id": "t-copia-chave", "texto": "o locador guarda uma cópia da chave", "soComLupa": true }
+      ]
+    },
+    {
+      "id": "doc-cabrioles",
+      "nome": "Livro do ponto de cabriolés",
+      "tipo": "registro",
+      "local": "escaninho",
+      "frente": "docs/livro-cabrioles.html",
+      "verso": null,
+      "tamanho": [310, 250],
+      "posicao": [400, 560, -5],
+      "trechos": [
+        {
+          "id": "t-cabriole",
+          "texto": "22h05 · cavalheiro de cartola, da sede da associação à Travessa dos Tanoeiros"
+        },
+        { "id": "t-vale-hc", "texto": "pago com vale da associação, assinado H.C." }
+      ]
+    },
+    {
+      "id": "doc-passagem",
+      "nome": "Passagem de trem de Voss",
+      "tipo": "passagem",
+      "local": "escaninho",
+      "frente": "docs/passagem-voss.html",
+      "verso": null,
+      "tamanho": [280, 160],
+      "posicao": [870, 560, -3],
+      "trechos": [{ "id": "t-passagem-voss", "texto": "Brighton 21h50 → Londres (Victoria) 23h05" }]
+    },
+    {
+      "id": "doc-taverna",
+      "nome": "Conta da Taverna do Ganso Cinzento",
+      "tipo": "conta",
+      "local": "escaninho",
+      "frente": "docs/conta-taverna.html",
+      "verso": null,
+      "tamanho": [260, 230],
+      "posicao": [640, 540, 3],
+      "trechos": [{ "id": "t-conta-sallow", "texto": "conta fechada às 23h50" }]
+    },
+    {
+      "id": "doc-pym",
+      "nome": "Bilhete do Dr. Pym",
+      "tipo": "carta",
+      "local": "escaninho",
+      "frente": "docs/bilhete-pym.html",
+      "verso": null,
+      "tamanho": [280, 240],
+      "posicao": [760, 470, 4],
+      "trechos": [{ "id": "t-pym", "texto": "visitei o Sr. Wexley das 22h15 às 22h45" }]
+    },
+    {
+      "id": "doc-pagina",
+      "nome": "Página arrancada do livro de cautelas",
+      "tipo": "pagina",
+      "local": "escaninho",
+      "frente": "docs/pagina-arrancada.html",
+      "verso": null,
+      "tamanho": [250, 230],
+      "posicao": [510, 520, -6],
+      "trechos": [{ "id": "t-contas-crane", "texto": "Contas de H. Crane" }]
+    },
+    {
+      "id": "doc-ata",
+      "nome": "Ata da reunião da associação",
+      "tipo": "documento-oficial",
+      "local": "escaninho",
+      "frente": "docs/ata-reuniao.html",
+      "verso": null,
+      "tamanho": [290, 240],
+      "posicao": [330, 500, 3],
+      "trechos": [{ "id": "t-assinatura-crewe", "texto": "Hollis Crewe" }]
+    },
+    {
+      "id": "doc-copia",
+      "nome": "Carta de cobrança do caso 1 (cópia)",
+      "tipo": "carta",
+      "local": "escaninho",
+      "frente": "docs/carta-cobranca-copia.html",
+      "verso": null,
+      "tamanho": [280, 230],
+      "posicao": [450, 470, -3],
+      "trechos": [{ "id": "t-assinatura-crane", "texto": "H. Crane" }]
+    },
+    {
+      "id": "doc-telegrama",
+      "nome": "Telegrama de Pell & Filho",
+      "tipo": "telegrama",
+      "local": "telegrama",
+      "frente": "docs/telegrama-pell.html",
+      "verso": null,
+      "tamanho": [300, 280],
+      "posicao": [520, 545, -3],
+      "trechos": [{ "id": "t-pell-copia", "texto": "SEGUNDA COPIA FEITA EM MARCO PARA SR H CREWE" }]
+    }
+  ],
+  "acusacao": {
+    "quem": [
+      { "id": "wexley", "texto": "Silas Wexley" },
+      { "id": "voss", "texto": "Cordelia Voss" },
+      { "id": "sallow", "texto": "Victor Sallow" },
+      { "id": "crewe", "texto": "Hollis Crewe" }
+    ],
+    "como": [
+      { "id": "chave", "texto": "Entrou com a cópia da chave do senhorio" },
+      { "id": "janela", "texto": "Arrombou a janela dos fundos" },
+      { "id": "fingiu", "texto": "O próprio dono fingiu o roubo" }
+    ],
+    "porque": [
+      { "id": "crane", "texto": "Esconder que era o agiota H. Crane" },
+      { "id": "cliente", "texto": "Proteger um cliente" },
+      { "id": "jornal", "texto": "Vender o livro a um jornal" }
+    ]
+  },
+  "dicas": [
+    { "nivel": "olhar", "alvo": "doc-cabrioles" },
+    { "nivel": "foco", "alvo": "t-cabriole" },
+    { "nivel": "pergunta", "texto": "Quem saiu da sede da associação às 22h05, e quem pagou a corrida?" }
+  ],
+  "telegrama": {
+    "pedido": "Perguntar a Pell & Filho, os serralheiros, quem mandou fazer cópias da chave da Wexley.",
+    "documento": "doc-telegrama"
+  }
+}

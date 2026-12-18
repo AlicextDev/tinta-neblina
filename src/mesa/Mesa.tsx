@@ -7,6 +7,7 @@ import { CUSTO_TELEGRAMA_MS, fracaoRestante, prazoMs, restanteMs } from '../caso
 import { useMesa, type Pose } from '../estado/mesa'
 import { escalaDeLeitura, useOpcoes } from '../estado/opcoes'
 import { proximo, useProgresso } from '../estado/progresso'
+import { useTela } from '../estado/tela'
 import { Caderno } from '../caderno/Caderno'
 import { recortar, trechoNaSelecao, type Recorte } from '../caderno/recortes'
 import { Quadro } from '../quadro/Quadro'
@@ -820,6 +821,9 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
           </button>
           <button type="button" onClick={() => setJanela('opcoes')}>
             Opções
+          </button>
+          <button type="button" onClick={() => useTela.getState().ir('menu')}>
+            Menu
           </button>
         </div>
       </div>

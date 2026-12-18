@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { semProblemasGraves } from './ajuda'
+import { recarregar, semProblemasGraves } from './ajuda'
 
 /**
  * Revisão de acessibilidade (ciclo 3): o axe confere as telas principais e
@@ -12,8 +12,7 @@ test.describe.configure({ timeout: 90_000 })
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
   await page.evaluate(() => localStorage.clear())
-  await page.reload()
-  await page.locator('[data-atalhos="prontos"]').waitFor()
+  await recarregar(page)
 })
 
 test('mesa, pasta aberta e documento ampliado', async ({ page }) => {
@@ -48,4 +47,17 @@ test('referências, quadro, relatório e opções', async ({ page }) => {
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Telegrama' }).click()
   await semProblemasGraves(page, 'telegrama')
+})
+
+test('menu inicial, lista de casos e fichário', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => localStorage.clear())
+  await page.reload()
+  await semProblemasGraves(page, 'menu da primeira visita')
+  await page.getByRole('button', { name: 'Entrar como examinadora' }).click()
+  await page.getByRole('button', { name: 'Menu' }).click()
+  await semProblemasGraves(page, 'menu com a lista de casos')
+  await page.getByRole('button', { name: 'Fichário da delegacia' }).click()
+  await expect(page.getByRole('dialog', { name: 'Fichário da delegacia' })).toBeVisible()
+  await semProblemasGraves(page, 'fichário no menu')
 })

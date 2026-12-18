@@ -1299,7 +1299,9 @@ button.escaninho.brilha::after,
 /* Tabela de moedas, guia de carimbos e anuário (GDD 4.10). */
 .ref-tabela-de-moedas,
 .ref-guia-de-carimbos,
-.ref-anuario-de-enderecos {
+.ref-anuario-de-enderecos,
+.ref-mapa-do-bairro,
+.ref-fichario-da-delegacia {
   width: 680px;
   max-height: 660px;
   overflow-y: auto;
@@ -1458,4 +1460,153 @@ button.escaninho.brilha::after,
 .opcoes input[type='range'] {
   width: 220px;
   accent-color: #8e1a12;
+}
+
+/* Mapa do bairro e fichário da delegacia (ciclo 6). */
+.mapa-dobrado {
+  position: absolute;
+  left: 26px;
+  right: 26px;
+  bottom: 10px;
+  height: 34px;
+  background:
+    linear-gradient(90deg, transparent 32%, rgba(80, 60, 30, 0.35) 33%, transparent 34%),
+    linear-gradient(90deg, transparent 65%, rgba(80, 60, 30, 0.35) 66%, transparent 67%),
+    linear-gradient(#e7dcbc, #cdbf98);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.5);
+  rotate: -3deg;
+}
+
+.fichario {
+  position: absolute;
+  left: 30px;
+  right: 30px;
+  bottom: 8px;
+  height: 36px;
+  background: linear-gradient(#6b4a2a, #4a311a);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.5);
+}
+
+.fichario .ficha-pontinha {
+  position: absolute;
+  top: -10px;
+  width: 22px;
+  height: 14px;
+  background: #ede3c8;
+  border-radius: 2px 2px 0 0;
+}
+
+.fichario .ficha-pontinha:nth-child(1) {
+  left: 8px;
+}
+
+.fichario .ficha-pontinha:nth-child(2) {
+  left: 34px;
+  top: -14px;
+}
+
+.fichario .ficha-pontinha:nth-child(3) {
+  left: 60px;
+}
+
+.referencia .mapa {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+  background: #efe5c8;
+  border: 1px solid #b9a27a;
+}
+
+.referencia .mapa .rio {
+  fill: #b9c8cc;
+}
+
+.referencia .mapa .rua {
+  stroke: #9a8460;
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.referencia .mapa .lugar circle {
+  fill: #5a1a12;
+}
+
+.referencia .mapa .lugar.escolhido circle {
+  fill: #c8901c;
+  stroke: #5a1a12;
+  stroke-width: 2;
+}
+
+.referencia .mapa text {
+  font:
+    600 12px 'Cormorant Garamond',
+    serif;
+  fill: #2a1a0a;
+  paint-order: stroke;
+  stroke: #efe5c8;
+  stroke-width: 3px;
+}
+
+.referencia .busca select {
+  margin-left: 8px;
+  font: inherit;
+}
+
+.referencia .tempos {
+  margin-top: 8px;
+  columns: 2;
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.referencia .tempos caption {
+  text-align: left;
+  font-style: italic;
+}
+
+.referencia .tempos th,
+.referencia .tempos td {
+  padding: 2px 6px;
+  border-bottom: 1px dotted #b9a27a;
+  text-align: left;
+  font-weight: 400;
+}
+
+.referencia .tempos td {
+  text-align: right;
+  font-weight: 700;
+}
+
+.referencia .ficha-policia {
+  margin: 10px 0;
+  padding: 8px 12px;
+  background: #f6efdb;
+  border-left: 4px solid #8e1a12;
+  box-shadow: 0 1px 2px rgba(60, 40, 20, 0.3);
+}
+
+.referencia .ficha-policia h3 {
+  margin-top: 0;
+}
+
+.referencia .ficha-policia .situacao {
+  font-style: italic;
+}
+
+.referencia .ficha-policia ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+.referencia .ficha-policia.crane {
+  border-left-color: #2a1a0a;
+  background: #ece2c4;
+}
+
+.referencia select {
+  color-scheme: light;
+  padding: 2px 6px;
+  border: 1px solid #8d7650;
+  background: #fbf6e6;
+  color: #2a1a0e;
 }
