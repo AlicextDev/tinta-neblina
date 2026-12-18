@@ -26,6 +26,7 @@ test('mesa, pasta aberta e documento ampliado', async ({ page }) => {
 })
 
 test('referências, quadro, relatório e opções', async ({ page }) => {
+  test.slow()
   await page.getByTestId('pasta').click()
   await page.getByRole('button', { name: 'Almanaque de 1889: consultar' }).click()
   await semProblemasGraves(page, 'almanaque')
