@@ -2,7 +2,8 @@
 
 Jogo de investigação para navegador. Londres, 1889: o jogador é o examinador (ou a examinadora) de documentos da polícia e resolve cada caso lendo papéis sobre uma mesa, recortando trechos, ligando pistas num quadro e acusando quem, como e por quê.
 
-- **Game Design Document (versão 1.3):** https://claude.ai/artifact/Mb54GU2tWjo5LAkUBgdtYs
+- **Jogar:** https://tinta-neblina.pages.dev
+- **Game Design Document (versão 1.4):** https://claude.ai/artifact/Mb54GU2tWjo5LAkUBgdtYs
 - **Protótipo jogável (HTML único):** [`prototipos/prototipo-jogavel.html`](prototipos/prototipo-jogavel.html)
 
 ## Estado
@@ -17,7 +18,7 @@ Fase 2 do roadmap (MVP jogável): ciclos 1 a 3 do cronograma prontos, com o caso
 - [x] Ciclo 2: caderno lateral (recortes, suspeitos, notas), recortar trecho e quadro de conexões
 - [x] Ciclo 3: relatório de acusação com provas, duas tentativas e tela de resultado
 - [ ] Neblina e luz do lampião em PixiJS, revisão de acessibilidade
-- [ ] Publicação no Cloudflare Pages
+- [x] Publicação no Cloudflare Pages: https://tinta-neblina.pages.dev
 
 ### Controles
 
@@ -76,4 +77,4 @@ Os roteiros dos 15 casos da temporada 1 estão na seção 9 do GDD.
 
 ## Publicação
 
-O site é estático e vai para o Cloudflare Pages: comando de build `npm run build`, pasta de saída `dist`. Para ligar, crie um projeto no painel do Cloudflare Pages conectado a este repositório.
+O site é estático e está no Cloudflare Pages, em **https://tinta-neblina.pages.dev**. O projeto está ligado a este repositório: cada envio à `main` publica de novo (build `npm run build`, pasta `dist`, variável `NODE_VERSION=22`).
