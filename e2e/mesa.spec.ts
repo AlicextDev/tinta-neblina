@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { recarregar } from './ajuda'
 
 const papel = (page: Page, id: string) => page.locator(`[data-doc="${id}"]`)
 
@@ -7,12 +8,6 @@ async function centro(page: Page, id: string) {
   const caixa = await papel(page, id).boundingBox()
   if (!caixa) throw new Error(`${id} não está visível`)
   return { x: caixa.x + caixa.width / 2, y: caixa.y + caixa.height / 2 }
-}
-
-/** Recarrega e espera os atalhos de teclado ficarem prontos. */
-async function recarregar(page: Page) {
-  await page.reload()
-  await page.locator('[data-atalhos="prontos"]').waitFor()
 }
 
 test.beforeEach(async ({ page }) => {

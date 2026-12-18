@@ -5,6 +5,8 @@ import { buscar } from '../referencias/anuario'
 import { DISTRITOS, EXEMPLOS, MESES_CARIMBO, REGRAS } from '../referencias/carimbos'
 import { MOEDAS, NOTAS_MOEDAS, PRECOS } from '../referencias/moedas'
 import { LINHAS } from '../referencias/trens'
+import { fichasAte } from '../referencias/fichario'
+import { LUGARES, RUAS, lugar, minutosAPe } from '../referencias/mapa'
 
 const CABECALHO = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
 
@@ -224,6 +226,91 @@ function Anuario() {
   )
 }
 
+function Mapa() {
+  const [de, setDe] = useState('mercado')
+  const origem = lugar(de)
+  return (
+    <>
+      <h2 id="ref-titulo">Mapa do bairro</h2>
+      <div className="sub2">Londres, 1889 · tempo a pé de 5 em 5 minutos, em passo de quem tem pressa</div>
+      <svg className="mapa" viewBox="0 0 620 360" role="img" aria-label="Mapa das ruas do bairro">
+        <path className="rio" d="M0 345 C150 320 300 350 620 330 L620 360 L0 360 Z" />
+        {RUAS.map(([a, b]) => {
+          const p = lugar(a)
+          const q = lugar(b)
+          return <line key={`${a}-${b}`} className="rua" x1={p.x} y1={p.y} x2={q.x} y2={q.y} />
+        })}
+        {LUGARES.map((l) => (
+          <g key={l.id} className={l.id === de ? 'lugar escolhido' : 'lugar'}>
+            <circle cx={l.x} cy={l.y} r={l.id === 'victoria' ? 9 : 6} />
+            <text x={l.x} y={l.y - 12} textAnchor="middle">
+              {l.nome}
+            </text>
+          </g>
+        ))}
+      </svg>
+      <label className="busca">
+        Tempo a pé saindo de
+        <select value={de} onChange={(e) => setDe(e.target.value)}>
+          {LUGARES.map((l) => (
+            <option key={l.id} value={l.id}>
+              {l.nome}
+            </option>
+          ))}
+        </select>
+      </label>
+      <table className="tempos">
+        <caption>De {origem.nome}, a pé</caption>
+        <tbody>
+          {LUGARES.filter((l) => l.id !== de).map((l) => (
+            <tr key={l.id}>
+              <th scope="row">{l.nome}</th>
+              <td>{minutosAPe(de, l.id)} min</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
+  )
+}
+
+export function Fichario({ numero }: { numero: number }) {
+  const { fichas, crane } = fichasAte(numero)
+  return (
+    <>
+      <h2 id="ref-titulo">Fichário da delegacia</h2>
+      <div className="sub2">Gabinete de Exame de Papéis · fichas dos casos já fechados</div>
+      {fichas.length === 0 && <p>Ainda não há fichas: nenhum caso do arquivo foi fechado.</p>}
+      <div className="fichas">
+        {fichas.map((f) => (
+          <section key={f.nome} className="ficha-policia">
+            <h3>{f.nome}</h3>
+            <div className="situacao">
+              Caso nº {f.caso} · {f.situacao}
+            </div>
+            <ul>
+              {f.notas.map((n) => (
+                <li key={n}>{n}</li>
+              ))}
+            </ul>
+          </section>
+        ))}
+        {crane.length > 0 && (
+          <section className="ficha-policia crane">
+            <h3>Crane, H. — paradeiro desconhecido</h3>
+            <div className="situacao">“Empréstimos.” Não consta no anuário. Lacre de cera com um grou.</div>
+            <ul>
+              {crane.map((n) => (
+                <li key={n}>{n}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    </>
+  )
+}
+
 function conteudo(qual: Ref, caso: Caso) {
   const ano = Number(caso.data.slice(0, 4))
   const mes = Number(caso.data.slice(5, 7))
@@ -238,6 +325,10 @@ function conteudo(qual: Ref, caso: Caso) {
       return <Carimbos />
     case 'anuario-de-enderecos':
       return <Anuario />
+    case 'mapa-do-bairro':
+      return <Mapa />
+    case 'fichario-da-delegacia':
+      return <Fichario numero={caso.arquivo === 1 ? caso.numero : 99} />
   }
 }
 

@@ -2,6 +2,8 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { Volumes } from '../som/som'
 
+export type Tratamento = 'examinador' | 'examinadora'
+
 /** Tamanho do documento ampliado para leitura (GDD 7, acessibilidade). */
 export type Leitura = 'normal' | 'grande' | 'maior'
 
@@ -20,7 +22,9 @@ interface Opcoes {
   relaxado: boolean
   /** Som ambiente e efeitos (GDD 8). */
   som: Volumes
-  mudar: (o: Partial<Pick<Opcoes, 'letraLegivel' | 'leitura' | 'relaxado' | 'som'>>) => void
+  /** Como o jogo trata quem joga (GDD 3): escolhido no menu na primeira visita. */
+  tratamento: Tratamento | null
+  mudar: (o: Partial<Pick<Opcoes, 'letraLegivel' | 'leitura' | 'relaxado' | 'som' | 'tratamento'>>) => void
 }
 
 export const useOpcoes = create<Opcoes>()(
@@ -30,12 +34,13 @@ export const useOpcoes = create<Opcoes>()(
       leitura: 'normal',
       relaxado: false,
       som: { ligado: true, ambiente: 0.5, efeitos: 0.7 },
+      tratamento: null,
       mudar: (o) => set(o),
     }),
     {
       name: 'tinta-neblina:opcoes',
-      version: 2,
-      // A versão 2 trouxe o som; o resto das opções fica como estava.
+      version: 3,
+      // A versão 2 trouxe o som e a 3, o tratamento; o resto das opções fica como estava.
       migrate: (salvo) => salvo as Opcoes,
     },
   ),

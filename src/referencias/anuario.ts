@@ -22,6 +22,7 @@ export const ANUARIO: Rua[] = [
       { numero: 1, nome: 'Banco Holloway', ocupacao: 'banco, agência do bairro' },
       { numero: 3, nome: 'Pemberton, Sr. G.', ocupacao: 'tabelião' },
       { numero: 5, nome: 'Correio do bairro', ocupacao: 'agência postal e telégrafo' },
+      { numero: 7, nome: 'Associação de Comerciantes', ocupacao: 'sede; secretário, Sr. H. Crewe' },
       { numero: 8, nome: 'Lowry & Filho', ocupacao: 'livreiros' },
     ],
   },
@@ -31,11 +32,24 @@ export const ANUARIO: Rua[] = [
       { numero: 2, nome: 'Quill, Ambrose', ocupacao: 'cavalheiro' },
       { numero: 4, nome: 'Fairweather, Sra. L.', ocupacao: 'viúva' },
       { numero: 7, nome: 'Okafor, Dr. J.', ocupacao: 'médico' },
+      {
+        numero: 9,
+        nome: 'Crewe, Sr. Hollis',
+        ocupacao: 'secretário da Associação de Comerciantes; senhorio',
+      },
+    ],
+  },
+  {
+    rua: 'Praça do Mercado',
+    moradores: [
+      { numero: 1, nome: 'Mercado coberto', ocupacao: 'feira de sábado e quermesses' },
+      { numero: 6, nome: 'Ponto de cabriolés', ocupacao: 'carros de aluguel, dia e noite' },
     ],
   },
   {
     rua: 'Rua da Ferradura',
     moradores: [
+      { numero: 5, nome: 'Bell, Sra. M.', ocupacao: 'costureira' },
       { numero: 9, nome: 'Bramble, T.', ocupacao: 'quitandeiro' },
       { numero: 12, nome: 'Confeitaria Ashby', ocupacao: 'confeitaria' },
       { numero: 14, nome: 'Taverna do Ganso Cinzento', ocupacao: 'taverna' },
@@ -47,6 +61,7 @@ export const ANUARIO: Rua[] = [
     moradores: [
       { numero: 3, nome: 'Pell & Filho', ocupacao: 'fechaduras e cofres' },
       { numero: 10, nome: 'Tull, R.', ocupacao: 'ferreiro' },
+      { numero: 14, nome: 'Pratt, G.', ocupacao: 'escriturário' },
     ],
   },
   {
@@ -61,6 +76,7 @@ export const ANUARIO: Rua[] = [
   {
     rua: 'Rua da Ponte Velha',
     moradores: [
+      { numero: 3, nome: 'Pym, Dr. E.', ocupacao: 'médico' },
       { numero: 11, nome: 'Moss, P.', ocupacao: 'relojoeiro' },
       { numero: 21, nome: 'Joalheria Ferrand', ocupacao: 'joalheiros; a família mora no andar de cima' },
       { numero: 24, nome: 'Café Odeon', ocupacao: 'café e salão de leitura' },
@@ -79,6 +95,7 @@ export const ANUARIO: Rua[] = [
     rua: 'Rua do Poço',
     moradores: [
       { numero: 3, nome: 'Fenwick, B.', ocupacao: 'carregador' },
+      { numero: 7, nome: 'Rook, Sra. A.', ocupacao: 'engomadeira; a filha Daisy faz recados' },
       { numero: 9, nome: 'Drury, S.', ocupacao: 'ajudante de joalheiro' },
       { numero: 12, nome: 'Cuthbert, Sra. H.', ocupacao: 'lavadeira' },
     ],
@@ -93,7 +110,11 @@ export const ANUARIO: Rua[] = [
   {
     rua: 'Travessa dos Tanoeiros',
     moradores: [
-      { numero: 3, nome: 'Casa de Penhores Wexley', ocupacao: 'penhores' },
+      {
+        numero: 3,
+        nome: 'Casa de Penhores Wexley',
+        ocupacao: 'penhores; o Sr. S. Wexley mora no andar de cima',
+      },
       { numero: 8, nome: 'Grimsby, J.', ocupacao: 'tanoeiro' },
       { numero: 11, nome: 'Sallow, V.', ocupacao: 'sem ocupação declarada' },
     ],

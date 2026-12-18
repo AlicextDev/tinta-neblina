@@ -533,3 +533,175 @@
   padding-top: 4px;
   border-top: 1px solid #8d8070;
 }
+/* Caso 4: bilhetes de rifa, ata, passagem, livro de caixa e declaração. */
+.d-rifa {
+  background: #e9d7a6;
+  display: flex;
+  border: 1px solid #9c7c45;
+}
+.d-rifa .m {
+  flex: 1;
+  padding: 8px 12px;
+  border-right: 2px dashed #8d6d3a;
+  text-align: center;
+}
+.d-rifa .t {
+  font:
+    400 19px/1 'IM Fell English',
+    serif;
+  color: #5a1a12;
+}
+.d-rifa .s {
+  margin-top: 3px;
+  font:
+    italic 12.5px/1.2 'IM Fell English',
+    serif;
+}
+.d-rifa .premio {
+  margin-top: 4px;
+  font:
+    600 13px 'Cormorant Garamond',
+    serif;
+}
+.d-rifa .num {
+  margin-top: 4px;
+  font: 700 26px/1.1 var(--mao);
+  color: #1f2a52;
+}
+.d-rifa .rasura b {
+  color: #070a18;
+  text-shadow:
+    0.4px 0 0 #070a18,
+    -0.3px 0.3px 0 #070a18;
+}
+.d-rifa .tiny {
+  margin-top: 4px;
+  font:
+    600 5.5px/1.2 'Cormorant Garamond',
+    serif;
+  color: #3a2812;
+}
+.d-rifa .stub {
+  width: 46px;
+  display: grid;
+  place-items: center;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font: 15px var(--mao);
+  color: #1f2a52;
+}
+.d-ata p {
+  margin: 6px 0;
+}
+.d-ata .assinatura {
+  margin-top: 10px;
+  font: 18px var(--mao);
+  color: #1f2a52;
+}
+.d-passagem {
+  background: #d6c9a6;
+  padding: 10px 14px;
+  border: 1px solid #7a6a4a;
+  font:
+    14px/1.4 'Cormorant Garamond',
+    serif;
+}
+.d-passagem .cia {
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  font-size: 11.5px;
+  border-bottom: 1px solid #7a6a4a;
+  padding-bottom: 3px;
+}
+.d-passagem .trecho {
+  margin: 8px 0 4px;
+  text-align: center;
+  font:
+    700 17px 'Cormorant Garamond',
+    serif;
+}
+.d-passagem .linha {
+  display: flex;
+  justify-content: space-between;
+}
+.d-passagem .picote {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  font:
+    700 11px 'Courier New',
+    monospace;
+}
+.d-declaracao .cab-decl {
+  font:
+    italic 13px 'IM Fell English',
+    serif;
+  color: #6a4a2a;
+  border-bottom: 1px solid #b9a27a;
+  padding-bottom: 4px;
+}
+/* Caso 5: vigia, contrato, cabriolés, página arrancada e as assinaturas com o H de laço. */
+.d-contrato .clausulas {
+  margin-top: 8px;
+  font-size: 12.5px;
+}
+.d-contrato .clausulas span {
+  font-size: 5.5px;
+  font-weight: 600;
+}
+.d-cabrioles .dia {
+  margin: 4px 0;
+  border-bottom: 1px solid #8d7650;
+  font:
+    italic 13px 'IM Fell English',
+    serif;
+}
+.d-cabrioles .ln {
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+.d-pagina {
+  background: #efe6cc;
+  padding: 18px 14px 10px;
+  clip-path: polygon(0 6%, 8% 0, 20% 4%, 34% 0, 50% 5%, 66% 1%, 80% 5%, 92% 0, 100% 4%, 100% 100%, 0 100%);
+}
+.d-pagina h4 {
+  margin: 0 0 6px;
+  font:
+    400 18px 'IM Fell English',
+    serif;
+  color: #5a1a12;
+}
+.d-pagina td {
+  padding: 2px 4px;
+  font: 15px var(--mao);
+}
+.d-pagina .nota-pagina {
+  margin: 6px 0 0;
+  font:
+    italic 11.5px 'Cormorant Garamond',
+    serif;
+  color: #6a4a2a;
+}
+.d-copia .carimbo-copia {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 1px 8px;
+  border: 2px solid rgba(38, 58, 90, 0.7);
+  rotate: -3deg;
+  font:
+    700 11px 'Courier New',
+    monospace;
+  color: rgba(38, 58, 90, 0.85);
+}
+/* O H de laço cortado por um tracinho: a mesma mão nas duas assinaturas. */
+.h-laco {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  margin-right: 1px;
+  vertical-align: -5px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M5 19V4M15 19V3M5 11c3-1 7-1 10 0M15 3c3-2 6 1 3 4s-6 1-3-4' fill='none' stroke='%231f2a52' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M17 2l3 4' stroke='%231f2a52' stroke-width='1.2'/%3E%3C/svg%3E")
+    no-repeat center / contain;
+}

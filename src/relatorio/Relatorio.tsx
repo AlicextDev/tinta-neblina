@@ -3,6 +3,7 @@ import { BONUS_TEMPO_MAX, type Resultado } from '../caso/pontuacao'
 import { Pergunta, type Caso, type Solucao } from '../caso/schema'
 import type { Recorte } from '../caderno/recortes'
 import { PERGUNTAS, comentarioDoInspetor, prontoParaEntregar, type Escolha, type Escolhas } from './entrega'
+import { useOpcoes } from '../estado/opcoes'
 import './relatorio.css'
 
 interface Props {
@@ -144,6 +145,10 @@ function Formulario(props: Props) {
           </div>
         )
       })}
+      <p className="quem-assina">
+        Assina {useOpcoes.getState().tratamento === 'examinadora' ? 'a examinadora' : 'o examinador'} do
+        Gabinete de Exame de Papéis.
+      </p>
       <div className="rodape-relatorio">
         <span className="aviso" role="status">
           {props.tentativas === 1 ? AVISO_DEVOLVIDO : ''}
@@ -269,6 +274,12 @@ function TelaResultado(props: Props & { resultado: Resultado }) {
         </div>
         {solucaoComentada}
       </div>
+      {solucao.gancho && (
+        <div className="gancho" role="note" aria-label="Envelope do inspetor">
+          <span className="lacre-grou" aria-hidden="true" />
+          <p>{solucao.gancho}</p>
+        </div>
+      )}
       <div className="rodape-relatorio">
         <button type="button" className="assinar alt" onClick={props.aoRecomecar}>
           Jogar de novo

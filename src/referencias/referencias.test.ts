@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ANUARIO, buscar } from './anuario'
+import { fichasAte } from './fichario'
+import { RUAS, lugar, minutosAPe } from './mapa'
 import { MOEDAS, cunhada, porExtenso } from './moedas'
 
 describe('tabela de moedas', () => {
@@ -40,5 +42,25 @@ describe('anuário de endereços', () => {
       const numeros = r.moradores.map((m) => m.numero)
       expect(new Set(numeros).size, r.rua).toBe(numeros.length)
     }
+  })
+})
+
+describe('mapa do bairro', () => {
+  it('dá os tempos a pé que os casos 4 e 5 usam', () => {
+    expect(minutosAPe('mercado', 'victoria')).toBe(25)
+    expect(minutosAPe('victoria', 'tanoeiros')).toBe(40)
+    expect(minutosAPe('victoria', 'mercado')).toBe(25)
+  })
+
+  it('toda rua do mapa liga lugares que existem', () => {
+    for (const [a, b] of RUAS) expect(() => [lugar(a), lugar(b)]).not.toThrow()
+  })
+})
+
+describe('fichário da delegacia', () => {
+  it('só traz fichas dos casos anteriores', () => {
+    expect(fichasAte(1).fichas).toEqual([])
+    expect(fichasAte(5).fichas.map((f) => f.caso)).toEqual([1, 2, 3, 4])
+    expect(fichasAte(3).crane).toHaveLength(2)
   })
 })

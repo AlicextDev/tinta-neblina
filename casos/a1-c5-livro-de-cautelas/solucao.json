@@ -1,0 +1,40 @@
+{
+  "caso": "a1-c5-livro-de-cautelas",
+  "respostas": {
+    "quem": { "resposta": "crewe", "provas": ["t-cabriole", "t-vale-hc"] },
+    "como": { "resposta": "chave", "provas": ["t-copia-chave", "t-pell-copia", "t-vigia-chave"] },
+    "porque": {
+      "resposta": "crane",
+      "provas": ["t-contas-crane", "t-assinatura-crewe", "t-assinatura-crane"]
+    }
+  },
+  "deducoes": [
+    {
+      "de": "t-cabriole",
+      "alternativas": ["t-vale-hc"],
+      "para": "alibi:crewe",
+      "tipo": "contradiz",
+      "texto": "O livro dos cabriolés contradiz o álibi de Crewe"
+    },
+    {
+      "de": "t-passagem-voss",
+      "para": "alibi:voss",
+      "tipo": "confirma",
+      "texto": "A passagem de trem confirma o álibi de Voss"
+    },
+    {
+      "de": "t-pym",
+      "para": "alibi:wexley",
+      "tipo": "confirma",
+      "texto": "O bilhete do Dr. Pym confirma o álibi de Wexley"
+    }
+  ],
+  "explicacao": [
+    "**Quem:** às 22h05 um cavalheiro de cartola tomou um cabriolé da sede da associação até a Travessa dos Tanoeiros, pago com vale assinado H.C. Crewe disse que passou a noite na sede.",
+    "**Como:** pelo contrato, Crewe é o senhorio da Wexley e guarda uma cópia da chave (letra miúda, com a lupa). O vigia viu o homem de cartola abrir a porta com chave às 22h30.",
+    "**Por quê:** a página arrancada lista as “Contas de H. Crane”: Ashby, Sallow, Voss e Pratt. Com a lupa, o H da ata assinada por Hollis Crewe tem o mesmo laço cortado por um tracinho do H da carta de cobrança do caso 1: H. Crane é o nome falso de Hollis Crewe.",
+    "**Álibis confirmados:** Voss chegou a Victoria às 23h05 e precisava de 40 minutos a pé até a travessa, bem depois das 22h30. O Dr. Pym estava com Wexley, de cama, das 22h15 às 22h45. Sallow fechou a conta na taverna às 23h50.",
+    "**Pista falsa:** Voss e Sallow já tinham negócios com Crane e estão soltos sob fiança, mas nenhum dos dois estava na travessa às 22h30."
+  ],
+  "gancho": "Na manhã seguinte, com Crewe já preso, chegou à delegacia um envelope sem remetente, fechado com o lacre do grou. Dentro, um cartão: “Uma mão a menos. O grou tem outras.” Crewe era só a mão; o grou é outra pessoa."
+}

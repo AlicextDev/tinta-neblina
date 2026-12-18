@@ -1,0 +1,194 @@
+{
+  "id": "a1-c4-rifa-associacao",
+  "arquivo": 1,
+  "numero": 4,
+  "titulo": "O relógio da rifa",
+  "data": "1889-04-27",
+  "dificuldade": "medio",
+  "tempoLimiteMin": 25,
+  "dicasGratis": false,
+  "ferramentas": ["lupa"],
+  "referencias": ["mapa-do-bairro", "horario-de-trens"],
+  "suspeitos": [
+    {
+      "id": "pratt",
+      "nome": "Gideon Pratt",
+      "relacao": "Ganhou o relógio com o bilhete 381",
+      "alibi": "Comprou o 381 na barraca às 16h"
+    },
+    {
+      "id": "bell",
+      "nome": "Martha Bell",
+      "relacao": "Apareceu na segunda com outro 381",
+      "alibi": "Comprou o dela às 15h e saiu cedo da quermesse"
+    },
+    {
+      "id": "crewe",
+      "nome": "Hollis Crewe",
+      "relacao": "Secretário da associação; fez o sorteio",
+      "alibi": "Sorteou às 18h, na frente de todos"
+    },
+    {
+      "id": "daisy",
+      "nome": "Daisy Rook",
+      "relacao": "Menina que vendia os bilhetes",
+      "alibi": "Anotou cada venda no canhoto"
+    }
+  ],
+  "documentos": [
+    {
+      "id": "doc-bilhete",
+      "nome": "Bilhete do inspetor",
+      "tipo": "bilhete",
+      "local": "mesa",
+      "frente": "docs/bilhete-inspetor.html",
+      "verso": null,
+      "tamanho": [280, 275],
+      "posicao": [280, 410, -4],
+      "trechos": [{ "id": "t-sabado-rifa", "texto": "sábado, 27 de abril" }]
+    },
+    {
+      "id": "doc-canhoto",
+      "nome": "Canhoto do talão de rifas",
+      "tipo": "registro",
+      "local": "mesa",
+      "frente": "docs/canhoto-talao.html",
+      "verso": null,
+      "tamanho": [280, 250],
+      "posicao": [590, 410, 2],
+      "trechos": [
+        { "id": "t-canhoto-bell", "texto": "381 · Sra. Bell · 15h05" },
+        { "id": "t-canhoto-pratt", "texto": "331 · Sr. Pratt · 15h40" },
+        { "id": "t-encerradas", "texto": "Vendas encerradas às 17h." }
+      ]
+    },
+    {
+      "id": "doc-pratt",
+      "nome": "Bilhete de rifa de Pratt",
+      "tipo": "bilhete-de-rifa",
+      "local": "mesa",
+      "frente": "docs/bilhete-pratt.html",
+      "verso": null,
+      "tamanho": [300, 150],
+      "posicao": [870, 380, 5],
+      "trechos": [
+        { "id": "t-rasura", "texto": "381" },
+        { "id": "t-microimpresso", "texto": "controle nº 331", "soComLupa": true }
+      ]
+    },
+    {
+      "id": "doc-bell",
+      "nome": "Bilhete de rifa da Sra. Bell",
+      "tipo": "bilhete-de-rifa",
+      "local": "escaninho",
+      "frente": "docs/bilhete-bell.html",
+      "verso": null,
+      "tamanho": [300, 150],
+      "posicao": [400, 560, -5],
+      "trechos": [{ "id": "t-bilhete-bell", "texto": "controle nº 381", "soComLupa": true }]
+    },
+    {
+      "id": "doc-ata",
+      "nome": "Ata do sorteio",
+      "tipo": "documento-oficial",
+      "local": "escaninho",
+      "frente": "docs/ata-sorteio.html",
+      "verso": null,
+      "tamanho": [290, 300],
+      "posicao": [640, 540, 3],
+      "trechos": [
+        { "id": "t-ata-381", "texto": "Número sorteado: 381, às 18h" },
+        { "id": "t-crane-benfeitor", "texto": "Prêmio doado por H. Crane, benfeitor." },
+        { "id": "t-honoria", "texto": "Quermesse sob o patrocínio de Lady Honoria Vale." }
+      ]
+    },
+    {
+      "id": "doc-passagem",
+      "nome": "Passagem de trem da Sra. Bell",
+      "tipo": "passagem",
+      "local": "escaninho",
+      "frente": "docs/passagem-bell.html",
+      "verso": null,
+      "tamanho": [280, 160],
+      "posicao": [870, 560, -3],
+      "trechos": [{ "id": "t-passagem-bell", "texto": "Londres (Victoria) → Brighton, 16h00" }]
+    },
+    {
+      "id": "doc-senhorio",
+      "nome": "Carta do senhorio a Pratt",
+      "tipo": "carta",
+      "local": "escaninho",
+      "frente": "docs/carta-senhorio.html",
+      "verso": null,
+      "tamanho": [290, 260],
+      "posicao": [760, 470, 4],
+      "trechos": [
+        { "id": "t-tres-meses", "texto": "três meses de aluguel atrasados" },
+        { "id": "t-despejo", "texto": "despejo se não pagar até 1º de maio" }
+      ]
+    },
+    {
+      "id": "doc-caixa",
+      "nome": "Livro de caixa da quermesse",
+      "tipo": "livro-de-caixa",
+      "local": "escaninho",
+      "frente": "docs/livro-caixa.html",
+      "verso": null,
+      "tamanho": [300, 250],
+      "posicao": [510, 520, -6],
+      "trechos": [
+        { "id": "t-retirada", "texto": "Retirada de £5, H.C." },
+        { "id": "t-devolvida", "texto": "Seg. 29 · £5 devolvidas, recibo nº 12" }
+      ]
+    },
+    {
+      "id": "doc-daisy",
+      "nome": "Declaração de Daisy Rook",
+      "tipo": "declaracao",
+      "local": "escaninho",
+      "frente": "docs/declaracao-daisy.html",
+      "verso": null,
+      "tamanho": [290, 270],
+      "posicao": [330, 500, 3],
+      "trechos": [{ "id": "t-dois-tres", "texto": "um número com dois três" }]
+    },
+    {
+      "id": "doc-telegrama",
+      "nome": "Telegrama da Estação Victoria",
+      "tipo": "telegrama",
+      "local": "telegrama",
+      "frente": "docs/telegrama-victoria.html",
+      "verso": null,
+      "tamanho": [300, 280],
+      "posicao": [520, 545, -3],
+      "trechos": [{ "id": "t-picotado", "texto": "TREM DAS 16H00 PARA BRIGHTON SAIU NA HORA COM ELA" }]
+    }
+  ],
+  "acusacao": {
+    "quem": [
+      { "id": "pratt", "texto": "Gideon Pratt" },
+      { "id": "bell", "texto": "Martha Bell" },
+      { "id": "crewe", "texto": "Hollis Crewe" },
+      { "id": "daisy", "texto": "Daisy Rook" }
+    ],
+    "como": [
+      { "id": "rasura", "texto": "Rasurou o número do próprio bilhete" },
+      { "id": "canhoto", "texto": "Trocou o canhoto" },
+      { "id": "combinou", "texto": "Combinou o resultado com quem sorteou" }
+    ],
+    "porque": [
+      { "id": "aluguel", "texto": "Aluguel atrasado" },
+      { "id": "ciume", "texto": "Ciúme da Sra. Bell" },
+      { "id": "agiota", "texto": "Revender o relógio ao agiota" }
+    ]
+  },
+  "dicas": [
+    { "nivel": "olhar", "alvo": "doc-pratt" },
+    { "nivel": "foco", "alvo": "t-microimpresso" },
+    { "nivel": "pergunta", "texto": "Que número está impresso, em letra miúda, no bilhete de Pratt?" }
+  ],
+  "telegrama": {
+    "pedido": "Perguntar à Estação Victoria se a passagem da Sra. Bell foi usada no trem das 16h00.",
+    "documento": "doc-telegrama"
+  }
+}

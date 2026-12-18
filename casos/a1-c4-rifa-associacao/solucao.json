@@ -1,0 +1,39 @@
+{
+  "caso": "a1-c4-rifa-associacao",
+  "respostas": {
+    "quem": { "resposta": "pratt", "provas": ["t-canhoto-pratt", "t-dois-tres"] },
+    "como": { "resposta": "rasura", "provas": ["t-microimpresso", "t-rasura"] },
+    "porque": { "resposta": "aluguel", "provas": ["t-despejo", "t-tres-meses"] }
+  },
+  "deducoes": [
+    {
+      "de": "t-canhoto-pratt",
+      "alternativas": ["t-dois-tres"],
+      "para": "alibi:pratt",
+      "tipo": "contradiz",
+      "texto": "O canhoto contradiz o álibi de Pratt"
+    },
+    {
+      "de": "t-passagem-bell",
+      "alternativas": ["t-picotado"],
+      "para": "alibi:bell",
+      "tipo": "confirma",
+      "texto": "A passagem de trem confirma o álibi da Sra. Bell"
+    },
+    {
+      "de": "t-despejo",
+      "alternativas": ["t-tres-meses"],
+      "para": "motivo:pratt",
+      "tipo": "explica",
+      "texto": "A carta do senhorio explica o motivo de Pratt"
+    }
+  ],
+  "explicacao": [
+    "**Quem:** o canhoto registra que Pratt comprou o 331, às 15h40, e não o 381 às 16h. Daisy lembra que ele pediu “um número com dois três”.",
+    "**Como:** com a lupa, o número de controle impresso no bilhete de Pratt é 331. O 8 escrito à mão tem tinta mais escura, traçada por cima de um 3.",
+    "**Por quê:** três meses de aluguel atrasados e despejo marcado para 1º de maio. O relógio de ouro pagava a dívida.",
+    "**Álibi confirmado:** a Sra. Bell comprou o 381 às 15h05 e pegou o trem das 16h00 em Victoria. Da Praça do Mercado à estação são 25 minutos a pé: ela saiu antes do sorteio das 18h e não podia ter reclamado o prêmio no sábado.",
+    "**Pista falsa:** Hollis Crewe tirou £5 do caixa, mas devolveu na segunda, com recibo.",
+    "**H. Crane:** desta vez aparece como benfeitor que doou o prêmio, e as iniciais H.C. voltam no caixa, de Hollis Crewe. Lady Honoria Vale patrocinava a quermesse."
+  ]
+}

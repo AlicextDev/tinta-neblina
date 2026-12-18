@@ -22,6 +22,16 @@ function ObjetoDeReferencia({ ref_ }: { ref_: Referencia }) {
       return <span className="livro guia" data-texto="Carimbos" />
     case 'anuario-de-enderecos':
       return <span className="livro anuario" data-texto="Anuário 1889" />
+    case 'mapa-do-bairro':
+      return <span className="mapa-dobrado" />
+    case 'fichario-da-delegacia':
+      return (
+        <span className="fichario">
+          <span className="ficha-pontinha" />
+          <span className="ficha-pontinha" />
+          <span className="ficha-pontinha" />
+        </span>
+      )
   }
 }
 
