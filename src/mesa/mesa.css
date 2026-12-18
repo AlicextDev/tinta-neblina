@@ -308,3 +308,620 @@ button.escaninho:hover .envelope {
     transition: none;
   }
 }
+
+/* ---------- Ciclo 1: escaninhos com dicas, referências e ferramentas ---------- */
+
+.escrivaninha .ficha {
+  position: absolute;
+  top: 252px;
+  z-index: 650;
+  width: 240px;
+  padding: 10px 12px;
+  background: #f1e6c6;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.6);
+  font:
+    14px/1.3 'Cormorant Garamond',
+    serif;
+  color: #2a1a0e;
+  pointer-events: none;
+}
+
+.ficha b {
+  display: block;
+  margin-bottom: 3px;
+  font:
+    400 17px/1.15 'IM Fell English',
+    serif;
+  color: #5a1a12;
+}
+
+.ficha em {
+  display: block;
+  margin-top: 5px;
+  font-style: normal;
+  font-weight: 700;
+  color: #8e1a12;
+}
+
+button.escaninho.brilha {
+  box-shadow:
+    inset 0 0 0 3px #ffd27a,
+    0 0 24px rgba(255, 200, 110, 0.8);
+}
+
+button.escaninho.trancado {
+  cursor: not-allowed;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 18px, #2a2622 18px 22px), linear-gradient(#050201, #140904);
+}
+
+.escaninho.balanca > :first-child {
+  animation: balanca 0.4s;
+}
+
+@keyframes balanca {
+  25% {
+    transform: translateX(-4px) rotate(-6deg);
+  }
+  50% {
+    transform: translateX(4px) rotate(5deg);
+  }
+  75% {
+    transform: translateX(-2px);
+  }
+}
+
+.etiqueta.apagada {
+  background: #8a7c60;
+  color: #2a2216;
+}
+
+.etiqueta.trancada {
+  background: #8a8278;
+  color: #161310;
+}
+
+.envelope-dica {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 30px;
+  height: 46px;
+  background: #e6d6b0;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+button.escaninho:hover .envelope-dica,
+button.escaninho:hover .livro,
+button.escaninho:hover .tabela-trens,
+button.escaninho:hover .lupa-guardada {
+  transform: translateY(5px) scale(1.06);
+}
+
+.lacre {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, #d2463a, #8e1a12 70%);
+  font:
+    700 15px 'IM Fell English',
+    serif;
+  color: #f3c9b8;
+}
+
+.envelope-dica.aberto {
+  background: #d9c8a0;
+}
+
+.envelope-dica.aberto::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -20px;
+  height: 22px;
+  background: #cdbb92;
+  clip-path: polygon(0 100%, 50% 0, 100% 100%);
+}
+
+.envelope-dica.aberto .lacre {
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -14px;
+  font-size: 0;
+  box-shadow: 12px 4px 0 -1px #8e1a12;
+}
+
+.livro {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 30px;
+  display: grid;
+  place-items: center;
+  height: 34px;
+  border-radius: 2px;
+  background: linear-gradient(#7a2a22, #561a14);
+  box-shadow: inset 0 0 0 2px rgba(201, 162, 77, 0.6);
+  font:
+    13px/1 'IM Fell English',
+    serif;
+  color: #f0d58c;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.tabela-trens {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 26px;
+  height: 50px;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 9px, rgba(60, 40, 20, 0.35) 9px 10px),
+    repeating-linear-gradient(90deg, transparent 0 24px, rgba(60, 40, 20, 0.35) 24px 25px), #efe3c4;
+  rotate: 2deg;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.lupa-guardada {
+  position: absolute;
+  left: 34px;
+  bottom: 30px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 6px solid #b8903e;
+  background: rgba(190, 215, 220, 0.18);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.lupa-guardada::after {
+  content: '';
+  position: absolute;
+  left: 36px;
+  top: 30px;
+  width: 40px;
+  height: 9px;
+  border-radius: 6px;
+  background: #5a3418;
+  transform: rotate(40deg);
+  transform-origin: 0 50%;
+}
+
+.lupa-guardada.em-uso {
+  border: 2px dashed rgba(217, 180, 106, 0.6);
+  background: none;
+}
+
+.lupa-guardada.em-uso::after {
+  display: none;
+}
+
+.cadeado {
+  position: absolute;
+  left: 50%;
+  bottom: 30px;
+  width: 30px;
+  height: 22px;
+  margin-left: -15px;
+  border-radius: 3px;
+  background: #6d665d;
+}
+
+.cadeado::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: -14px;
+  width: 20px;
+  height: 18px;
+  border: 4px solid #8a8278;
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+}
+
+.enfeite.tinteiro {
+  position: absolute;
+  left: 30px;
+  bottom: 6px;
+  width: 34px;
+  height: 40px;
+  border-radius: 6px 6px 3px 3px;
+  background: linear-gradient(90deg, #142028, #2c3e4a, #142028);
+}
+
+.enfeite.cartas {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 6px;
+  height: 36px;
+  background: linear-gradient(#e3d4ae 0 12px, #cdb88e 12px 24px, #d9c8a0 24px);
+}
+
+/* Quadro de cortiça na parede: abre o quadro de conexões. */
+.quadro-parede {
+  position: absolute;
+  left: 1100px;
+  top: 18px;
+  z-index: 3;
+  width: 164px;
+  height: 170px;
+  padding: 0;
+  border: 8px solid #4a2a16;
+  background:
+    radial-gradient(rgba(70, 40, 15, 0.35) 1px, transparent 1.5px) 0 0/7px 7px,
+    #b78655;
+  cursor: pointer;
+  filter: brightness(0.75);
+}
+
+.quadro-parede i {
+  position: absolute;
+  background: #e7d8b4;
+}
+
+.quadro-parede:hover,
+.quadro-parede:focus-visible {
+  outline: 0;
+  filter: none;
+  box-shadow:
+    0 0 0 2px #e9c46a,
+    0 0 18px rgba(255, 200, 110, 0.45);
+}
+
+/* Dicas na mesa. */
+@keyframes brilho {
+  from {
+    box-shadow:
+      0 0 0 2px rgba(255, 210, 110, 0.5),
+      0 0 10px rgba(255, 200, 100, 0.3);
+  }
+  to {
+    box-shadow:
+      0 0 0 4px #ffd27a,
+      0 0 30px rgba(255, 200, 100, 0.85);
+  }
+}
+
+.papel.brilha .pg {
+  animation: brilho 0.9s ease-in-out infinite alternate;
+}
+
+.papel .marca {
+  background: rgba(255, 214, 80, 0.6);
+  box-shadow: 0 0 0 2px rgba(255, 214, 80, 0.6);
+  border-radius: 1px;
+}
+
+.papel .pisca {
+  animation: pisca 1.5s ease-out 2;
+}
+
+@keyframes pisca {
+  0% {
+    background: rgba(255, 214, 80, 0.95);
+    box-shadow: 0 0 0 3px rgba(255, 214, 80, 0.95);
+  }
+  100% {
+    background: transparent;
+    box-shadow: 0 0 0 3px transparent;
+  }
+}
+
+.papel .pg ::selection {
+  background: rgba(70, 120, 200, 0.35);
+}
+
+/* Lupa de 280 px. */
+.lupa {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 560;
+  width: 280px;
+  height: 280px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s;
+  will-change: transform;
+}
+
+.lupa.ligada {
+  opacity: 1;
+}
+
+.lupa .cabo {
+  position: absolute;
+  left: 84%;
+  top: 84%;
+  width: 130px;
+  height: 30px;
+  border-radius: 99px;
+  background: linear-gradient(#6a3d1c, #2e1a0b);
+  transform: rotate(45deg);
+  transform-origin: 0 50%;
+  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.5);
+}
+
+.lupa .vidro {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 13px solid #b8903e;
+  border-radius: 50%;
+  background: #3d1d10;
+  box-shadow:
+    0 0 0 2px #5e4212,
+    0 18px 34px rgba(0, 0, 0, 0.6),
+    inset 0 0 30px rgba(0, 0, 0, 0.45);
+}
+
+.lupa .vidro::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.25), transparent 38%);
+}
+
+.lupa .mundo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1280px;
+  height: 720px;
+  transform-origin: 0 0;
+}
+
+/* Recortar trecho de um papel ampliado. */
+.dica-recorte {
+  position: absolute;
+  left: 0;
+  bottom: 72px;
+  z-index: 520;
+  text-align: center;
+  font:
+    italic 18px 'IM Fell English',
+    serif;
+  color: #f1d9a6;
+  text-shadow: 0 1px 3px #000;
+  pointer-events: none;
+}
+
+.barra-recorte {
+  position: absolute;
+  z-index: 540;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid #6a4a22;
+  border-radius: 8px;
+  background: #1c120a;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.6);
+}
+
+.barra-recorte button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #e9dcb6;
+  font:
+    600 15px 'Cormorant Garamond',
+    serif;
+  cursor: pointer;
+}
+
+.barra-recorte .recortar {
+  background: #d9b46a;
+  color: #2a1a0e;
+}
+
+.barra-recorte button:focus-visible {
+  outline: 2px solid #fff;
+}
+
+.aviso-mesa {
+  position: absolute;
+  left: 492px;
+  top: 276px;
+  z-index: 700;
+  padding: 8px 16px;
+  border: 1px solid #6a4a22;
+  border-radius: 6px;
+  background: #1c120a;
+  color: #f3d48a;
+  font:
+    600 16px 'Cormorant Garamond',
+    serif;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, -8px);
+  transition:
+    opacity 0.25s,
+    transform 0.25s;
+  pointer-events: none;
+}
+
+.aviso-mesa.ligado {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Janelas: referências (almanaque, trens). */
+.fundo.janela {
+  z-index: 610;
+  cursor: default;
+}
+
+.referencia {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 620;
+  width: 600px;
+  padding: 24px 28px;
+  background: #efe3c4;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7);
+  transform: translate(-50%, -50%);
+  font:
+    16px/1.4 'Cormorant Garamond',
+    serif;
+  color: #2a1a0e;
+}
+
+.referencia h2 {
+  margin: 0;
+  font:
+    400 28px/1.1 'IM Fell English',
+    serif;
+  color: #5a1a12;
+}
+
+.referencia .sub2 {
+  margin: 2px 0 12px;
+  font:
+    italic 16px 'IM Fell English',
+    serif;
+  color: #6a4a2a;
+}
+
+.referencia .mes {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.referencia .mes .sub2 {
+  min-width: 90px;
+  margin: 6px 0;
+  text-align: center;
+}
+
+.referencia .mes button {
+  width: 36px;
+  height: 36px;
+  border: 1px solid #a58a5a;
+  border-radius: 50%;
+  background: #f7efd9;
+  font:
+    20px/1 'Cormorant Garamond',
+    serif;
+  color: #5a1a12;
+  cursor: pointer;
+}
+
+.referencia .mes button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.referencia table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.referencia th {
+  padding: 4px;
+  border-bottom: 1px solid #8d7650;
+  font:
+    italic 15px 'IM Fell English',
+    serif;
+}
+
+.referencia td {
+  padding: 6px 4px;
+  border-bottom: 1px solid rgba(120, 100, 70, 0.3);
+  text-align: center;
+  font:
+    600 17px 'Cormorant Garamond',
+    serif;
+}
+
+.referencia .trens td {
+  text-align: left;
+}
+
+.referencia td.feriado {
+  color: #a3241b;
+  text-decoration: underline dotted;
+}
+
+.referencia .rodape {
+  margin-top: 10px;
+  font-size: 15px;
+  color: #4a3420;
+}
+
+.referencia .fechar,
+.relatorio .fechar {
+  position: absolute;
+  right: 12px;
+  top: 10px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  font:
+    28px/1 'Cormorant Garamond',
+    serif;
+  color: #5a1a12;
+  cursor: pointer;
+}
+
+.referencia .fechar:focus-visible,
+.relatorio .fechar:focus-visible {
+  outline: 2px solid #5a1a12;
+}
+
+.hud kbd {
+  padding: 0 4px;
+  border: 1px solid #8a6a3a;
+  border-radius: 4px;
+  font:
+    600 12px 'Cormorant Garamond',
+    serif;
+}
+
+.hud .placar {
+  padding: 0 6px;
+  font:
+    700 15px 'Cormorant Garamond',
+    serif;
+  color: #f3d48a;
+}
+
+.hud .acusar {
+  background: #a3241b;
+  color: #f7e7c4;
+}
+
+.hud .acusar:hover:not(:disabled) {
+  background: #c0392b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .envelope-dica,
+  .livro,
+  .tabela-trens,
+  .lupa-guardada,
+  .lupa,
+  .aviso-mesa {
+    transition: none;
+  }
+
+  .papel.brilha .pg,
+  .papel .pisca,
+  .escaninho.balanca > :first-child {
+    animation: none;
+  }
+}

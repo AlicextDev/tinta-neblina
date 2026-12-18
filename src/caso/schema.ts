@@ -53,11 +53,13 @@ export const Caso = z
     arquivo: z.number().int().positive(),
     numero: z.number().int().positive(),
     titulo: z.string().min(1),
+    /** Dia do crime (AAAA-MM-DD). O almanaque abre neste mês. */
+    data: z.string().regex(/^1[89]\d\d-\d\d-\d\d$/, 'use AAAA-MM-DD'),
     dificuldade: z.enum(['tutorial', 'facil', 'medio', 'dificil']),
     tempoLimiteMin: z.number().int().positive().nullable(),
     dicasGratis: z.boolean(),
     ferramentas: z.array(z.enum(['lupa', 'lampada', 'contra-luz', 'linha-do-tempo'])),
-    referencias: z.array(id),
+    referencias: z.array(z.enum(['almanaque-1889', 'horario-de-trens'])),
     suspeitos: z.array(Suspeito).min(2),
     documentos: z.array(Documento).min(1),
     acusacao: z.object({
@@ -108,7 +110,11 @@ export const Solucao = z.object({
     como: z.object({ resposta: id, provas: z.array(trechoId).min(1) }),
     porque: z.object({ resposta: id, provas: z.array(trechoId).min(1) }),
   }),
-  deducoes: z.array(z.object({ de: trechoId, para: Alvo, tipo: TipoLigacao })).min(1),
+  deducoes: z
+    .array(z.object({ de: trechoId, para: Alvo, tipo: TipoLigacao, texto: z.string().min(1) }))
+    .min(1),
+  /** Solução comentada, mostrada na tela de resultado: um item por passo do raciocínio. */
+  explicacao: z.array(z.string().min(1)).min(1),
 })
 export type Solucao = z.infer<typeof Solucao>
 

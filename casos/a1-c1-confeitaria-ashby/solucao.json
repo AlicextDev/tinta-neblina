@@ -6,8 +6,30 @@
     "porque": { "resposta": "divida", "provas": ["t-divida"] }
   },
   "deducoes": [
-    { "de": "t-data-peca", "para": "alibi:julian", "tipo": "contradiz" },
-    { "de": "t-saida-rose", "para": "alibi:rose", "tipo": "confirma" },
-    { "de": "t-cobertura", "para": "motivo:thomas", "tipo": "contradiz" }
+    {
+      "de": "t-data-peca",
+      "para": "alibi:julian",
+      "tipo": "contradiz",
+      "texto": "O ingresso contradiz o álibi de Julian"
+    },
+    {
+      "de": "t-saida-rose",
+      "para": "alibi:rose",
+      "tipo": "confirma",
+      "texto": "O livro de ponto confirma o álibi de Rose"
+    },
+    {
+      "de": "t-cobertura",
+      "para": "motivo:thomas",
+      "tipo": "contradiz",
+      "texto": "A apólice contradiz o motivo de Thomas"
+    }
+  ],
+  "explicacao": [
+    "**O álibi de Julian é falso:** o ingresso vale para sábado, 9 de março; o furto foi na sexta, dia 8.",
+    "**Quem:** a conta da taverna vizinha foi assinada por “J. Ashby” na sexta às 21h15.",
+    "**Como:** o serralheiro fez uma cópia de chave de cofre em 1º de março, retirada por “J.”.",
+    "**Por quê:** Julian devia £30 a um agiota, com prazo na segunda-feira.",
+    "**Inocentes:** Rose saiu às 19h05 (livro de ponto); Thomas perderia dinheiro, pois o seguro só cobre £20."
   ]
 }

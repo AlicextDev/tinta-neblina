@@ -2,24 +2,38 @@
 
 Jogo de investigação para navegador. Londres, 1889: o jogador é o examinador (ou a examinadora) de documentos da polícia e resolve cada caso lendo papéis sobre uma mesa, recortando trechos, ligando pistas num quadro e acusando quem, como e por quê.
 
-- **Game Design Document (versão 1.0):** https://claude.ai/artifact/Mb54GU2tWjo5LAkUBgdtYs
+- **Game Design Document (versão 1.3):** https://claude.ai/artifact/Mb54GU2tWjo5LAkUBgdtYs
 - **Protótipo jogável (HTML único):** [`prototipos/prototipo-jogavel.html`](prototipos/prototipo-jogavel.html)
 
 ## Estado
 
-Fase 2 do roadmap (MVP jogável), passos 1 a 3 começados:
+Fase 2 do roadmap (MVP jogável): ciclos 1 a 3 do cronograma prontos, com o caso 1 jogável do começo ao fim.
 
 - [x] Projeto com Vite, React e TypeScript, lint, formatação, testes e CI
 - [x] Formato do caso em Zod e caso 1 (Confeitaria Ashby) em JSON, com os documentos em HTML
 - [x] Pontuação da seção 5.1 do GDD como função pura, com testes
 - [x] Mesa: pasta, escaninhos, papéis com mola, arrastar, empilhar, ampliar, arrumar e progresso salvo no navegador
-- [ ] Lupa, dicas e referências (almanaque, horário de trens)
-- [ ] Caderno, recortes, quadro de conexões e relatório de acusação
+- [x] Ciclo 1: lupa de 280 px, envelopes de dica (grátis no tutorial), almanaque de 1889 e horário de trens
+- [x] Ciclo 2: caderno lateral (recortes, suspeitos, notas), recortar trecho e quadro de conexões
+- [x] Ciclo 3: relatório de acusação com provas, duas tentativas e tela de resultado
+- [ ] Neblina e luz do lampião em PixiJS, revisão de acessibilidade
 - [ ] Publicação no Cloudflare Pages
+
+### Controles
+
+| Ação                     | Mouse                                                     | Teclado       |
+| ------------------------ | --------------------------------------------------------- | ------------- |
+| Mover documento          | Arrastar                                                  | —             |
+| Ler (ampliar) e fechar   | Clique duplo                                              | Enter · Esc   |
+| Lupa                     | Clique no escaninho da lupa                               | Segurar Shift |
+| Recortar trecho          | Selecionar texto no papel ampliado e clicar em “Recortar” | —             |
+| Abrir e fechar o caderno | Aba do caderno                                            | C             |
+| Quadro de conexões       | Quadro de cortiça na parede ou botão do caderno           | Q             |
+| Arrumar a mesa           | Botão “Arrumar”                                           | R             |
 
 ## Como rodar
 
-Precisa de Node 22.
+Precisa de Node 22.22 ou mais novo (o jsdom dos testes não roda em versões anteriores do Node 22).
 
 ```sh
 npm install
@@ -29,8 +43,8 @@ npm run dev        # abre em http://localhost:5173
 | Comando          | O que faz                                                     |
 | ---------------- | ------------------------------------------------------------- |
 | `npm run build`  | Confere os tipos e gera o site em `dist/`                     |
-| `npm test`       | Testes unitários (pontuação e validação dos casos)            |
-| `npm run e2e`    | Testes de ponta a ponta no Chromium, jogando a mesa do caso 1 |
+| `npm test`       | Testes unitários e de componentes (Vitest e Testing Library)  |
+| `npm run e2e`    | Testes de ponta a ponta no Chromium, jogando o caso 1 inteiro |
 | `npm run lint`   | oxlint                                                        |
 | `npm run format` | Prettier                                                      |
 
@@ -40,9 +54,13 @@ npm run dev        # abre em http://localhost:5173
 casos/<id>/caso.json      dados do caso: suspeitos, documentos, trechos, opções e dicas
 casos/<id>/solucao.json   respostas, provas e deduções (no modo ranqueado, só no servidor)
 casos/<id>/docs/*.html    frente e verso de cada documento
-src/caso/                 schema (Zod), carregamento e pontuação
+src/caso/                 schema (Zod), carregamento, pontuação e dicas
 src/estado/               estado do jogo (Zustand, salvo no navegador)
-src/mesa/                 a mesa de investigação e a física de mola dos papéis
+src/mesa/                 a mesa, a escrivaninha, a lupa e a física de mola dos papéis
+src/referencias/          almanaque de 1889 (calculado) e horário de trens
+src/caderno/              caderno lateral e recortes
+src/quadro/               quadro de conexões e fios
+src/relatorio/            relatório de acusação e tela de resultado
 e2e/                      testes de ponta a ponta (Playwright)
 prototipos/               protótipos em HTML usados para validar o design
 ```
@@ -51,7 +69,8 @@ prototipos/               protótipos em HTML usados para validar o design
 
 1. Crie `casos/<id>/` com `caso.json`, `solucao.json` e os documentos em `docs/`.
 2. Marque no HTML cada trecho que pode virar prova com `data-t="t-…"` e declare o mesmo trecho, com o mesmo texto, em `caso.json`.
-3. Rode `npm test`: o teste confere o schema, se a solução bate com o caso e se cada trecho está marcado no HTML.
+3. Em `solucao.json`, escreva cada dedução com o texto que aparece no resultado e a solução comentada em `explicacao`.
+4. Rode `npm test`: o teste confere o schema, se a solução bate com o caso, se cada trecho está marcado no HTML e se cada data escrita nos documentos (“sábado, 9 de março de 1889”) cai mesmo nesse dia da semana.
 
 Os roteiros dos 15 casos da temporada 1 estão na seção 9 do GDD.
 

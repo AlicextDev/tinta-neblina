@@ -1,0 +1,332 @@
+/* Quadro de conexões (GDD 4.4): cortiça, fichas, recortes e fios. */
+.quadro {
+  position: absolute;
+  inset: 0;
+  z-index: 720;
+  background: #3b2112;
+}
+
+.cortica {
+  position: absolute;
+  inset: 14px;
+  overflow: hidden;
+  background:
+    radial-gradient(rgba(70, 40, 15, 0.35) 1px, transparent 1.6px) 0 0/7px 7px,
+    radial-gradient(rgba(255, 220, 170, 0.18) 1px, transparent 1.6px) 3px 4px/9px 9px,
+    linear-gradient(135deg, #bb8c5a, #a2733f);
+  box-shadow: inset 0 0 40px rgba(40, 20, 5, 0.6);
+}
+
+.ficha-suspeito {
+  position: absolute;
+  top: 16px;
+  width: 250px;
+  height: 112px;
+  padding: 12px 10px 10px 92px;
+  background: #f1e6c6;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+}
+
+.ficha-suspeito .retrato {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  width: 70px;
+  height: 92px;
+  border: 4px solid #f8f0dc;
+  background:
+    radial-gradient(17px 20px at 50% 36%, #5a4a3a 98%, transparent),
+    radial-gradient(36px 30px at 50% 106%, #4a3a2c 98%, transparent), linear-gradient(#c9b48c, #9c8458);
+}
+
+.ficha-suspeito b {
+  display: block;
+  font:
+    400 21px/1.1 'IM Fell English',
+    serif;
+}
+
+.ficha-suspeito i {
+  display: block;
+  margin-top: 4px;
+  font:
+    italic 14px/1.2 'Cormorant Garamond',
+    serif;
+  color: #6a4a22;
+}
+
+.alfinete {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  z-index: 3;
+  width: 14px;
+  height: 14px;
+  margin: -3px 0 0 -7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffb3a0, #b3161a 55%, #5a0808);
+  box-shadow: 1px 3px 3px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+.etiqueta-quadro,
+.cartao {
+  position: absolute;
+  z-index: 2;
+  border: 0;
+  color: #2a1a0e;
+  text-align: left;
+  cursor: pointer;
+}
+
+.etiqueta-quadro {
+  min-height: 46px;
+  padding: 6px 8px 5px;
+  background: #e9dcb6;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+  font:
+    13.5px/1.15 'Cormorant Garamond',
+    serif;
+}
+
+.etiqueta-quadro b {
+  display: block;
+}
+
+.cartao {
+  padding: 14px 10px 6px;
+  background: #f2e7c8;
+  box-shadow: 0 4px 9px rgba(0, 0, 0, 0.4);
+  font:
+    15px/1.22 'Cormorant Garamond',
+    serif;
+  touch-action: none;
+  cursor: grab;
+}
+
+.cartao.movendo {
+  z-index: 4;
+  box-shadow: 0 14px 22px rgba(0, 0, 0, 0.5);
+  cursor: grabbing;
+}
+
+.cartao small {
+  display: block;
+  margin-top: 3px;
+  font:
+    italic 13px 'Cormorant Garamond',
+    serif;
+  color: #7a4a1a;
+}
+
+.etiqueta-quadro.selecionado,
+.cartao.selecionado {
+  box-shadow:
+    0 0 0 3px #e8c070,
+    0 0 22px rgba(232, 192, 112, 0.95);
+}
+
+.etiqueta-quadro:focus-visible,
+.cartao:focus-visible {
+  outline: 3px solid #2c3b52;
+  outline-offset: 2px;
+}
+
+.fios {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.fios path {
+  fill: none;
+  stroke-width: 3.5;
+  filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.5));
+}
+
+.fios .mira {
+  stroke: #f3e2a8;
+  stroke-width: 2.5;
+  stroke-dasharray: 3 7;
+  stroke-linecap: round;
+  filter: none;
+}
+
+.rotulos-fios {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.rotulo-fio {
+  position: absolute;
+  padding: 2px 8px;
+  border: 1.5px solid;
+  background: #f6edd4;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+  font:
+    700 14px 'Cormorant Garamond',
+    serif;
+  white-space: nowrap;
+  transform: translate(-50%, -50%) rotate(-4deg);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.rotulo-fio:hover::after,
+.rotulo-fio:focus-visible::after {
+  content: ' · desfazer';
+  font-weight: 500;
+  font-style: italic;
+}
+
+.rotulo-fio:focus-visible {
+  outline: 2px solid #2c3b52;
+}
+
+.escolha-fio {
+  position: absolute;
+  z-index: 6;
+  width: 186px;
+  padding: 10px;
+  border: 1px solid #6a4a22;
+  border-radius: 8px;
+  background: #1c120a;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.6);
+  color: #e9dcb6;
+}
+
+.escolha-fio p {
+  margin: 0 0 6px;
+  font:
+    italic 15px/1.2 'Cormorant Garamond',
+    serif;
+  color: #c8b48a;
+}
+
+.escolha-fio button + p {
+  margin-top: 6px;
+}
+
+.escolha-fio button {
+  display: block;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #e9dcb6;
+  font:
+    600 16px 'Cormorant Garamond',
+    serif;
+  text-align: left;
+  cursor: pointer;
+}
+
+.escolha-fio button:hover,
+.escolha-fio button:focus-visible {
+  outline: 0;
+  background: #b3161a;
+  color: #fff;
+}
+
+.ajuda-quadro {
+  position: absolute;
+  right: 12px;
+  bottom: 60px;
+  width: 300px;
+  margin: 0;
+  padding: 8px 12px;
+  background: rgba(246, 237, 212, 0.86);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+  font:
+    italic 15px/1.28 'Cormorant Garamond',
+    serif;
+  color: #2a1a0e;
+  transform: rotate(1deg);
+}
+
+.quadro-vazio {
+  position: absolute;
+  left: 50%;
+  top: 420px;
+  padding: 10px 18px;
+  background: rgba(246, 237, 212, 0.85);
+  font:
+    italic 19px 'IM Fell English',
+    serif;
+  color: #2a1a0e;
+  transform: translateX(-50%);
+}
+
+.barra-quadro {
+  position: absolute;
+  left: 12px;
+  right: 220px;
+  bottom: 10px;
+  z-index: 5;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.legenda {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 6px;
+  background: rgba(28, 18, 10, 0.9);
+  color: #e9dcb6;
+  font:
+    15px 'Cormorant Garamond',
+    serif;
+}
+
+.legenda i {
+  display: inline-block;
+  width: 26px;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.legenda em {
+  color: #d9c49a;
+}
+
+.contagem {
+  margin-left: auto;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: rgba(28, 18, 10, 0.9);
+  color: #f3d48a;
+  font:
+    700 15px 'Cormorant Garamond',
+    serif;
+}
+
+.quadro .voltar {
+  position: absolute;
+  right: 28px;
+  bottom: 24px;
+  z-index: 7;
+  min-height: 38px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #d9b46a;
+  color: #2a1a0e;
+  font:
+    600 15px 'Cormorant Garamond',
+    serif;
+  cursor: pointer;
+}
+
+.quadro .voltar:focus-visible {
+  outline: 2px solid #fff;
+}

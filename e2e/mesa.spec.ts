@@ -9,10 +9,16 @@ async function centro(page: Page, id: string) {
   return { x: caixa.x + caixa.width / 2, y: caixa.y + caixa.height / 2 }
 }
 
+/** Recarrega e espera os atalhos de teclado ficarem prontos. */
+async function recarregar(page: Page) {
+  await page.reload()
+  await page.locator('[data-atalhos="prontos"]').waitFor()
+}
+
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
   await page.evaluate(() => localStorage.clear())
-  await page.reload()
+  await recarregar(page)
 })
 
 test('abre a pasta e espalha os três primeiros documentos na mesa', async ({ page }) => {
@@ -43,7 +49,7 @@ test('arrasta um papel, e a posição sobrevive a recarregar a página', async (
   expect(depois.x).toBeLessThan(antes.x - 120)
   expect(depois.y).toBeGreaterThan(antes.y + 90)
 
-  await page.reload()
+  await recarregar(page)
   await page.waitForTimeout(300)
   const recarregado = await centro(page, 'doc-ponto')
   expect(Math.abs(recarregado.x - depois.x)).toBeLessThan(4)

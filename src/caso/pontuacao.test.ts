@@ -1,20 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { avaliarDeducoes, lupas, pontuar, type Entrega } from './pontuacao'
-import type { Solucao } from './schema'
+import dadosSolucao from '../../casos/a1-c1-confeitaria-ashby/solucao.json'
+import { Solucao } from './schema'
 
-const solucao: Solucao = {
-  caso: 'a1-c1-confeitaria-ashby',
-  respostas: {
-    quem: { resposta: 'julian', provas: ['t-assinatura-taverna', 't-hora-taverna'] },
-    como: { resposta: 'chave', provas: ['t-copia-chave'] },
-    porque: { resposta: 'divida', provas: ['t-divida'] },
-  },
-  deducoes: [
-    { de: 't-data-peca', para: 'alibi:julian', tipo: 'contradiz' },
-    { de: 't-saida-rose', para: 'alibi:rose', tipo: 'confirma' },
-    { de: 't-cobertura', para: 'motivo:thomas', tipo: 'contradiz' },
-  ],
-}
+const solucao: Solucao = Solucao.parse(dadosSolucao)
 
 const certas = (): Entrega => ({
   respostas: {

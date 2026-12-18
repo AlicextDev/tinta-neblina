@@ -1,0 +1,284 @@
+/* Caderno preso à lateral direita da mesa (GDD 4.3). */
+.caderno {
+  position: absolute;
+  left: 984px;
+  top: 266px;
+  z-index: 530;
+  display: flex;
+  width: 296px;
+  height: 394px;
+  filter: drop-shadow(-8px 12px 14px rgba(0, 0, 0, 0.6));
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.caderno.fechado {
+  transform: translateX(258px);
+}
+
+/* Com o relatório aberto, o caderno fica por cima do fundo escuro, para arrastar provas. */
+.caderno.modo-relatorio {
+  z-index: 640;
+}
+
+.caderno .aba-lateral {
+  flex: 0 0 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 0 8px 8px 0;
+  background: linear-gradient(270deg, #6a3a1c, #3b2112);
+  color: #efd9a6;
+  font:
+    400 17px 'IM Fell English',
+    serif;
+  letter-spacing: 0.1em;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  cursor: pointer;
+}
+
+.caderno .aba-lateral:hover {
+  color: #fff1cc;
+}
+
+.caderno .aba-lateral:focus-visible {
+  outline: 2px solid #f3d48a;
+  outline-offset: -5px;
+}
+
+.caderno .dentro {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 8px 0 10px 6px;
+  background: #3b2112;
+}
+
+.caderno .abas {
+  display: flex;
+  gap: 3px;
+  padding-left: 4px;
+}
+
+.caderno .abas button {
+  min-height: 30px;
+  padding: 3px 9px;
+  border: 0;
+  border-radius: 6px 6px 0 0;
+  background: #b9a57c;
+  color: #3a2412;
+  font:
+    600 14px 'Cormorant Garamond',
+    serif;
+  cursor: pointer;
+}
+
+.caderno .abas button[aria-selected='true'] {
+  background: #f3e8cb;
+  color: #5a1a12;
+}
+
+.caderno .abas button:focus-visible {
+  outline: 2px solid #f3d48a;
+}
+
+.caderno .pagina {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px 10px 10px 30px;
+  border-radius: 3px 0 0 3px;
+  background:
+    linear-gradient(90deg, transparent 22px, rgba(179, 22, 26, 0.4) 22px 23.5px, transparent 23.5px),
+    repeating-linear-gradient(transparent 0 25px, rgba(60, 90, 140, 0.2) 25px 26px), #f3e8cb;
+  background-attachment: local;
+  box-shadow: inset -12px 0 16px rgba(80, 50, 20, 0.2);
+  overscroll-behavior: contain;
+  user-select: text;
+}
+
+.caderno h3 {
+  margin: 0 0 6px;
+  font:
+    400 21px/1.2 'IM Fell English',
+    serif;
+  color: #5a1a12;
+}
+
+.caderno .vazio {
+  margin: 0;
+  font:
+    italic 15px/1.35 'Cormorant Garamond',
+    serif;
+  color: #5a3a1a;
+}
+
+.recorte-sombra {
+  margin: 0 0 9px;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.28));
+}
+
+.recorte-sombra.usado {
+  opacity: 0.42;
+}
+
+.recorte {
+  position: relative;
+  padding: 6px 26px 5px 10px;
+  background: #fbf3dc;
+  font:
+    15px/1.25 'Cormorant Garamond',
+    serif;
+  color: #2a1a0e;
+  clip-path: polygon(
+    0 5%,
+    2% 0,
+    30% 4%,
+    60% 0,
+    98% 3%,
+    100% 0,
+    99% 50%,
+    100% 96%,
+    70% 100%,
+    40% 96%,
+    3% 100%,
+    0 95%,
+    1% 50%
+  );
+}
+
+.caderno.modo-relatorio .recorte {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.recorte.novo {
+  animation: recorte-novo 1.6s ease-out;
+}
+
+@keyframes recorte-novo {
+  0% {
+    background: #ffe39a;
+  }
+  100% {
+    background: #fbf3dc;
+  }
+}
+
+.recorte .origem {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  font:
+    italic 13.5px 'Cormorant Garamond',
+    serif;
+  color: #7a4a1a;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.recorte .jogar-fora {
+  position: absolute;
+  right: 1px;
+  top: 1px;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  background: none;
+  font:
+    18px/1 'Cormorant Garamond',
+    serif;
+  color: #8a6a3a;
+  cursor: pointer;
+}
+
+.recorte button:focus-visible {
+  outline: 2px solid #5a1a12;
+}
+
+.suspeito {
+  padding: 5px 0 8px;
+  border-bottom: 1px solid rgba(90, 60, 30, 0.25);
+  font:
+    14.5px/1.3 'Cormorant Garamond',
+    serif;
+}
+
+.suspeito b {
+  display: block;
+  font:
+    400 19px/1.15 'IM Fell English',
+    serif;
+}
+
+.suspeito i {
+  display: block;
+  color: #6a4a2a;
+}
+
+.caderno .notas {
+  display: block;
+  width: 100%;
+  min-height: 290px;
+  margin-top: -1px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  resize: none;
+  font:
+    16px/26px Kalam,
+    cursive;
+  color: #1f2f52;
+}
+
+.caderno .abrir-quadro {
+  min-height: 36px;
+  margin: 8px 10px 0 4px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: #d9b46a;
+  color: #2a1a0e;
+  font:
+    600 15px 'Cormorant Garamond',
+    serif;
+  cursor: pointer;
+}
+
+.caderno .abrir-quadro:hover {
+  background: #ecc97e;
+}
+
+.caderno .abrir-quadro:focus-visible {
+  outline: 2px solid #fff;
+}
+
+.recorte-voando {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 680;
+  width: 230px;
+  padding: 6px 10px;
+  background: #fbf3dc;
+  box-shadow: 0 12px 22px rgba(0, 0, 0, 0.6);
+  font:
+    15px/1.25 'Cormorant Garamond',
+    serif;
+  color: #2a1a0e;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caderno {
+    transition: none;
+  }
+
+  .recorte.novo {
+    animation: none;
+  }
+}

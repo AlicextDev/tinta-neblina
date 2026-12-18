@@ -1,0 +1,299 @@
+/* Relatório de acusação e tela de resultado (GDD 4.5 e 5.1). */
+.relatorio {
+  position: absolute;
+  left: 492px;
+  top: 50%;
+  z-index: 630;
+  width: 860px;
+  max-height: 690px;
+  overflow: auto;
+  padding: 22px 30px 20px;
+  background: #efe3c4;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.75);
+  transform: translate(-50%, -50%);
+  font:
+    16px/1.4 'Cormorant Garamond',
+    serif;
+  color: #2a1a0e;
+}
+
+.relatorio h2 {
+  margin: 0;
+  font:
+    400 30px/1.1 'IM Fell English',
+    serif;
+  color: #5a1a12;
+}
+
+.relatorio h3 {
+  margin: 0 0 6px;
+  font:
+    400 19px/1.1 'IM Fell English',
+    serif;
+}
+
+.relatorio .sub2 {
+  margin: 2px 0 10px;
+  font:
+    italic 16px 'IM Fell English',
+    serif;
+  color: #6a4a2a;
+}
+
+.pergunta {
+  padding: 9px 0 8px;
+  border-top: 1px solid #b89a6a;
+}
+
+.opcoes,
+.lista-provas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lista-provas {
+  margin: 6px 0 0 70px;
+}
+
+.opcao {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1.5px solid #a58a5a;
+  border-radius: 6px;
+  background: #f7efd9;
+  color: #2a1a0e;
+  font:
+    600 15px/1.15 'Cormorant Garamond',
+    serif;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lista-provas .opcao {
+  max-width: 260px;
+  min-height: 34px;
+  padding: 4px 10px;
+  background: #fbf3dc;
+  font-size: 14px;
+}
+
+.opcao small {
+  display: block;
+  font:
+    italic 13px 'IM Fell English',
+    serif;
+  color: #6a4a2a;
+}
+
+.opcao:hover {
+  background: #fff6df;
+}
+
+.opcao[aria-pressed='true'] {
+  border-color: #5a1a12;
+  background: #5a1a12;
+  color: #f7e7c4;
+}
+
+.opcao[aria-pressed='true'] small {
+  color: #e8cfa0;
+}
+
+.opcao:focus-visible,
+.espaco-prova:focus-visible,
+.assinar:focus-visible {
+  outline: 2px solid #5a1a12;
+  outline-offset: 2px;
+}
+
+.prova {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.prova > span {
+  margin-right: 2px;
+  font:
+    italic 14px 'IM Fell English',
+    serif;
+  color: #6a4a2a;
+}
+
+.espaco-prova {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 2px dashed rgba(122, 90, 30, 0.55);
+  border-radius: 5px;
+  background: transparent;
+  font:
+    italic 15px 'Cormorant Garamond',
+    serif;
+  color: #6a4a2a;
+  text-align: left;
+  cursor: pointer;
+}
+
+.espaco-prova:hover {
+  border-color: #8a6a3a;
+  background: rgba(232, 190, 90, 0.12);
+}
+
+.espaco-prova.sobre {
+  border-color: #b8903e;
+  background: rgba(232, 190, 90, 0.28);
+  box-shadow: 0 0 16px rgba(232, 190, 90, 0.6);
+}
+
+.espaco-prova.cheio {
+  border-style: solid;
+  border-color: #2c3b52;
+  background: #fbf3dc;
+  font-style: normal;
+  color: #2a1a0e;
+}
+
+.espaco-prova small {
+  display: block;
+  font:
+    italic 13px 'Cormorant Garamond',
+    serif;
+  color: #7a4a1a;
+}
+
+.relatorio .vazio {
+  margin: 0;
+  font-style: italic;
+}
+
+.rodape-relatorio {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid #b89a6a;
+}
+
+.rodape-relatorio .aviso {
+  font:
+    italic 16px/1.3 'IM Fell English',
+    serif;
+  color: #8e1a12;
+}
+
+.assinar {
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 6px;
+  background: #8e1a12;
+  color: #f7e7c4;
+  font:
+    700 17px 'Cormorant Garamond',
+    serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.assinar:disabled {
+  background: #a99a80;
+  cursor: not-allowed;
+}
+
+.assinar.alt {
+  background: #2c3b52;
+}
+
+.lupas {
+  display: flex;
+  gap: 8px;
+  margin: 6px 0 4px;
+}
+
+.lupas svg {
+  width: 46px;
+  height: 46px;
+}
+
+.resultado {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 22px;
+  margin-top: 6px;
+}
+
+.resultado table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.resultado td {
+  padding: 4px 2px;
+  border-bottom: 1px solid rgba(120, 100, 70, 0.35);
+}
+
+.resultado td:last-child {
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.resultado td small {
+  color: #6a4a2a;
+}
+
+.resultado tr.total td {
+  border-top: 2px solid #5a3c1c;
+  border-bottom: 0;
+  font-size: 17px;
+}
+
+.resultado .comentario {
+  margin: 12px 0 10px;
+  padding: 10px 12px;
+  background: #f7efd9;
+  font:
+    17px/1.35 Kalam,
+    cursive;
+}
+
+.resultado ol {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 15px;
+}
+
+.resultado li {
+  margin-bottom: 4px;
+}
+
+.resultado .deducoes {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+}
+
+.carimbo-resolvido {
+  position: absolute;
+  right: 70px;
+  top: 26px;
+  padding: 4px 14px;
+  border: 4px double #8e1a12;
+  color: #8e1a12;
+  font:
+    700 24px 'Cormorant Garamond',
+    serif;
+  letter-spacing: 0.08em;
+  opacity: 0.85;
+  transform: rotate(-10deg);
+}

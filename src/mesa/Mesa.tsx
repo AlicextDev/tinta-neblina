@@ -1,7 +1,18 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CasoCarregado } from '../caso/casos'
 import type { Documento } from '../caso/schema'
+import { descontoDicas, efeitosDasDicas, type NivelDica } from '../caso/dicas'
+import { pontuar } from '../caso/pontuacao'
 import { useMesa, type Pose } from '../estado/mesa'
+import { Caderno } from '../caderno/Caderno'
+import { recortar, trechoNaSelecao, type Recorte } from '../caderno/recortes'
+import { Quadro } from '../quadro/Quadro'
+import { Relatorio } from '../relatorio/Relatorio'
+import { montarEntrega } from '../relatorio/entrega'
+import { Escrivaninha } from './Escrivaninha'
+import { montarGavetas } from './gavetas'
+import { Lupa } from './Lupa'
+import { Referencia } from './Referencia'
 import { criarCorpo, criarLaco, pintar, type Corpo } from './mola'
 import './mesa.css'
 import './documentos.css'
@@ -11,8 +22,13 @@ export const ALTURA = 720
 /** Linha onde a escrivaninha termina e começa o tampo da mesa. */
 const TAMPO = 262
 const CENTRO_PASTA: [number, number] = [640, 470]
+/** Borda esquerda do caderno aberto: os papéis ficam à esquerda dela. */
+export const BORDA_CADERNO = 984
 
 const ESCRIVANINHA = { x: 200, y: 16, w: 880, h: 240, colunas: 6 }
+
+/** O cartão da dica 3 entra na mesa como um papel a mais. */
+const CARTAO_PERGUNTA = 'doc-cartao-pergunta'
 
 function centroEscaninho(i: number): [number, number] {
   const { x, y, w, h, colunas } = ESCRIVANINHA
@@ -23,12 +39,10 @@ function centroEscaninho(i: number): [number, number] {
   return [x + cw * (col + 0.5), y + 22 + ch * (linha + 0.5)]
 }
 
-function limitar(d: Documento, x: number, y: number): [number, number] {
+function limitar(d: Documento, x: number, y: number, caderno: boolean): [number, number] {
   const [w, h] = d.tamanho
-  return [
-    Math.min(LARGURA - w * 0.3, Math.max(w * 0.3, x)),
-    Math.min(ALTURA - h * 0.25, Math.max(TAMPO + h * 0.15, y)),
-  ]
+  const direita = caderno ? BORDA_CADERNO - w * 0.45 : LARGURA - w * 0.3
+  return [Math.min(direita, Math.max(w * 0.3, x)), Math.min(ALTURA - h * 0.25, Math.max(TAMPO + h * 0.15, y))]
 }
 
 function poseInicial(d: Documento): Pose {
@@ -36,24 +50,35 @@ function poseInicial(d: Documento): Pose {
 }
 
 /** Espalha os papéis da mesa numa grade, sem sobrepor. */
-function poseArrumada(docs: Documento[]): Record<string, Pose> {
-  const ordem = [...docs]
-  const n = ordem.length
+function poseArrumada(docs: Documento[], caderno: boolean): Record<string, Pose> {
+  const n = docs.length
   const colunas = Math.min(n, 4)
   const linhas = Math.ceil(n / colunas)
+  const largura = caderno ? BORDA_CADERNO : LARGURA
   const poses: Record<string, Pose> = {}
-  ordem.forEach((d, i) => {
+  docs.forEach((d, i) => {
     const col = i % colunas
     const linha = Math.floor(i / colunas)
-    const x = 170 + ((LARGURA - 340) / colunas) * (col + 0.5)
+    const x = 150 + ((largura - 300) / colunas) * (col + 0.5)
     const y = TAMPO + 60 + ((ALTURA - TAMPO - 100) / linhas) * (linha + 0.5)
     poses[d.id] = { x, y, r: i % 2 ? 1.5 : -1.5 }
   })
   return poses
 }
 
+/** Novo alvo da mola de um papel (a mola leva o papel até lá). */
+function mirar(c: Corpo, x: number, y: number) {
+  c.tx = x
+  c.ty = y
+}
+
+const escapar = (s: string) =>
+  s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
+
+type Janela = null | 'quadro' | 'relatorio' | 'almanaque-1889' | 'horario-de-trens'
+
 export function Mesa({ dados }: { dados: CasoCarregado }) {
-  const { caso, html } = dados
+  const { caso, solucao } = dados
   const mesa = useMesa()
   const { iniciarCaso } = mesa
   const palco = useRef<HTMLDivElement>(null)
@@ -63,6 +88,20 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
   const elementos = useRef(new Map<string, HTMLDivElement>())
   const laco = useRef(criarLaco())
   const [ampliado, setAmpliado] = useState<string | null>(null)
+  const [janela, setJanela] = useState<Janela>(null)
+  const [shift, setShift] = useState(false)
+  const [brilhoAte, setBrilhoAte] = useState(0)
+  const [balanca, setBalanca] = useState<number | null>(null)
+  const [aviso, setAviso] = useState<string | null>(null)
+  const [novoRecorte, setNovoRecorte] = useState<string | null>(null)
+  const [selecao, setSelecao] = useState<{
+    texto: string
+    trecho: string | null
+    doc: string
+    x: number
+    y: number
+  } | null>(null)
+  const [piscar, setPiscar] = useState<{ doc: string; trecho: string; vez: number } | null>(null)
 
   useEffect(() => iniciarCaso(caso.id), [caso.id, iniciarCaso])
   useEffect(() => () => laco.current.parar(), [])
@@ -81,8 +120,44 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
     return () => removeEventListener('resize', ajustar)
   }, [])
 
-  const doc = useCallback((id: string) => caso.documentos.find((d) => d.id === id)!, [caso])
-  const naMesa = caso.documentos.filter((d) => mesa.poses[d.id])
+  const paraPalco = useCallback((e: { clientX: number; clientY: number }): [number, number] => {
+    const { k, x, y } = escala.current
+    return [(e.clientX - x) / k, (e.clientY - y) / k]
+  }, [])
+
+  const gavetas = useMemo(() => montarGavetas(caso), [caso])
+  const efeitos = useMemo(() => efeitosDasDicas(caso, mesa.dicas), [caso, mesa.dicas])
+
+  // Documentos do caso mais o cartão da pergunta, quando a dica 3 foi aberta.
+  const { documentos, html } = useMemo(() => {
+    if (!efeitos.pergunta) return { documentos: caso.documentos, html: dados.html }
+    const cartao: Documento = {
+      id: CARTAO_PERGUNTA,
+      nome: 'Pergunta do inspetor',
+      tipo: 'cartao',
+      local: 'escaninho',
+      frente: 'cartao-pergunta.html',
+      verso: null,
+      tamanho: [230, 120],
+      posicao: [200, 560, -4],
+      trechos: [],
+    }
+    return {
+      documentos: [...caso.documentos, cartao],
+      html: {
+        ...dados.html,
+        [cartao.frente]: `<div class="d-card"><small>Dica 3 · Pergunta do inspetor</small>${escapar(efeitos.pergunta)}</div>`,
+      },
+    }
+  }, [caso, dados.html, efeitos.pergunta])
+
+  const doc = useCallback((id: string) => documentos.find((d) => d.id === id)!, [documentos])
+  const nomeDoc = useCallback(
+    (id: string) => documentos.find((d) => d.id === id)?.nome ?? 'documento',
+    [documentos],
+  )
+  const naMesa = documentos.filter((d) => mesa.poses[d.id])
+  const cadernoAberto = mesa.caderno.aberto
 
   // Cria o corpo de cada papel que acabou de chegar à mesa e o faz voar da origem.
   useLayoutEffect(() => {
@@ -105,10 +180,34 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
     }
   })
 
-  const paraPalco = (e: { clientX: number; clientY: number }): [number, number] => {
-    const { k, x, y } = escala.current
-    return [(e.clientX - x) / k, (e.clientY - y) / k]
-  }
+  // A dica Foco marca o trecho no papel (e na lupa, que clona o papel).
+  useLayoutEffect(() => {
+    for (const el of elementos.current.values())
+      for (const t of el.querySelectorAll<HTMLElement>('[data-t]'))
+        t.classList.toggle('marca', efeitos.marcados.has(t.dataset.t!))
+  })
+
+  // Ao abrir o caderno, os papéis que ficariam por baixo dele vêm para a esquerda.
+  useEffect(() => {
+    if (!cadernoAberto) return
+    const ajustes: Record<string, Pose> = {}
+    for (const [id, c] of corpos.current) {
+      const d = documentos.find((x) => x.id === id)
+      if (!d || id === ampliado) continue
+      const [x, y] = limitar(d, c.tx, c.ty, true)
+      if (x !== c.tx || y !== c.ty) {
+        mirar(c, x, y)
+        laco.current.acordar(c)
+        ajustes[id] = { x, y, r: c.tr }
+      }
+    }
+    if (Object.keys(ajustes).length) useMesa.getState().arrumar(ajustes)
+  }, [cadernoAberto, documentos, ampliado])
+
+  const avisar = useCallback((texto: string) => {
+    setAviso(texto)
+    setTimeout(() => setAviso((a) => (a === texto ? null : a)), 2200)
+  }, [])
 
   const abrirPasta = () => {
     const poses: Record<string, Pose> = {}
@@ -119,25 +218,63 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
     mesa.abrirPasta(poses)
   }
 
-  const escaninhos = caso.documentos.filter((d) => d.local === 'escaninho')
-  const tirarDoEscaninho = (d: Documento, i: number) => {
-    if (!mesa.pastaAberta || mesa.poses[d.id]) return
-    origens.current.set(d.id, centroEscaninho(i))
-    mesa.porNaMesa(d.id, poseInicial(d))
+  const balancar = (i: number) => {
+    setBalanca(null)
+    requestAnimationFrame(() => setBalanca(i))
+    setTimeout(() => setBalanca((b) => (b === i ? null : b)), 450)
   }
 
-  const ampliar = (id: string) => {
-    const c = corpos.current.get(id)
-    if (!c) return
-    const d = doc(id)
-    mesa.trazerParaFrente(id)
-    c.tx = LARGURA / 2
-    c.ty = 380
-    c.tr = 0
-    c.ts = Math.min(2.2, 560 / d.tamanho[1], 900 / d.tamanho[0])
-    laco.current.acordar(c)
-    setAmpliado(id)
+  const usarEscaninho = (i: number) => {
+    const g = gavetas[i]
+    if (g.tipo === 'referencia') return setJanela(g.ref)
+    if (g.tipo === 'lupa') return mesa.alternarLupa()
+    if (g.tipo === 'lampada') return balancar(i)
+    if (!mesa.pastaAberta) return balancar(i)
+    if (g.tipo === 'documento') {
+      if (mesa.poses[g.doc.id]) return
+      origens.current.set(g.doc.id, centroEscaninho(i))
+      mesa.porNaMesa(g.doc.id, poseInicial(g.doc))
+    }
+    if (g.tipo === 'dica') abrirDica(g.nivel, i)
   }
+
+  const abrirDica = (n: NivelDica, i: number) => {
+    if (mesa.dicas.includes(n)) return
+    mesa.abrirDica(n)
+    setBrilhoAte(Date.now() + 7000)
+    setTimeout(() => setBrilhoAte(0), 7000)
+    if (caso.dicas[n - 1].nivel === 'pergunta') {
+      origens.current.set(CARTAO_PERGUNTA, centroEscaninho(i))
+      mesa.porNaMesa(CARTAO_PERGUNTA, { x: 200, y: 560, r: -4 })
+    }
+  }
+
+  // Documentos (ou escaninhos com o documento ainda guardado) que brilham por uma dica recente.
+  const brilhando = brilhoAte > 0
+  const escaninhosBrilhando = useMemo(() => {
+    const s = new Set<number>()
+    if (!brilhando) return s
+    gavetas.forEach((g, i) => {
+      if (g.tipo === 'documento' && efeitos.brilham.has(g.doc.id) && !mesa.poses[g.doc.id]) s.add(i)
+    })
+    return s
+  }, [brilhando, gavetas, efeitos, mesa.poses])
+
+  const ampliar = useCallback(
+    (id: string) => {
+      const c = corpos.current.get(id)
+      if (!c) return
+      const d = doc(id)
+      useMesa.getState().trazerParaFrente(id)
+      c.tx = useMesa.getState().caderno.aberto ? BORDA_CADERNO / 2 : LARGURA / 2
+      c.ty = 380
+      c.tr = 0
+      c.ts = Math.min(2.2, 560 / d.tamanho[1], 900 / d.tamanho[0])
+      laco.current.acordar(c)
+      setAmpliado(id)
+    },
+    [doc],
+  )
 
   const fecharAmpliado = useCallback(() => {
     if (!ampliado) return
@@ -150,14 +287,19 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
       c.ts = 1
       laco.current.acordar(c)
     }
+    getSelection()?.removeAllRanges()
+    setSelecao(null)
     setAmpliado(null)
   }, [ampliado])
 
   const arrumar = useCallback(() => {
-    if (!useMesa.getState().pastaAberta) return
+    const s = useMesa.getState()
+    if (!s.pastaAberta) return
     fecharAmpliado()
-    const docs = caso.documentos.filter((d) => useMesa.getState().poses[d.id])
-    const poses = poseArrumada(docs)
+    const poses = poseArrumada(
+      documentos.filter((d) => s.poses[d.id]),
+      s.caderno.aberto,
+    )
     for (const [id, p] of Object.entries(poses)) {
       const c = corpos.current.get(id)
       if (!c) continue
@@ -166,20 +308,143 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
       c.tr = p.r
       laco.current.acordar(c)
     }
-    useMesa.getState().arrumar(poses)
-  }, [caso, fecharAmpliado])
+    s.arrumar(poses)
+  }, [documentos, fecharAmpliado])
+
+  const abrirQuadro = useCallback(() => {
+    fecharAmpliado()
+    setJanela('quadro')
+  }, [fecharAmpliado])
+
+  const abrirRelatorio = useCallback(() => {
+    if (!useMesa.getState().pastaAberta) return
+    fecharAmpliado()
+    useMesa.getState().abrirCaderno(true, 'recortes')
+    setJanela('relatorio')
+  }, [fecharAmpliado])
+
+  const fecharJanela = useCallback(() => setJanela(null), [])
+
+  // Seleção de texto no papel ampliado: aparece a barra “Recortar para o caderno”.
+  useEffect(() => {
+    if (!ampliado) return
+    const conferir = () =>
+      setTimeout(() => {
+        const sel = getSelection()
+        const el = elementos.current.get(ampliado)
+        if (!sel || sel.isCollapsed || !sel.rangeCount || !el) return setSelecao(null)
+        const range = sel.getRangeAt(0)
+        if (!el.contains(range.startContainer) || !el.contains(range.endContainer)) return setSelecao(null)
+        const caixa = range.getBoundingClientRect()
+        const [x, yBaixo] = paraPalco({ clientX: caixa.left + caixa.width / 2, clientY: caixa.bottom })
+        const [, yCima] = paraPalco({ clientX: 0, clientY: caixa.top })
+        setSelecao({
+          texto: sel.toString(),
+          trecho: trechoNaSelecao(range, el),
+          doc: ampliado,
+          x,
+          y: yBaixo + 58 < ALTURA - 66 ? yBaixo + 10 : Math.max(8, yCima - 58),
+        })
+      }, 0)
+    const teclaSolta = (e: KeyboardEvent) => e.shiftKey && conferir()
+    document.addEventListener('pointerup', conferir)
+    document.addEventListener('keyup', teclaSolta)
+    return () => {
+      document.removeEventListener('pointerup', conferir)
+      document.removeEventListener('keyup', teclaSolta)
+    }
+  }, [ampliado, paraPalco])
+
+  const recortarSelecao = () => {
+    if (!selecao) return
+    const s = useMesa.getState()
+    const r = recortar(s.recortes, s.seq, selecao)
+    getSelection()?.removeAllRanges()
+    setSelecao(null)
+    if (r.tipo === 'longo') return avisar('Recorte uma frase curta, de até uma linha ou duas.')
+    if (r.tipo === 'curto') return
+    if (r.tipo === 'repetido') {
+      s.abrirCaderno(true, 'recortes')
+      setNovoRecorte(r.id)
+      return avisar('Esse trecho já está no caderno.')
+    }
+    s.guardarRecorte(r.recorte)
+    setNovoRecorte(r.recorte.id)
+    setTimeout(() => setNovoRecorte((n) => (n === r.recorte.id ? null : n)), 1700)
+  }
+
+  const irParaOrigem = (r: Recorte) => {
+    if (janela === 'relatorio' || !useMesa.getState().poses[r.doc]) return
+    if (janela === 'quadro') setJanela(null)
+    if (ampliado !== r.doc) {
+      fecharAmpliado()
+      ampliar(r.doc)
+    }
+    if (r.trecho) setPiscar({ doc: r.doc, trecho: r.trecho, vez: Date.now() })
+  }
 
   useEffect(() => {
-    const tecla = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
-      if (e.key === 'Escape' || (e.key === ' ' && ampliado)) {
+    if (!piscar) return
+    const alvo = elementos.current.get(piscar.doc)?.querySelector(`[data-t="${piscar.trecho}"]`)
+    alvo?.classList.remove('pisca')
+    void (alvo as HTMLElement | undefined)?.offsetWidth
+    alvo?.classList.add('pisca')
+    const t = setTimeout(() => alvo?.classList.remove('pisca'), 3200)
+    return () => clearTimeout(t)
+  }, [piscar])
+
+  const entregar = () => {
+    const s = useMesa.getState()
+    const entrega = montarEntrega(caso, s, s.tentativas === 0 ? 1 : 2)
+    s.registrarEntrega(pontuar(solucao, entrega))
+  }
+
+  const recomecar = () => {
+    setAmpliado(null)
+    setJanela(null)
+    setSelecao(null)
+    corpos.current.clear()
+    mesa.recomecar()
+  }
+
+  // Teclado (GDD 7): Shift lupa, C caderno, Q quadro, R arrumar, Esc/Espaço fecham.
+  useEffect(() => {
+    const digitando = (e: KeyboardEvent) =>
+      e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement
+    const desce = (e: KeyboardEvent) => {
+      if (e.key === 'Shift' && !digitando(e)) return setShift(true)
+      if (janela === 'quadro') return // o quadro trata o próprio teclado
+      if (e.key === 'Escape') {
+        if (janela) return setJanela(null)
+        if (selecao) {
+          getSelection()?.removeAllRanges()
+          return setSelecao(null)
+        }
+        return fecharAmpliado()
+      }
+      if (digitando(e) || janela || e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.key === ' ' && ampliado) {
         e.preventDefault()
         fecharAmpliado()
       } else if (e.key === 'r' || e.key === 'R') arrumar()
+      else if (e.key === 'c' || e.key === 'C') {
+        const s = useMesa.getState()
+        s.abrirCaderno(!s.caderno.aberto)
+      } else if (e.key === 'q' || e.key === 'Q') abrirQuadro()
     }
-    addEventListener('keydown', tecla)
-    return () => removeEventListener('keydown', tecla)
-  }, [ampliado, arrumar, fecharAmpliado])
+    const sobe = (e: KeyboardEvent) => e.key === 'Shift' && setShift(false)
+    const perdeu = () => setShift(false)
+    addEventListener('keydown', desce)
+    addEventListener('keyup', sobe)
+    addEventListener('blur', perdeu)
+    // Sinal para os testes de ponta a ponta: os atalhos já respondem.
+    palco.current?.setAttribute('data-atalhos', 'prontos')
+    return () => {
+      removeEventListener('keydown', desce)
+      removeEventListener('keyup', sobe)
+      removeEventListener('blur', perdeu)
+    }
+  }, [ampliado, janela, selecao, arrumar, fecharAmpliado, abrirQuadro])
 
   // Arrastar: a posição segue o ponteiro; a velocidade inclina o papel.
   const arrasto = useRef<{ id: string; dx: number; dy: number; r0: number; ux: number; t: number } | null>(
@@ -209,7 +474,7 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
     if (!a) return
     const c = corpos.current.get(a.id)!
     const [px, py] = paraPalco(e)
-    const [x, y] = limitar(doc(a.id), px + a.dx, py + a.dy)
+    const [x, y] = limitar(doc(a.id), px + a.dx, py + a.dy, cadernoAberto)
     const agora = performance.now()
     const vel = (px - a.ux) / Math.max(8, agora - a.t)
     a.ux = px
@@ -232,36 +497,34 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
     mesa.mover(a.id, { x: c.tx, y: c.ty, r: c.tr })
   }
 
+  const desconto = descontoDicas(mesa.dicas, caso.dicasGratis)
+  const usados = new Set(Object.values(mesa.escolhas).map((e) => e?.recorte ?? ''))
+
   return (
     <div className="vista">
       <div className="palco" ref={palco} data-testid="palco">
         <div className="parede" aria-hidden="true" />
-        <div className="escrivaninha" aria-label="Escrivaninha com escaninhos">
-          <div className="topo" />
-          <div className="grade">
-            {Array.from({ length: 12 }, (_, i) => {
-              const d = escaninhos[i]
-              if (d) {
-                const vazio = !!mesa.poses[d.id]
-                return (
-                  <button
-                    key={i}
-                    type="button"
-                    className={`escaninho${vazio ? ' vazio' : ''}`}
-                    onClick={() => tirarDoEscaninho(d, i)}
-                    aria-label={vazio ? `${d.nome}: já está na mesa` : `${d.nome}: levar à mesa`}
-                  >
-                    {!vazio && <span className="envelope" />}
-                    <span className="etiqueta">
-                      {vazio ? 'Examinado' : `Documento ${caso.documentos.indexOf(d) + 1}`}
-                    </span>
-                  </button>
-                )
-              }
-              return <div key={i} className="escaninho decoracao" aria-hidden="true" />
-            })}
-          </div>
-        </div>
+        <button
+          type="button"
+          className="quadro-parede"
+          aria-label="Quadro de cortiça: abrir o quadro de conexões"
+          onClick={abrirQuadro}
+        >
+          <i style={{ left: 10, top: 10, width: 50, height: 66, transform: 'rotate(-3deg)' }} />
+          <i style={{ left: 76, top: 20, width: 50, height: 66, transform: 'rotate(3deg)' }} />
+          <i style={{ left: 20, top: 92, width: 60, height: 50 }} />
+        </button>
+        <Escrivaninha
+          caso={caso}
+          gavetas={gavetas}
+          pastaAberta={mesa.pastaAberta}
+          naMesa={(id) => !!mesa.poses[id]}
+          dicasAbertas={mesa.dicas}
+          lupa={mesa.lupa}
+          brilham={escaninhosBrilhando}
+          balanca={balanca}
+          aoUsar={usarEscaninho}
+        />
         <div className="tampo" />
 
         {!mesa.pastaAberta && (
@@ -284,7 +547,13 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
               if (el) elementos.current.set(d.id, el)
               else elementos.current.delete(d.id)
             }}
-            className={`papel${ampliado === d.id ? ' ampliado' : ''}`}
+            className={[
+              'papel',
+              ampliado === d.id && 'ampliado',
+              brilhando && efeitos.brilham.has(d.id) && 'brilha',
+            ]
+              .filter(Boolean)
+              .join(' ')}
             data-doc={d.id}
             role="button"
             tabIndex={0}
@@ -314,19 +583,120 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
           </div>
         ))}
 
+        {ampliado && mesa.recortes.length < 3 && !selecao && (
+          <div className="dica-recorte" style={{ width: cadernoAberto ? BORDA_CADERNO : LARGURA }}>
+            Selecione uma frase com o mouse para recortá-la
+          </div>
+        )}
+        {selecao && (
+          <div
+            className="barra-recorte"
+            role="toolbar"
+            aria-label="Recortar trecho"
+            style={{ left: Math.max(8, Math.min(BORDA_CADERNO - 260, selecao.x - 120)), top: selecao.y }}
+            onPointerDown={(e) => e.preventDefault()}
+          >
+            <button type="button" className="recortar" onClick={recortarSelecao}>
+              ✂ Recortar para o caderno
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                getSelection()?.removeAllRanges()
+                setSelecao(null)
+              }}
+            >
+              Cancelar
+            </button>
+          </div>
+        )}
+
+        <Caderno
+          caso={caso}
+          aberto={cadernoAberto}
+          aba={mesa.caderno.aba}
+          recortes={mesa.recortes}
+          notas={mesa.notas}
+          pastaAberta={mesa.pastaAberta}
+          usados={usados}
+          novo={novoRecorte}
+          modoRelatorio={janela === 'relatorio'}
+          aoAbrir={mesa.abrirCaderno}
+          aoIrParaOrigem={irParaOrigem}
+          aoJogarFora={mesa.jogarFora}
+          aoEscreverNotas={mesa.escreverNotas}
+          aoAbrirQuadro={abrirQuadro}
+          aoSoltarNaProva={(recorte, p) => mesa.escolher(p, { recorte })}
+          paraPalco={paraPalco}
+        />
+
+        <Lupa
+          ligada={(mesa.lupa || shift) && janela === null}
+          topo={TAMPO}
+          paraPalco={paraPalco}
+          palco={palco}
+        />
+
+        {(janela === 'almanaque-1889' || janela === 'horario-de-trens') && (
+          <>
+            <div className="fundo janela" onPointerDown={fecharJanela} />
+            <Referencia qual={janela} caso={caso} aoFechar={fecharJanela} />
+          </>
+        )}
+
+        {janela === 'relatorio' && (
+          <>
+            <div className="fundo janela" onPointerDown={fecharJanela} />
+            <Relatorio
+              caso={caso}
+              solucao={solucao}
+              recortes={mesa.recortes}
+              escolhas={mesa.escolhas}
+              tentativas={mesa.tentativas}
+              resultado={mesa.resultado}
+              nomeDoc={nomeDoc}
+              aoEscolher={mesa.escolher}
+              aoEntregar={entregar}
+              aoFechar={fecharJanela}
+              aoRecomecar={recomecar}
+            />
+          </>
+        )}
+
+        {janela === 'quadro' && (
+          <Quadro
+            caso={caso}
+            recortes={mesa.recortes}
+            fios={mesa.fios}
+            posicoes={mesa.noQuadro}
+            nomeDoc={nomeDoc}
+            aoLigar={mesa.ligarFio}
+            aoDesfazer={mesa.desfazerFio}
+            aoMover={mesa.moverNoQuadro}
+            aoFechar={fecharJanela}
+            paraPalco={paraPalco}
+          />
+        )}
+
+        <div className={`aviso-mesa${aviso ? ' ligado' : ''}`} role="status" aria-live="polite">
+          {aviso}
+        </div>
+
         <div className="hud">
-          <span>Arraste · clique duplo lê · Esc fecha · R arruma</span>
+          <span>
+            Arraste · clique duplo lê e recorta · <kbd>Shift</kbd> lupa · <kbd>C</kbd> caderno · <kbd>Q</kbd>{' '}
+            quadro
+          </span>
+          <span className="placar" data-testid="placar">
+            {caso.dicasGratis ? 'Dicas grátis' : `Relatório: ${100 - desconto}%`}
+          </span>
+          <button type="button" className="acusar" onClick={abrirRelatorio} disabled={!mesa.pastaAberta}>
+            {mesa.resultado ? 'Ver resultado' : 'Fazer acusação'}
+          </button>
           <button type="button" onClick={arrumar} disabled={!mesa.pastaAberta}>
             Arrumar
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              setAmpliado(null)
-              corpos.current.clear()
-              mesa.recomecar()
-            }}
-          >
+          <button type="button" onClick={recomecar}>
             Recomeçar
           </button>
         </div>
