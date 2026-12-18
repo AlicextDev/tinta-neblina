@@ -3,12 +3,12 @@
 Jogo de investigação para navegador. Londres, 1889: o jogador é o examinador (ou a examinadora) de documentos da polícia e resolve cada caso lendo papéis sobre uma mesa, recortando trechos, ligando pistas num quadro e acusando quem, como e por quê.
 
 - **Jogar:** https://tinta-neblina.pages.dev
-- **Game Design Document (versão 1.5):** https://claude.ai/artifact/Mb54GU2tWjo5LAkUBgdtYs
+- **Game Design Document (versão 1.6):** https://claude.ai/artifact/Mb54GU2tWjo5LAkUBgdtYs
 - **Protótipo jogável (HTML único):** [`prototipos/prototipo-jogavel.html`](prototipos/prototipo-jogavel.html)
 
 ## Estado
 
-Fase 2 do roadmap (MVP jogável) fechada e fase 3 começada: ciclos 1 a 3 prontos e a parte de código do ciclo 4 feita, com o caso 1 jogável do começo ao fim.
+Fase 2 do roadmap (MVP jogável) fechada e fase 3 em andamento: ciclos 1 a 3 prontos, a parte de código do ciclo 4 feita e o ciclo 5 fechado, com os três primeiros casos do Arquivo 1 jogáveis do começo ao fim.
 
 - [x] Projeto com Vite, React e TypeScript, lint, formatação, testes e CI
 - [x] Formato do caso em Zod e caso 1 (Confeitaria Ashby) em JSON, com os documentos em HTML
@@ -20,6 +20,9 @@ Fase 2 do roadmap (MVP jogável) fechada e fase 3 começada: ciclos 1 a 3 pronto
 - [x] Neblina e luz do lampião em PixiJS, revisão de acessibilidade (painel de Opções e teste do axe)
 - [x] Ciclo 4: relógio de bolso com prazo e bônus de tempo, modo relaxado e telegrama ao inspetor
 - [ ] Ciclo 4: teste com 10 pessoas e ajustes de pontuação
+- [x] Ciclo 5: casos 2 (As coroas de chumbo) e 3 (O anel de vidro), tabela de moedas, guia de carimbos e anuário de endereços
+- [x] Ciclo 5: resolver um caso libera o seguinte; som ambiente e efeitos com Web Audio, com volumes nas Opções
+- [ ] Ciclo 5: retratos do Arquivo 1 (encomenda)
 - [x] Publicação no Cloudflare Pages: https://tinta-neblina.pages.dev
 
 ### Controles
@@ -35,6 +38,7 @@ Fase 2 do roadmap (MVP jogável) fechada e fase 3 começada: ciclos 1 a 3 pronto
 | Arrumar a mesa           | Botão “Arrumar”                                           | R             |
 | Telegrama ao inspetor    | Botão “Telegrama”                                         | —             |
 | Letra legível, leitura   | Botão “Opções”                                            | —             |
+| Som e volumes            | Botão “Opções”                                            | —             |
 
 ## Como rodar
 
@@ -45,13 +49,15 @@ npm install
 npm run dev        # abre em http://localhost:5173
 ```
 
-| Comando          | O que faz                                                                                             |
-| ---------------- | ----------------------------------------------------------------------------------------------------- |
-| `npm run build`  | Confere os tipos e gera o site em `dist/`                                                             |
-| `npm test`       | Testes unitários e de componentes (Vitest e Testing Library)                                          |
-| `npm run e2e`    | Testes de ponta a ponta no Chromium, jogando o caso 1 inteiro, e checagem de acessibilidade com o axe |
-| `npm run lint`   | oxlint                                                                                                |
-| `npm run format` | Prettier                                                                                              |
+Os casos 2 e 3 só abrem depois de resolver o anterior. Um caso já liberado abre direto com `?caso=<id>`, por exemplo `?caso=a1-c2-chapelaria-marsh`.
+
+| Comando          | O que faz                                                                                                    |
+| ---------------- | ------------------------------------------------------------------------------------------------------------ |
+| `npm run build`  | Confere os tipos e gera o site em `dist/`                                                                    |
+| `npm test`       | Testes unitários e de componentes (Vitest e Testing Library)                                                 |
+| `npm run e2e`    | Testes de ponta a ponta no Chromium, jogando os casos 1 e 2 inteiros, e checagem de acessibilidade com o axe |
+| `npm run lint`   | oxlint                                                                                                       |
+| `npm run format` | Prettier                                                                                                     |
 
 ## Estrutura
 
@@ -60,10 +66,12 @@ casos/<id>/caso.json      dados do caso: suspeitos, documentos, trechos, opçõe
 casos/<id>/solucao.json   respostas, provas e deduções (no modo ranqueado, só no servidor)
 casos/<id>/docs/*.html    frente e verso de cada documento
 src/caso/                 schema (Zod), carregamento, pontuação, dicas e relógio
-src/estado/               estado do jogo e opções (Zustand, salvo no navegador)
+src/estado/               estado do jogo, opções e progresso entre casos (Zustand, salvo no navegador)
 src/mesa/                 a mesa, a escrivaninha, a lupa, a física de mola, o relógio, o telegrama
                           e a atmosfera (neblina e lampião em PixiJS)
-src/referencias/          almanaque de 1889 (calculado) e horário de trens
+src/referencias/          almanaque de 1889 (calculado), horário de trens, tabela de moedas,
+                          guia de carimbos postais e anuário de endereços
+src/som/                  som ambiente e efeitos sintetizados com Web Audio (sem arquivos de áudio)
 src/caderno/              caderno lateral e recortes
 src/quadro/               quadro de conexões e fios
 src/relatorio/            relatório de acusação e tela de resultado
@@ -76,12 +84,17 @@ prototipos/               protótipos em HTML usados para validar o design
 1. Crie `casos/<id>/` com `caso.json`, `solucao.json` e os documentos em `docs/`.
 2. Marque no HTML cada trecho que pode virar prova com `data-t="t-…"` e declare o mesmo trecho, com o mesmo texto, em `caso.json`.
 3. Em `solucao.json`, escreva cada dedução com o texto que aparece no resultado e a solução comentada em `explicacao`. Se outro trecho prova a mesma dedução, liste-o em `alternativas`.
-4. Se o caso tiver telegrama, declare `telegrama` (`pedido` e `documento`) e marque esse documento com `"local": "telegrama"`.
-5. Na letra de mão dos documentos, use `font-family: var(--mao)` (nunca Kalam direto), para a opção “letra legível” funcionar.
-6. Rode `npm test`: o teste confere o schema, se a solução bate com o caso, se cada trecho está marcado no HTML e se cada data escrita nos documentos (“sábado, 9 de março de 1889”) cai mesmo nesse dia da semana.
+4. Em `referencias`, liste o que fica nos escaninhos: `almanaque-1889`, `horario-de-trens`, `tabela-de-moedas`, `guia-de-carimbos` ou `anuario-de-enderecos`. Nomes e endereços novos entram no anuário (`src/referencias/anuario.ts`).
+5. Se o caso tiver telegrama, declare `telegrama` (`pedido` e `documento`) e marque esse documento com `"local": "telegrama"`.
+6. Na letra de mão dos documentos, use `font-family: var(--mao)` (nunca Kalam direto), para a opção “letra legível” funcionar.
+7. Rode `npm test` e `npm run e2e`: os testes conferem o schema, se a solução bate com o caso, se cada trecho está marcado no HTML e se cada data escrita nos documentos (“sábado, 9 de março de 1889”) cai mesmo nesse dia da semana, e se nenhum papel transborda o próprio tamanho.
 
 Os roteiros dos 15 casos da temporada 1 estão na seção 9 do GDD.
 
+## Fluxo de trabalho
+
+Cada trabalho vai numa branch própria e entra na `main` por pull request, depois que o CI (lint, tipos, testes, build e Playwright) passa.
+
 ## Publicação
 
-O site é estático e está no Cloudflare Pages, em **https://tinta-neblina.pages.dev**. O projeto está ligado a este repositório: cada envio à `main` publica de novo (build `npm run build`, pasta `dist`, variável `NODE_VERSION=22`).
+O site é estático e está no Cloudflare Pages, em **https://tinta-neblina.pages.dev**. O projeto está ligado a este repositório: cada pull request ganha um endereço de prévia, e cada envio à `main` publica de novo (build `npm run build`, pasta `dist`, variável `NODE_VERSION=22`).
