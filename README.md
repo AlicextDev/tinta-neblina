@@ -3,12 +3,12 @@
 Jogo de investigação para navegador. Londres, 1889: o jogador é o examinador (ou a examinadora) de documentos da polícia e resolve cada caso lendo papéis sobre uma mesa, recortando trechos, ligando pistas num quadro e acusando quem, como e por quê.
 
 - **Jogar:** https://tinta-neblina.pages.dev
-- **Game Design Document (versão 1.7):** https://claude.ai/artifact/Mb54GU2tWjo5LAkUBgdtYs
+- **Game Design Document (versão 1.8):** https://claude.ai/artifact/Mb54GU2tWjo5LAkUBgdtYs
 - **Protótipo jogável (HTML único):** [`prototipos/prototipo-jogavel.html`](prototipos/prototipo-jogavel.html)
 
 ## Estado
 
-Fase 2 do roadmap (MVP jogável) fechada e fase 3 em andamento: ciclos 1 a 3 prontos, a parte de código do ciclo 4 feita e os ciclos 5 e 6 fechados: os cinco casos do Arquivo 1 são jogáveis do começo ao fim, a partir de um menu inicial.
+Fase 2 do roadmap (MVP jogável) fechada e fase 3 em andamento: ciclos 1 a 3 prontos, a parte de código do ciclo 4 feita e os ciclos 5 e 6 fechados: os cinco casos do Arquivo 1 são jogáveis do começo ao fim, a partir de um menu inicial. O ciclo 7 trouxe o ranking (Cloudflare Pages Functions e D1).
 
 - [x] Projeto com Vite, React e TypeScript, lint, formatação, testes e CI
 - [x] Formato do caso em Zod e caso 1 (Confeitaria Ashby) em JSON, com os documentos em HTML
@@ -25,6 +25,8 @@ Fase 2 do roadmap (MVP jogável) fechada e fase 3 em andamento: ciclos 1 a 3 pro
 - [ ] Ciclo 5: retratos do Arquivo 1 (encomenda)
 - [x] Ciclo 6: casos 4 (O relógio da rifa) e 5 (O livro de cautelas), mapa do bairro e fichário da delegacia
 - [x] Ciclo 6: menu inicial com escolha entre examinador e examinadora, lista de casos e fichário
+- [x] Ciclo 7: ranking com apelido, nota recalculada no servidor e janela no menu
+- [ ] Ciclo 7: teste do Arquivo 1 inteiro com jogadores
 - [x] Publicação no Cloudflare Pages: https://tinta-neblina.pages.dev
 
 ### Controles
@@ -76,6 +78,10 @@ src/referencias/          almanaque de 1889 (calculado), horário de trens, tabe
                           guia de carimbos postais, anuário de endereços, mapa do bairro
                           e fichário da delegacia
 src/menu/                 menu inicial: examinador ou examinadora, casos do arquivo e fichário
+src/ranking/              ranking: apelido com filtro, conferência da nota no servidor, consultas ao D1
+                          e a janela do menu
+functions/api/ranking.ts  função da Cloudflare Pages em /api/ranking (POST grava, GET lista)
+migrations/               tabelas do banco D1 do ranking
 src/som/                  som ambiente e efeitos sintetizados com Web Audio (sem arquivos de áudio)
 src/caderno/              caderno lateral e recortes
 src/quadro/               quadro de conexões e fios
@@ -90,9 +96,10 @@ prototipos/               protótipos em HTML usados para validar o design
 2. Marque no HTML cada trecho que pode virar prova com `data-t="t-…"` e declare o mesmo trecho, com o mesmo texto, em `caso.json`.
 3. Em `solucao.json`, escreva cada dedução com o texto que aparece no resultado e a solução comentada em `explicacao`. No último caso de um arquivo, `gancho` traz o envelope que o inspetor manda no fim. Se outro trecho prova a mesma dedução, liste-o em `alternativas`.
 4. Em `referencias`, liste o que fica nos escaninhos: `almanaque-1889`, `horario-de-trens`, `tabela-de-moedas`, `guia-de-carimbos`, `anuario-de-enderecos`, `mapa-do-bairro` ou `fichario-da-delegacia`. Lugares novos entram no mapa (`src/referencias/mapa.ts`); quem reaparece em casos seguintes ganha ficha em `src/referencias/fichario.ts`. Nomes e endereços novos entram no anuário (`src/referencias/anuario.ts`).
-5. Se o caso tiver telegrama, declare `telegrama` (`pedido` e `documento`) e marque esse documento com `"local": "telegrama"`.
-6. Na letra de mão dos documentos, use `font-family: var(--mao)` (nunca Kalam direto), para a opção “letra legível” funcionar.
-7. Rode `npm test` e `npm run e2e`: os testes conferem o schema, se a solução bate com o caso, se cada trecho está marcado no HTML e se cada data escrita nos documentos (“sábado, 9 de março de 1889”) cai mesmo nesse dia da semana, e se nenhum papel transborda o próprio tamanho.
+5. Acrescente o caso em `src/ranking/gabarito.ts`, para o servidor do ranking conhecer a solução; um teste avisa se faltar.
+6. Se o caso tiver telegrama, declare `telegrama` (`pedido` e `documento`) e marque esse documento com `"local": "telegrama"`.
+7. Na letra de mão dos documentos, use `font-family: var(--mao)` (nunca Kalam direto), para a opção “letra legível” funcionar.
+8. Rode `npm test` e `npm run e2e`: os testes conferem o schema, se a solução bate com o caso, se cada trecho está marcado no HTML e se cada data escrita nos documentos (“sábado, 9 de março de 1889”) cai mesmo nesse dia da semana, e se nenhum papel transborda o próprio tamanho.
 
 Os roteiros dos 15 casos da temporada 1 estão na seção 9 do GDD.
 
@@ -103,3 +110,7 @@ Cada trabalho vai numa branch própria e entra na `main` por pull request, depoi
 ## Publicação
 
 O site é estático e está no Cloudflare Pages, em **https://tinta-neblina.pages.dev**. O projeto está ligado a este repositório: cada pull request ganha um endereço de prévia, e cada envio à `main` publica de novo (build `npm run build`, pasta `dist`, variável `NODE_VERSION=22`).
+
+### Ranking
+
+`/api/ranking` é uma função da Cloudflare Pages com o banco D1 ligado como `DB`. O navegador manda as respostas, as ligações, as dicas e o tempo do relatório resolvido, e a função recalcula a nota com a mesma `pontuar` do jogo; uma nota inventada no navegador não entra. Sem o banco ligado (em `npm run dev`, por exemplo), a função não existe ou responde 503, e o jogo mostra “O ranking está fora do ar”. A migração do banco fica em `migrations/0001_ranking.sql`.
