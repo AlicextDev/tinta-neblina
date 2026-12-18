@@ -6,6 +6,7 @@ import { liberados, useProgresso } from '../estado/progresso'
 import { useTela } from '../estado/tela'
 import { Opcoes } from '../mesa/Opcoes'
 import { Fichario } from '../mesa/Referencia'
+import { Ranking } from '../ranking/Ranking'
 import { dataPorExtenso } from './datas'
 import './menu.css'
 
@@ -23,10 +24,10 @@ export function Menu() {
   const resolvidos = useProgresso((s) => s.resolvidos)
   const casoId = useMesa((s) => s.casoId)
   const ir = useTela((s) => s.ir)
-  const [janela, setJanela] = useState<null | 'opcoes' | 'fichario'>(null)
+  const [janela, setJanela] = useState<null | 'opcoes' | 'fichario' | 'ranking'>(null)
   const abertos = liberados(ordem, resolvidos)
 
-  // Esc fecha a janela aberta (opções ou fichário), como na mesa.
+  // Esc fecha a janela aberta (opções, fichário ou ranking), como na mesa.
   useEffect(() => {
     if (!janela) return
     const aoTeclar = (e: KeyboardEvent) => e.key === 'Escape' && setJanela(null)
@@ -92,6 +93,9 @@ export function Menu() {
             <div className="menu-linha">
               <button type="button" className="menu-link" onClick={() => setJanela('fichario')}>
                 Fichário da delegacia
+              </button>
+              <button type="button" className="menu-link" onClick={() => setJanela('ranking')}>
+                Ranking
               </button>
               <button type="button" className="menu-link" onClick={() => setJanela('opcoes')}>
                 Opções
@@ -160,6 +164,20 @@ export function Menu() {
             ×
           </button>
           <Fichario numero={fichasAteCaso} />
+        </div>
+      )}
+      {janela === 'ranking' && (
+        <div
+          className="referencia ref-ranking"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="ranking-titulo"
+        >
+          <button type="button" className="fechar" aria-label="Fechar" onClick={() => setJanela(null)}>
+            ×
+          </button>
+          <h2 id="ranking-titulo">Ranking</h2>
+          <Ranking />
         </div>
       )}
     </main>

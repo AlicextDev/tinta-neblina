@@ -131,7 +131,13 @@ test('caso 4: o mapa dá 25 minutos da Praça do Mercado à Estação Victoria',
 
 test('resolve o caso 4 com o canhoto, a rasura e a carta do senhorio', async ({ page }) => {
   test.slow()
-  await abrirCaso(page, CASOS[3].id, anteriores(3))
+  // O servidor do ranking é simulado: guarda o que o jogo mandou e responde com a nota.
+  const enviados: unknown[] = []
+  await page.route('/api/ranking', (rota) => {
+    enviados.push(rota.request().postDataJSON())
+    return rota.fulfill({ json: { pontos: 777, lupas: 4, gravada: true } })
+  })
+  await abrirCaso(page, CASOS[3].id, anteriores(3), 'Lady Ada')
   await abrirPasta(page)
   await tirarTodos(page)
   await recortar(page, 'doc-canhoto', 't-canhoto-pratt')
@@ -155,6 +161,15 @@ test('resolve o caso 4 com o canhoto, a rasura e a carta do senhorio', async ({ 
   await expect(resultado).toContainText('✓ O canhoto contradiz o álibi de Pratt')
   await expect(resultado).toContainText('✓ A passagem de trem confirma o álibi da Sra. Bell')
   await expect(resultado).toContainText('✓ A carta do senhorio explica o motivo de Pratt')
+  // A nota que vale no ranking é a que o servidor recalcula a partir das respostas.
+  await expect(resultado.getByRole('status')).toHaveText('Nota de 777 pontos conferida e enviada ao ranking.')
+  expect(enviados).toHaveLength(1)
+  expect(enviados[0]).toMatchObject({
+    apelido: 'Lady Ada',
+    caso: CASOS[3].id,
+    entrega: { respostas: { quem: { escolha: 'pratt', prova: 't-canhoto-pratt' } }, tentativa: 1 },
+  })
+  expect(enviados[0]).not.toHaveProperty('pontos')
   await resultado.getByRole('button', { name: 'Próximo caso: O livro de cautelas' }).click()
   await expect(page.getByTestId('pasta')).toContainText('Caso nº 5')
 })

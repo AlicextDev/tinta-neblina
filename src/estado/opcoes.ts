@@ -24,7 +24,11 @@ interface Opcoes {
   som: Volumes
   /** Como o jogo trata quem joga (GDD 3): escolhido no menu na primeira visita. */
   tratamento: Tratamento | null
-  mudar: (o: Partial<Pick<Opcoes, 'letraLegivel' | 'leitura' | 'relaxado' | 'som' | 'tratamento'>>) => void
+  /** Apelido no ranking (GDD 10); sem ele, as notas não saem do navegador. */
+  apelido: string | null
+  mudar: (
+    o: Partial<Pick<Opcoes, 'letraLegivel' | 'leitura' | 'relaxado' | 'som' | 'tratamento' | 'apelido'>>,
+  ) => void
 }
 
 export const useOpcoes = create<Opcoes>()(
@@ -35,12 +39,13 @@ export const useOpcoes = create<Opcoes>()(
       relaxado: false,
       som: { ligado: true, ambiente: 0.5, efeitos: 0.7 },
       tratamento: null,
+      apelido: null,
       mudar: (o) => set(o),
     }),
     {
       name: 'tinta-neblina:opcoes',
-      version: 3,
-      // A versão 2 trouxe o som e a 3, o tratamento; o resto das opções fica como estava.
+      version: 4,
+      // A versão 2 trouxe o som, a 3 o tratamento e a 4 o apelido; o resto fica como estava.
       migrate: (salvo) => salvo as Opcoes,
     },
   ),

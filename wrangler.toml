@@ -1,0 +1,11 @@
+# Configuração do projeto Cloudflare Pages (o site e a função /api/ranking).
+# Com este arquivo, as ligações do projeto vêm daqui, e não do painel.
+name = "tinta-neblina"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+
+# Banco do ranking (GDD 10). A migração fica em migrations/.
+[[d1_databases]]
+binding = "DB"
+database_name = "tinta-neblina"
+database_id = "c4ce8723-6798-4ffa-804f-ebbc9cba95d2"
