@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Caso } from '../caso/schema'
 import { ENVELOPES, rotuloCusto, type NivelDica } from '../caso/dicas'
-import { NOME_REFERENCIA, type Gaveta } from './gavetas'
+import { NOME_REFERENCIA, restantes, type Gaveta } from './gavetas'
 
 interface Props {
   caso: Caso
@@ -20,7 +20,7 @@ interface Props {
 function ficha(g: Gaveta, props: Props): { titulo: string; texto: string; aviso?: string } {
   switch (g.tipo) {
     case 'documento':
-      return props.naMesa(g.doc.id)
+      return restantes(g, props.naMesa).length === 0
         ? { titulo: 'Escaninho vazio', texto: 'Este documento já está na mesa.' }
         : { titulo: 'Documento do caso', texto: 'Ainda não examinado. Clique para levá-lo à mesa.' }
     case 'referencia':
@@ -50,8 +50,9 @@ function ficha(g: Gaveta, props: Props): { titulo: string; texto: string; aviso?
 function rotulo(g: Gaveta, props: Props): string {
   switch (g.tipo) {
     case 'documento': {
-      if (props.naMesa(g.doc.id)) return `${g.doc.nome}: já está na mesa`
-      return `${g.doc.nome}: levar à mesa`
+      const [proximo] = restantes(g, props.naMesa)
+      if (!proximo) return `${g.docs.map((d) => d.nome).join(' e ')}: já está na mesa`
+      return `${proximo.nome}: levar à mesa`
     }
     case 'referencia':
       return `${NOME_REFERENCIA[g.ref].nome}: consultar`
@@ -70,14 +71,22 @@ function rotulo(g: Gaveta, props: Props): string {
   }
 }
 
-function Conteudo({ g, props, numero }: { g: Gaveta; props: Props; numero: number }) {
+function Conteudo({ g, props }: { g: Gaveta; props: Props }) {
   switch (g.tipo) {
     case 'documento': {
-      const vazio = props.naMesa(g.doc.id)
+      const sobra = restantes(g, props.naMesa)
+      const numeros = sobra.map((d) => props.caso.documentos.indexOf(d) + 1)
+      const etiqueta =
+        numeros.length === 0
+          ? 'Examinado'
+          : numeros.length === 1
+            ? `Documento ${numeros[0]}`
+            : `Documentos ${numeros.slice(0, -1).join(', ')} e ${numeros.at(-1)}`
       return (
         <>
-          {!vazio && <span className="envelope" />}
-          <span className="etiqueta">{vazio ? 'Examinado' : `Documento ${numero}`}</span>
+          {sobra.length > 1 && <span className="envelope de-baixo" />}
+          {sobra.length > 0 && <span className="envelope" />}
+          <span className="etiqueta">{etiqueta}</span>
         </>
       )
     }
@@ -126,7 +135,7 @@ function Conteudo({ g, props, numero }: { g: Gaveta; props: Props; numero: numbe
 }
 
 export function Escrivaninha(props: Props) {
-  const { gavetas, caso, brilham, balanca, aoUsar } = props
+  const { gavetas, brilham, balanca, aoUsar } = props
   const [focado, setFocado] = useState<number | null>(null)
   const dica = focado === null ? null : ficha(gavetas[focado], props)
 
@@ -138,10 +147,10 @@ export function Escrivaninha(props: Props) {
           if (g.tipo === 'decoracao')
             return (
               <div key={i} className="escaninho decoracao" aria-hidden="true">
-                <Conteudo g={g} props={props} numero={0} />
+                <Conteudo g={g} props={props} />
               </div>
             )
-          const vazio = g.tipo === 'documento' && props.naMesa(g.doc.id)
+          const vazio = g.tipo === 'documento' && restantes(g, props.naMesa).length === 0
           const classes = [
             'escaninho',
             vazio && 'vazio',
@@ -162,11 +171,7 @@ export function Escrivaninha(props: Props) {
               onBlur={() => setFocado(null)}
               aria-label={rotulo(g, props)}
             >
-              <Conteudo
-                g={g}
-                props={props}
-                numero={g.tipo === 'documento' ? caso.documentos.indexOf(g.doc) + 1 : 0}
-              />
+              <Conteudo g={g} props={props} />
             </button>
           )
         })}

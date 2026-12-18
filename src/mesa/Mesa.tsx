@@ -10,7 +10,7 @@ import { Quadro } from '../quadro/Quadro'
 import { Relatorio } from '../relatorio/Relatorio'
 import { montarEntrega } from '../relatorio/entrega'
 import { Escrivaninha } from './Escrivaninha'
-import { montarGavetas } from './gavetas'
+import { montarGavetas, restantes } from './gavetas'
 import { Lupa } from './Lupa'
 import { Referencia } from './Referencia'
 import { criarCorpo, criarLaco, pintar, type Corpo } from './mola'
@@ -231,9 +231,10 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
     if (g.tipo === 'lampada') return balancar(i)
     if (!mesa.pastaAberta) return balancar(i)
     if (g.tipo === 'documento') {
-      if (mesa.poses[g.doc.id]) return
-      origens.current.set(g.doc.id, centroEscaninho(i))
-      mesa.porNaMesa(g.doc.id, poseInicial(g.doc))
+      const [proximo] = restantes(g, (id) => !!mesa.poses[id])
+      if (!proximo) return
+      origens.current.set(proximo.id, centroEscaninho(i))
+      mesa.porNaMesa(proximo.id, poseInicial(proximo))
     }
     if (g.tipo === 'dica') abrirDica(g.nivel, i)
   }
@@ -255,7 +256,11 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
     const s = new Set<number>()
     if (!brilhando) return s
     gavetas.forEach((g, i) => {
-      if (g.tipo === 'documento' && efeitos.brilham.has(g.doc.id) && !mesa.poses[g.doc.id]) s.add(i)
+      if (
+        g.tipo === 'documento' &&
+        restantes(g, (id) => !!mesa.poses[id]).some((d) => efeitos.brilham.has(d.id))
+      )
+        s.add(i)
     })
     return s
   }, [brilhando, gavetas, efeitos, mesa.poses])

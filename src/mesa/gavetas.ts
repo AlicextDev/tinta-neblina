@@ -2,38 +2,57 @@ import type { Caso, Documento } from '../caso/schema'
 import type { NivelDica } from '../caso/dicas'
 
 /**
- * Os 12 escaninhos da escrivaninha (GDD 4.8): documentos do caso, as
- * referências, os três envelopes de dica e as ferramentas. O que sobra é
- * decoração (tinteiro e cartas velhas).
+ * Os 12 escaninhos da escrivaninha, na ordem do GDD 4.8. Em cima: documentos
+ * do caso (1 a 3), tinteiro (4) e referências (5 e 6). Embaixo: envelopes de
+ * dica (1 a 3), lupa (4), a ferramenta trancada do próximo arquivo (5) e
+ * cartas velhas (6).
  */
 export type Gaveta =
-  | { tipo: 'documento'; doc: Documento }
+  | { tipo: 'documento'; docs: Documento[] }
   | { tipo: 'referencia'; ref: Caso['referencias'][number] }
   | { tipo: 'dica'; nivel: NivelDica }
   | { tipo: 'lupa' }
   | { tipo: 'lampada' }
-  | { tipo: 'decoracao'; enfeite: 'tinteiro' | 'cartas' }
+  | { tipo: 'decoracao'; enfeite: 'tinteiro' | 'cartas' | 'vazio' }
 
 export const ESCANINHOS = 12
+const ESCANINHOS_DE_DOCUMENTOS = 3
+const ESCANINHOS_DE_REFERENCIAS = 2
+
+/** Até três documentos ficam um por escaninho; a partir do quarto, os que sobram dividem o terceiro. */
+function distribuir(docs: Documento[]): Documento[][] {
+  if (docs.length <= ESCANINHOS_DE_DOCUMENTOS) return docs.map((d) => [d])
+  return [[docs[0]], [docs[1]], docs.slice(2)]
+}
 
 export function montarGavetas(caso: Caso): Gaveta[] {
-  const gavetas: Gaveta[] = [
-    ...caso.documentos
-      .filter((d) => d.local === 'escaninho')
-      .map((doc) => ({ tipo: 'documento' as const, doc })),
-    ...caso.referencias.map((ref) => ({ tipo: 'referencia' as const, ref })),
-    ...([1, 2, 3] as const).map((nivel) => ({ tipo: 'dica' as const, nivel })),
+  if (caso.referencias.length > ESCANINHOS_DE_REFERENCIAS)
+    throw new Error(`${caso.id}: no máximo ${ESCANINHOS_DE_REFERENCIAS} referências por caso`)
+  const vazio: Gaveta = { tipo: 'decoracao', enfeite: 'vazio' }
+  const docs: Gaveta[] = distribuir(caso.documentos.filter((d) => d.local === 'escaninho')).map((docs) => ({
+    tipo: 'documento',
+    docs,
+  }))
+  const refs: Gaveta[] = caso.referencias.map((ref) => ({ tipo: 'referencia', ref }))
+  while (docs.length < ESCANINHOS_DE_DOCUMENTOS) docs.push(vazio)
+  while (refs.length < ESCANINHOS_DE_REFERENCIAS) refs.push(vazio)
+  return [
+    ...docs,
+    { tipo: 'decoracao', enfeite: 'tinteiro' },
+    ...refs,
+    { tipo: 'dica', nivel: 1 },
+    { tipo: 'dica', nivel: 2 },
+    { tipo: 'dica', nivel: 3 },
     { tipo: 'lupa' },
     // A lâmpada de exame fica trancada até o Arquivo 2.
     { tipo: 'lampada' },
+    { tipo: 'decoracao', enfeite: 'cartas' },
   ]
-  if (gavetas.length > ESCANINHOS)
-    throw new Error(`${caso.id}: ${gavetas.length} escaninhos ocupados; a escrivaninha tem ${ESCANINHOS}`)
-  const enfeites = ['tinteiro', 'cartas'] as const
-  for (let i = 0; gavetas.length < ESCANINHOS; i++)
-    gavetas.push({ tipo: 'decoracao', enfeite: enfeites[i % 2] })
-  return gavetas
 }
+
+/** Documentos de um escaninho que ainda não foram para a mesa. */
+export const restantes = (g: Extract<Gaveta, { tipo: 'documento' }>, naMesa: (id: string) => boolean) =>
+  g.docs.filter((d) => !naMesa(d.id))
 
 export const NOME_REFERENCIA: Record<
   Caso['referencias'][number],
