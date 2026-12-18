@@ -394,6 +394,7 @@ button.escaninho.trancado {
 button.escaninho:hover .envelope-dica,
 button.escaninho:hover .livro,
 button.escaninho:hover .tabela-trens,
+button.escaninho:hover .moedas,
 button.escaninho:hover .lupa-guardada {
   transform: translateY(5px) scale(1.06);
 }
@@ -1224,4 +1225,237 @@ button.escaninho.brilha::after,
 .telegrama .mandar:focus-visible {
   outline: 2px solid #5a1a12;
   outline-offset: 3px;
+}
+
+/* Objetos de referência do ciclo 5 nos escaninhos. */
+.livro.guia {
+  left: 22px;
+  right: 22px;
+  height: 30px;
+  background: linear-gradient(#2c4a6a, #1c3048);
+}
+
+.livro.anuario {
+  height: 42px;
+  background: linear-gradient(#2f5a3a, #1e3c26);
+}
+
+.moedas {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 30px;
+  height: 46px;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.moeda {
+  position: absolute;
+  bottom: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 2px rgba(0, 0, 0, 0.18),
+    inset 0 0 0 5px rgba(255, 255, 255, 0.18),
+    0 2px 3px rgba(0, 0, 0, 0.5);
+}
+
+.moeda.prata {
+  background: radial-gradient(circle at 35% 30%, #f4f4f0, #a9a9a2 70%);
+}
+
+.moeda.ouro {
+  background: radial-gradient(circle at 35% 30%, #fbe7a0, #c09232 70%);
+}
+
+.moeda.bronze {
+  background: radial-gradient(circle at 35% 30%, #e2a77a, #8a4f2c 70%);
+}
+
+.moeda.grande {
+  left: calc(50% - 38px);
+  width: 38px;
+  height: 38px;
+}
+
+.moeda.ouro {
+  left: calc(50% - 2px);
+  bottom: 8px;
+  width: 24px;
+  height: 24px;
+}
+
+.moeda.bronze {
+  left: calc(50% + 18px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moedas {
+    transition: none;
+  }
+}
+
+/* Tabela de moedas, guia de carimbos e anuário (GDD 4.10). */
+.ref-tabela-de-moedas,
+.ref-guia-de-carimbos,
+.ref-anuario-de-enderecos {
+  width: 680px;
+  max-height: 660px;
+  overflow-y: auto;
+}
+
+.referencia h3 {
+  margin: 14px 0 4px;
+  font:
+    400 20px/1.1 'IM Fell English',
+    serif;
+  color: #5a1a12;
+}
+
+.referencia .moedas-tabela td {
+  padding: 3px 4px;
+  text-align: left;
+  font-size: 16px;
+}
+
+.referencia .moedas-tabela td:first-child {
+  font-weight: 700;
+}
+
+.referencia .precos,
+.referencia .regras,
+.referencia .anuario ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.referencia .precos li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px dotted rgba(120, 100, 70, 0.5);
+}
+
+.referencia .regras li {
+  margin: 6px 0;
+  padding-left: 14px;
+  text-indent: -14px;
+}
+
+.referencia .regras li::before {
+  content: '❧ ';
+  color: #8e1a12;
+}
+
+.carimbos {
+  display: flex;
+  justify-content: space-around;
+  margin: 4px 0 10px;
+}
+
+.carimbo {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  width: 118px;
+  height: 118px;
+  border: 3px double #263a5a;
+  border-radius: 50%;
+  font:
+    700 13px/1.25 'Courier New',
+    monospace;
+  color: #263a5a;
+  rotate: -6deg;
+}
+
+.carimbo:nth-child(2) {
+  rotate: 4deg;
+}
+
+.carimbo .data {
+  font-size: 15px;
+}
+
+.referencia .colunas {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 18px;
+}
+
+.referencia dl {
+  margin: 0;
+}
+
+.referencia dl div {
+  display: flex;
+  gap: 8px;
+}
+
+.referencia dt {
+  min-width: 42px;
+  font-weight: 700;
+}
+
+.referencia dd {
+  margin: 0;
+}
+
+.referencia .meses {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.referencia .busca {
+  display: grid;
+  gap: 4px;
+  font-style: italic;
+}
+
+.referencia .busca input {
+  padding: 6px 10px;
+  border: 1px solid #a58a5a;
+  border-radius: 3px;
+  background: #fbf6e6;
+  font:
+    17px 'Cormorant Garamond',
+    serif;
+  color: #2a1a0e;
+}
+
+.referencia .busca input:focus-visible {
+  outline: 2px solid #5a1a12;
+  outline-offset: 1px;
+}
+
+.referencia .anuario li {
+  display: flex;
+  gap: 10px;
+  padding: 2px 0;
+  border-bottom: 1px dotted rgba(120, 100, 70, 0.4);
+}
+
+.referencia .anuario .numero {
+  min-width: 22px;
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.opcoes .linha {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 6px;
+  cursor: pointer;
+}
+
+.opcoes .volume {
+  justify-content: space-between;
+}
+
+.opcoes input[type='range'] {
+  width: 220px;
+  accent-color: #8e1a12;
 }

@@ -1,7 +1,29 @@
 import { useState } from 'react'
-import type { Caso } from '../caso/schema'
+import type { Caso, Referencia } from '../caso/schema'
 import { ENVELOPES, rotuloCusto, type NivelDica } from '../caso/dicas'
 import { NOME_REFERENCIA, restantes, type Gaveta } from './gavetas'
+
+/** Desenho de cada objeto de referência dentro do escaninho. */
+function ObjetoDeReferencia({ ref_ }: { ref_: Referencia }) {
+  switch (ref_) {
+    case 'almanaque-1889':
+      return <span className="livro" data-texto="Almanaque 1889" />
+    case 'horario-de-trens':
+      return <span className="tabela-trens" />
+    case 'tabela-de-moedas':
+      return (
+        <span className="moedas">
+          <span className="moeda prata grande" />
+          <span className="moeda ouro" />
+          <span className="moeda bronze" />
+        </span>
+      )
+    case 'guia-de-carimbos':
+      return <span className="livro guia" data-texto="Carimbos" />
+    case 'anuario-de-enderecos':
+      return <span className="livro anuario" data-texto="Anuário 1889" />
+  }
+}
 
 interface Props {
   caso: Caso
@@ -98,11 +120,7 @@ function Conteudo({ g, props }: { g: Gaveta; props: Props }) {
     case 'referencia':
       return (
         <>
-          {g.ref === 'almanaque-1889' ? (
-            <span className="livro" data-texto="Almanaque 1889" />
-          ) : (
-            <span className="tabela-trens" />
-          )}
+          <ObjetoDeReferencia ref_={g.ref} />
           <span className="etiqueta">{NOME_REFERENCIA[g.ref].nome}</span>
         </>
       )

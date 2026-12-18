@@ -9,6 +9,16 @@ import { z } from 'zod'
 const id = z.string().regex(/^[a-z0-9-]+$/, 'use só minúsculas, números e hífen')
 const trechoId = z.string().regex(/^t-[a-z0-9-]+$/, 'trechos começam com "t-"')
 
+/** Objetos de referência da escrivaninha (GDD 4.10). */
+export const REFERENCIAS = [
+  'almanaque-1889',
+  'horario-de-trens',
+  'tabela-de-moedas',
+  'guia-de-carimbos',
+  'anuario-de-enderecos',
+] as const
+export type Referencia = (typeof REFERENCIAS)[number]
+
 export const Trecho = z.object({
   id: trechoId,
   texto: z.string().min(1),
@@ -60,7 +70,7 @@ export const Caso = z
     tempoLimiteMin: z.number().int().positive().nullable(),
     dicasGratis: z.boolean(),
     ferramentas: z.array(z.enum(['lupa', 'lampada', 'contra-luz', 'linha-do-tempo'])),
-    referencias: z.array(z.enum(['almanaque-1889', 'horario-de-trens'])),
+    referencias: z.array(z.enum(REFERENCIAS)),
     suspeitos: z.array(Suspeito).min(2),
     documentos: z.array(Documento).min(1),
     acusacao: z.object({

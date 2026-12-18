@@ -1,18 +1,10 @@
-import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { semProblemasGraves } from './ajuda'
 
 /**
  * Revisão de acessibilidade (ciclo 3): o axe confere as telas principais e
  * não pode achar nenhum problema grave ou crítico.
  */
-
-async function semProblemasGraves(page: Page, tela: string) {
-  const { violations } = await new AxeBuilder({ page }).analyze()
-  const graves = violations
-    .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-    .map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(' ')).join(', ')})`)
-  expect(graves, `problemas na tela ${tela}`).toEqual([])
-}
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')

@@ -1,0 +1,37 @@
+{
+  "caso": "a1-c3-joalheria-ferrand",
+  "respostas": {
+    "quem": { "resposta": "voss", "provas": ["t-tapp-endereco", "t-tapp-voss"] },
+    "como": { "resposta": "copia", "provas": ["t-laudo-vidro", "t-tapp-copia", "t-cera"] },
+    "porque": { "resposta": "dividas", "provas": ["t-falencia"] }
+  },
+  "deducoes": [
+    {
+      "de": "t-agenda-quarta",
+      "para": "alibi:voss",
+      "tipo": "contradiz",
+      "texto": "A agenda do balcão contradiz o álibi de Voss"
+    },
+    {
+      "de": "t-deposito-hora",
+      "alternativas": ["t-deposito-drury"],
+      "para": "alibi:drury",
+      "tipo": "confirma",
+      "texto": "O comprovante do banco confirma o álibi de Drury"
+    },
+    {
+      "de": "t-falencia",
+      "para": "motivo:voss",
+      "tipo": "explica",
+      "texto": "O anúncio de falência explica o motivo de Voss"
+    }
+  ],
+  "explicacao": [
+    "**Quem:** a Oficina Tapp entregou a cópia a “C. V., Rua das Tílias, 4”. Pelo anuário, o número 4 é o ateliê de Madame Cordelia Voss; o outro C. V. da rua, o professor Vane, mora no 6.",
+    "**Como:** o laudo achou vidro sem a marca de contraste e cera nas garras. A cópia saiu do molde tirado na quarta, quando Voss segurou o anel “por um bom tempo”, e foi trocada no sábado.",
+    "**Por quê:** desde o dia 8 o ateliê de Voss estava em liquidação por falência.",
+    "**Álibi falso:** Voss disse que viu o anel pela primeira vez no sábado, mas a agenda a registra na quarta.",
+    "**Inocentes:** Drury estava no banco às 11h20 de sábado. A carta “de York” foi postada em Londres (LONDON E.C.): ele mentiu sobre o passado, não sobre o anel. Arthur perdeu £20 numa aposta, mas não estava no balcão na quarta.",
+    "**H.C.:** “pago por conta de H.C.” e o lacre do grou. H. Crane não só empresta: também financia golpes."
+  ]
+}
