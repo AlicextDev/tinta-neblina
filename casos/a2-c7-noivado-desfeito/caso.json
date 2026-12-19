@@ -1,0 +1,161 @@
+{
+  "id": "a2-c7-noivado-desfeito",
+  "arquivo": 2,
+  "numero": 7,
+  "titulo": "O noivado desfeito",
+  "data": "1889-06-22",
+  "dificuldade": "medio",
+  "tempoLimiteMin": 20,
+  "dicasGratis": false,
+  "ferramentas": ["lupa", "lampada"],
+  "referencias": ["tabela-de-tintas", "almanaque-1889"],
+  "suspeitos": [
+    {
+      "id": "durrant",
+      "nome": "Capitão Miles Durrant",
+      "relacao": "Ex-pretendente de Clara",
+      "alibi": "Nunca escreveu nem recebeu carta dela; chegou à festa depois das dez"
+    },
+    {
+      "id": "beatrice",
+      "nome": "Beatrice Ashcombe",
+      "relacao": "Prima de Clara, mora com ela",
+      "alibi": "Nunca tocou nas cartas nem no presente de Clara"
+    },
+    {
+      "id": "mabel",
+      "nome": "Mabel Ince",
+      "relacao": "Criada de quarto de Clara",
+      "alibi": "Estava de folga a tarde toda e só voltou às dez da noite"
+    }
+  ],
+  "documentos": [
+    {
+      "id": "doc-bilhete",
+      "nome": "Bilhete do inspetor",
+      "tipo": "bilhete",
+      "local": "mesa",
+      "frente": "docs/bilhete-inspetor.html",
+      "verso": null,
+      "tamanho": [290, 370],
+      "posicao": [250, 420, -4],
+      "trechos": [{ "id": "t-sabado", "texto": "sábado, 22 de junho" }]
+    },
+    {
+      "id": "doc-carta",
+      "nome": "A carta de amor",
+      "tipo": "carta",
+      "local": "mesa",
+      "frente": "docs/carta-amor.html",
+      "verso": null,
+      "tamanho": [400, 330],
+      "posicao": [680, 440, 2],
+      "trechos": [
+        { "id": "t-prima", "texto": "Querida prima Bea" },
+        { "id": "t-lavada", "texto": "terça, 4 de setembro de 1888" }
+      ]
+    },
+    {
+      "id": "doc-tia",
+      "nome": "Carta recente de Clara à tia",
+      "tipo": "carta",
+      "local": "escaninho",
+      "frente": "docs/carta-tia.html",
+      "verso": null,
+      "tamanho": [330, 300],
+      "posicao": [1010, 420, 3],
+      "trechos": [{ "id": "t-letra", "texto": "a assinatura é igual; a letra do texto, não" }]
+    },
+    {
+      "id": "doc-chegadas",
+      "nome": "Lista de chegadas do mordomo",
+      "tipo": "registro",
+      "local": "escaninho",
+      "frente": "docs/lista-chegadas.html",
+      "verso": null,
+      "tamanho": [320, 260],
+      "posicao": [420, 560, -2],
+      "trechos": [
+        { "id": "t-presente", "texto": "O Sr. Thorne abre o presente" },
+        { "id": "t-durrant", "texto": "Capitão M. Durrant" }
+      ]
+    },
+    {
+      "id": "doc-governanta",
+      "nome": "Livro da governanta dos Ashcombe",
+      "tipo": "registro",
+      "local": "escaninho",
+      "frente": "docs/livro-governanta.html",
+      "verso": null,
+      "tamanho": [330, 250],
+      "posicao": [780, 570, 2],
+      "trechos": [
+        { "id": "t-folga", "texto": "Mabel Ince, folga das 14h às 22h" },
+        { "id": "t-embrulho", "texto": "Livro de presente embrulhado na sala pela Srta. Beatrice, 18h" }
+      ]
+    },
+    {
+      "id": "doc-amiga",
+      "nome": "Carta de Beatrice a uma amiga",
+      "tipo": "carta",
+      "local": "escaninho",
+      "frente": "docs/carta-amiga.html",
+      "verso": null,
+      "tamanho": [310, 250],
+      "posicao": [190, 580, -3],
+      "trechos": [
+        { "id": "t-yorkshire", "texto": "Se a Clara casar em setembro, a tia me manda para Yorkshire" }
+      ]
+    },
+    {
+      "id": "doc-durrant",
+      "nome": "Bilhete de Durrant a Clara, 1887",
+      "tipo": "cartao",
+      "local": "escaninho",
+      "frente": "docs/bilhete-durrant.html",
+      "verso": null,
+      "tamanho": [280, 170],
+      "posicao": [1050, 600, 4],
+      "trechos": [{ "id": "t-desistir", "texto": "Nunca vou desistir da senhorita." }]
+    },
+    {
+      "id": "doc-honoria",
+      "nome": "Bilhete de Lady Honoria ao inspetor",
+      "tipo": "carta",
+      "local": "escaninho",
+      "frente": "docs/bilhete-honoria.html",
+      "verso": null,
+      "tamanho": [300, 220],
+      "posicao": [560, 300, -2],
+      "trechos": [{ "id": "t-anonima", "texto": "recebi esta semana uma carta sem assinatura" }]
+    }
+  ],
+  "acusacao": {
+    "quem": [
+      { "id": "durrant", "texto": "Capitão Miles Durrant" },
+      { "id": "beatrice", "texto": "Beatrice Ashcombe" },
+      { "id": "mabel", "texto": "Mabel Ince" }
+    ],
+    "como": [
+      {
+        "id": "lavou",
+        "texto": "Lavou uma carta verdadeira de Clara e escreveu outro texto acima da assinatura"
+      },
+      { "id": "imitou", "texto": "Imitou a letra inteira de Clara" },
+      { "id": "trocou", "texto": "Trocou o livro durante a festa" }
+    ],
+    "porque": [
+      { "id": "yorkshire", "texto": "Não ser mandada para Yorkshire" },
+      { "id": "ciume", "texto": "Ciúme do antigo pretendente" },
+      { "id": "chantagem", "texto": "Dinheiro de um chantagista" }
+    ]
+  },
+  "dicas": [
+    { "nivel": "olhar", "alvo": "doc-carta" },
+    { "nivel": "foco", "alvo": "t-prima" },
+    {
+      "nivel": "pergunta",
+      "texto": "Sob a lâmpada, para quem Clara escreveu de verdade esta carta? E quem embrulhou o livro?"
+    }
+  ]
+}

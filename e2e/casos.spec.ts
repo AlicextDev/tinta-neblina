@@ -11,7 +11,7 @@ import {
 } from './ajuda'
 
 /**
- * Ciclos 5, 6 e 9: casos 2 a 6, as referências de cada um, a passagem de um
+ * Ciclos 5, 6, 9 e 10: casos 2 a 8, as referências de cada um, a passagem de um
  * caso para o seguinte e o menu inicial.
  */
 
@@ -22,6 +22,8 @@ const CASOS = [
   { id: 'a1-c4-rifa-associacao', titulo: 'O relógio da rifa' },
   { id: 'a1-c5-livro-de-cautelas', titulo: 'O livro de cautelas' },
   { id: 'a2-c6-cheque-fane', titulo: 'O cheque de cinco libras', papeis: 2 },
+  { id: 'a2-c7-noivado-desfeito', titulo: 'O noivado desfeito', papeis: 2 },
+  { id: 'a2-c8-prataria-belgrave', titulo: 'A prataria de Belgrave', papeis: 2 },
 ]
 
 const anteriores = (i: number) => CASOS.slice(0, i).map((c) => c.id)
@@ -304,4 +306,105 @@ test('resolve o caso 6 com o recibo, o cheque sob a lâmpada e o cartão do grou
   await expect(resultado).toContainText('✓ O recibo de Mme Fane contradiz o álibi dela')
   await expect(resultado).toContainText('✓ O canhoto confirma o álibi de Pike')
   await expect(resultado).toContainText('✓ O comprovante do banco confirma o álibi de Toby')
+})
+
+test('caso 7: a lâmpada revela as linhas lavadas da carta de amor', async ({ page }) => {
+  test.slow()
+  await abrirCaso(page, CASOS[6].id, anteriores(6))
+  await abrirPasta(page, 2)
+  const prima = papel(page, 'doc-carta').locator('[data-t="t-prima"]')
+  const cor = () => prima.evaluate((el) => getComputedStyle(el).color)
+  const selecionavel = () => prima.evaluate((el) => getComputedStyle(el).userSelect)
+
+  // À luz do dia as linhas lavadas não aparecem nem se selecionam; sob a lâmpada, sim.
+  expect(await cor()).toBe('rgba(0, 0, 0, 0)')
+  expect(await selecionavel()).toBe('none')
+  await page.keyboard.press('l')
+  await expect(page.getByTestId('lampada')).toHaveClass(/acesa/)
+  expect(await cor()).not.toBe('rgba(0, 0, 0, 0)')
+  expect(await selecionavel()).not.toBe('none')
+  await semProblemasGraves(page, 'carta lavada sob a lâmpada')
+  await page.keyboard.press('l')
+
+  await page.getByRole('button', { name: 'Tabela de tintas: consultar' }).click()
+  await expect(page.getByRole('dialog', { name: 'Tabela de tintas' })).toContainText('Escrita lavada')
+  await page.keyboard.press('Escape')
+})
+
+test('resolve o caso 7 com a carta lavada, o livro da governanta e a carta de Beatrice', async ({ page }) => {
+  test.slow()
+  await abrirCaso(page, CASOS[6].id, anteriores(6))
+  await abrirPasta(page, 2)
+  await tirarTodos(page)
+  await page.keyboard.press('l')
+  await recortar(page, 'doc-carta', 't-prima')
+  await recortar(page, 'doc-carta', 't-lavada')
+  await page.keyboard.press('l')
+  await recortar(page, 'doc-chegadas', 't-durrant')
+  await recortar(page, 'doc-governanta', 't-folga')
+  await recortar(page, 'doc-amiga', 't-yorkshire')
+
+  await page.keyboard.press('q')
+  await ligar(page, 'Querida prima Bea', /^Álibi de Beatrice/, 'contradiz ✕')
+  await ligar(page, 'Capitão M. Durrant', /^Álibi de Miles/, 'confirma ✓')
+  await ligar(page, 'Mabel Ince, folga', /^Álibi de Mabel/, 'confirma ✓')
+  await page.keyboard.press('Escape')
+
+  await page.getByRole('button', { name: 'Fazer acusação' }).click()
+  await escolher(page, 'Quem cometeu o crime?', 'Beatrice Ashcombe', /Querida prima Bea/)
+  await escolher(page, 'Como foi feito?', 'Lavou uma carta verdadeira', /4 de setembro de 1888/)
+  await escolher(page, 'Por quê?', 'Não ser mandada para Yorkshire', /Se a Clara casar/)
+  await page.getByRole('button', { name: 'Assinar e entregar' }).click()
+
+  const resultado = page.getByRole('dialog', { name: 'Relatório aceito' })
+  await expect(resultado).toContainText('✓ A carta lavada contradiz o álibi de Beatrice')
+  await expect(resultado).toContainText('✓ A lista de chegadas confirma o álibi de Durrant')
+  await expect(resultado).toContainText('✓ O livro da governanta confirma o álibi de Mabel')
+  await resultado.getByRole('button', { name: 'Próximo caso: A prataria de Belgrave' }).click()
+  await expect(page.getByTestId('pasta')).toContainText('Caso nº 8')
+})
+
+test('resolve o caso 8 com a tinta invisível entre as linhas e mostra o P.S. do inspetor', async ({
+  page,
+}) => {
+  test.slow()
+  await abrirCaso(page, CASOS[7].id, anteriores(7))
+  await abrirPasta(page, 2)
+  const pecas = papel(page, 'doc-carta').locator('[data-t="t-pecas"]')
+  expect(await pecas.evaluate((el) => getComputedStyle(el).color)).toBe('rgba(0, 0, 0, 0)')
+
+  await tirarTodos(page)
+  await page.keyboard.press('l')
+  expect(await pecas.evaluate((el) => getComputedStyle(el).color)).not.toBe('rgba(0, 0, 0, 0)')
+  await recortar(page, 'doc-carta', 't-pecas')
+  await recortar(page, 'doc-carta', 't-instrucao')
+  await page.keyboard.press('l')
+  await recortar(page, 'doc-recados', 't-farmacia')
+  await recortar(page, 'doc-banco', 't-coyle')
+  await recortar(page, 'doc-sanatorio', 't-trinta')
+
+  // A cautela da copeira tem verso: a pista falsa se desfaz nele.
+  const cautela = papel(page, 'doc-cautela')
+  await page.getByRole('button', { name: 'Virar Cautela de penhor de Ivy Sproule' }).press('Enter')
+  await expect(cautela).toContainText('gravada E.S. 1841')
+
+  await page.getByRole('button', { name: 'Abrir o quadro de conexões', exact: true }).click()
+  await ligar(page, 'nº 14— a nº 17—', /^Álibi de Agatha/, 'contradiz ✕')
+  await ligar(page, 'Farmácia Bell', /^Álibi de Ned/, 'confirma ✓')
+  await ligar(page, 'depositado por L. Coyle', /^Álibi de Lucius/, 'confirma ✓')
+  await page.keyboard.press('Escape')
+
+  await page.getByRole('button', { name: 'Fazer acusação' }).click()
+  await escolher(page, 'Quem cometeu o crime?', 'Sra. Agatha Thrale', /nº 14— a nº 17—/)
+  await escolher(page, 'Como foi feito?', 'Escreveu as instruções', /porta da área/)
+  await escolher(page, 'Por quê?', 'Pagar o sanatório do sobrinho', /atrasado em £30/)
+  await page.getByRole('button', { name: 'Assinar e entregar' }).click()
+
+  const resultado = page.getByRole('dialog', { name: 'Relatório aceito' })
+  await expect(resultado).toContainText('✓ As linhas invisíveis contradizem o álibi da Sra. Thrale')
+  await expect(resultado).toContainText('✓ O livro de recados confirma o álibi de Ned')
+  await expect(resultado).toContainText('✓ O comprovante do banco confirma o álibi de Coyle')
+  await expect(resultado.getByRole('note', { name: 'P.S. do inspetor' })).toContainText(
+    'Desta vez pedem £200',
+  )
 })

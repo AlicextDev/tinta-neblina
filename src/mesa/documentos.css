@@ -731,6 +731,24 @@
   color: #cdb8f2;
   text-shadow: 0 0 5px rgba(180, 140, 255, 0.9);
 }
+.lavado {
+  color: transparent;
+}
+/* O que só a lâmpada mostra não se seleciona à luz do dia: não dá para recortar o invisível. */
+.uv,
+.lavado {
+  user-select: none;
+}
+.sob-lampada .papel .uv,
+.sob-lampada .papel .lavado {
+  user-select: text;
+}
+.sob-lampada .papel .lavado {
+  color: #e8f3b4;
+  text-shadow:
+    0 0 4px #c9e36a,
+    0 0 9px rgba(190, 220, 90, 0.7);
+}
 .sob-lampada .papel .anilina {
   color: #f3dcff;
   text-shadow:
@@ -903,4 +921,74 @@
 }
 .sob-lampada .papel .pg {
   color: #3a3050;
+}
+
+/*
+ * Ciclo 10. Entre as linhas: o texto à vista fica em linhas largas e, no meio
+ * delas, as linhas (.e) que só a lâmpada mostra — lavadas no caso 7, de tinta
+ * invisível no caso 8.
+ */
+.entrelinhas .e {
+  margin: -0.25em 0 -0.15em 1.2em;
+  font-size: 0.82em;
+  line-height: 1.15;
+  transform: rotate(-0.6deg);
+}
+.d-amor {
+  height: 100%;
+  background: #f6efe4;
+  padding: 14px 20px;
+  font: 18px/1.35 var(--mao);
+  color: #2a1f3a;
+}
+.d-amor .mono,
+.d-tia .mono {
+  text-align: center;
+  font:
+    italic 600 15px 'Cormorant Garamond',
+    serif;
+  letter-spacing: 0.2em;
+  color: #7a4a6a;
+}
+/* A letra do corpo da carta de amor é outra: mais inclinada e espaçada que a de Clara. */
+.d-amor .corpo {
+  transform: skewX(-12deg);
+  letter-spacing: 0.06em;
+}
+.assina-clara {
+  margin-top: 6px;
+  text-align: right;
+  font: 700 21px/1 var(--mao);
+  color: #2a1f4a;
+  transform: rotate(-4deg);
+}
+.d-tia {
+  height: 100%;
+  background: #f4ede0;
+  padding: 14px 20px;
+  font: 16px/1.4 var(--mao);
+  color: #2a1f3a;
+}
+.d-tia .clipe {
+  margin-top: 10px;
+  padding: 6px 10px;
+  background: #e6dcc0;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  font:
+    italic 13px/1.3 'Cormorant Garamond',
+    serif;
+  color: #3a2a1a;
+}
+.d-ned {
+  height: 100%;
+  background: #ede4cf;
+  padding: 14px 20px;
+  font: 16px/1.5 var(--mao);
+  color: #2a1a0e;
+}
+.d-ned .e {
+  font-family: var(--mao);
+}
+.d-inv .ln span:first-child {
+  white-space: nowrap;
 }

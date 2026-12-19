@@ -156,6 +156,8 @@ export const Solucao = z.object({
   explicacao: z.array(z.string().min(1)).min(1),
   /** Fecho do arquivo: o envelope que o inspetor manda depois do último caso (GDD 9.1, caso 5). */
   gancho: z.string().min(1).optional(),
+  /** P.S. do inspetor na tela de resultado: puxa o fio da temporada (GDD 9.2, caso 8). */
+  ps: z.string().min(1).optional(),
 })
 export type Solucao = z.infer<typeof Solucao>
 
