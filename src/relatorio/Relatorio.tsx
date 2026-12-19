@@ -5,6 +5,8 @@ import type { Recorte } from '../caderno/recortes'
 import { PERGUNTAS, comentarioDoInspetor, prontoParaEntregar, type Escolha, type Escolhas } from './entrega'
 import { useOpcoes } from '../estado/opcoes'
 import { useEnvio } from '../ranking/cliente'
+import { Apoiar } from '../sobre/Apoiar'
+import { temApoio } from '../sobre/apoio'
 import './relatorio.css'
 
 interface Props {
@@ -54,6 +56,19 @@ const TEXTO_ENVIO = {
   'sem-apelido': () => 'Esta nota não foi ao ranking: escolha um apelido em “Ranking”, no menu.',
   relaxado: () => 'Fora do ranking: o modo relaxado foi usado neste caso.',
   'sem-relogio': () => 'Este caso não tem relógio e fica fora do ranking.',
+}
+
+/** Link fixo de apoio na tela de resultado (GDD 5.5), que abre o Pix e o Ko-fi ali mesmo. */
+function ApoioNoResultado() {
+  const [aberto, setAberto] = useState(false)
+  return (
+    <div className="apoio-resultado">
+      <button type="button" className="menu-link" aria-expanded={aberto} onClick={() => setAberto(!aberto)}>
+        Gostou? Apoie o jogo
+      </button>
+      {aberto && <Apoiar />}
+    </div>
+  )
 }
 
 /** Uma linha sob o resultado dizendo o que aconteceu com a nota no ranking. */
@@ -309,6 +324,7 @@ function TelaResultado(props: Props & { resultado: Resultado }) {
         </div>
       )}
       <NotaNoRanking casoId={caso.id} />
+      {temApoio() && <ApoioNoResultado />}
       <div className="rodape-relatorio">
         <button type="button" className="assinar alt" onClick={props.aoRecomecar}>
           Jogar de novo

@@ -1302,7 +1302,10 @@ button.escaninho.brilha::after,
 .ref-anuario-de-enderecos,
 .ref-mapa-do-bairro,
 .ref-fichario-da-delegacia,
-.ref-ranking {
+.ref-ranking,
+.ref-apoiar,
+.ref-creditos,
+.ref-privacidade {
   width: 680px;
   max-height: 660px;
   overflow-y: auto;

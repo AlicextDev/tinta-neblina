@@ -60,6 +60,22 @@ export async function enviarNota(casoId: string, entrega: Entrega, relaxado: boo
   }
 }
 
+/** Apaga no servidor as notas e o apelido deste navegador. */
+export async function apagarMeusDados(): Promise<boolean> {
+  const id = localStorage.getItem(CHAVE_JOGADOR)
+  if (!id) return true
+  try {
+    const resposta = await fetch('/api/ranking', {
+      method: 'DELETE',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ jogador: id }),
+    })
+    return resposta.ok
+  } catch {
+    return false
+  }
+}
+
 export async function buscarRanking(caso: string | null): Promise<LinhaRanking[]> {
   const params = new URLSearchParams({ jogador: jogadorId() })
   if (caso) params.set('caso', caso)
