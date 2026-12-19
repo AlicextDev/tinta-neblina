@@ -119,6 +119,8 @@ Cada trabalho vai numa branch própria e entra na `main` por pull request, depoi
 
 O jogo está no Cloudflare Pages, no plano gratuito, em **https://tinta-neblina.pages.dev**. O beta sai nesse endereço, sem domínio próprio; um domínio pode ser ligado depois sem mudar nada no jogo. O projeto está ligado a este repositório: cada pull request ganha um endereço de prévia, e cada envio à `main` publica de novo (build `npm run build`, pasta `dist`, variável `NODE_VERSION=22`).
 
+Os cabeçalhos de segurança ficam em `public/_headers`: a política de conteúdo (CSP) só deixa carregar o que vem do próprio site. O `vite preview` lê o mesmo arquivo, então os testes de ponta a ponta rodam com a CSP ligada; um recurso de fora (fonte, script, imagem) precisa entrar ali. A imagem de prévia para redes sociais é `public/previa.jpg` (1200 × 630).
+
 ### Ranking
 
 `/api/ranking` é uma função da Cloudflare Pages com o banco D1 ligado como `DB`. O navegador manda as respostas, as ligações, as dicas e o tempo do relatório resolvido, e a função recalcula a nota com a mesma `pontuar` do jogo; uma nota inventada no navegador não entra. Sem o banco ligado (em `npm run dev`, por exemplo), a função não existe ou responde 503, e o jogo mostra “O ranking está fora do ar”. A migração do banco fica em `migrations/0001_ranking.sql`.

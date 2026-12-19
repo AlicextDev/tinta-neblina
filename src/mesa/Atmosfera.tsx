@@ -54,7 +54,12 @@ export function Atmosfera({ progresso }: { progresso: number }) {
     let destruir = () => {}
 
     void (async () => {
-      const { Application, Container, Graphics, Sprite, Texture } = await import('pixi.js')
+      // pixi.js/unsafe-eval troca o código gerado com eval por funções prontas:
+      // assim a política de segurança do site (public/_headers) não precisa liberar eval.
+      const [{ Application, Container, Graphics, Sprite, Texture }] = await Promise.all([
+        import('pixi.js'),
+        import('pixi.js/unsafe-eval'),
+      ])
       const app = new Application()
       try {
         await app.init({
