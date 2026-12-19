@@ -869,6 +869,14 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
           </button>
         </div>
       </div>
+      {/* Só aparece em tela estreita e em pé (CSS): a mesa de 1280 × 720 fica ilegível assim. */}
+      <div className="gire" role="note" aria-label="Vire o aparelho">
+        <span className="gire-icone" aria-hidden="true" />
+        <p>Vire o aparelho de lado para ver a mesa inteira.</p>
+        <button type="button" onClick={() => useTela.getState().ir('menu')}>
+          Voltar ao menu
+        </button>
+      </div>
     </div>
   )
 }

@@ -1,0 +1,15 @@
+# Cabeçalhos do Cloudflare Pages (GDD 10, segurança).
+# A CSP só deixa carregar o que vem do próprio site. style-src precisa de
+# 'unsafe-inline' porque os documentos dos casos trazem estilos no próprio HTML;
+# blob: cobre os workers do PixiJS, e data: o QR code do Pix.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+
+# Os arquivos de /assets/ têm o hash no nome: podem ficar um ano no cache.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
