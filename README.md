@@ -123,7 +123,9 @@ Os cabeçalhos de segurança ficam em `public/_headers`: a política de conteúd
 
 ### Ranking
 
-`/api/ranking` é uma função da Cloudflare Pages com o banco D1 ligado como `DB`. O navegador manda as respostas, as ligações, as dicas e o tempo do relatório resolvido, e a função recalcula a nota com a mesma `pontuar` do jogo; uma nota inventada no navegador não entra. Sem o banco ligado (em `npm run dev`, por exemplo), a função não existe ou responde 503, e o jogo mostra “O ranking está fora do ar”. A migração do banco fica em `migrations/0001_ranking.sql`.
+`/api/ranking` é uma função da Cloudflare Pages com o banco D1 ligado como `DB`. O navegador manda as respostas, as ligações, as dicas e o tempo do relatório resolvido, e a função recalcula a nota com a mesma `pontuar` do jogo; uma nota inventada no navegador não entra. Sem o banco ligado (em `npm run dev`, por exemplo), a função não existe ou responde 503, e o jogo mostra “O ranking está fora do ar”. As migrações do banco ficam em `migrations/` e são aplicadas em ordem com `npx wrangler d1 execute tinta-neblina --remote --file migrations/<arquivo>.sql`.
+
+O tempo também é conferido no servidor. Quando a pasta de um caso com relógio abre (e há apelido), o navegador chama `/api/inicio` e guarda o registro que recebe. A nota manda esse registro de volta, e o tempo que vale é o menor entre o do navegador e o do servidor. Cada registro vale uma nota, e um relatório entregue em menos de 20 segundos não entra. Cada endereço tem limite de pedidos por hora (60 inícios, 30 notas, 10 pedidos de apagar). O servidor guarda só um resumo do IP com a hora, nunca o IP.
 
 ### Apoio ao jogo
 

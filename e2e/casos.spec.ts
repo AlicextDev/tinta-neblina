@@ -150,6 +150,13 @@ test('resolve o caso 4 com o canhoto, a rasura e a carta do senhorio', async ({ 
     enviados.push(rota.request().postDataJSON())
     return rota.fulfill({ json: { pontos: 777, lupas: 4, gravada: true } })
   })
+  // O servidor anota o começo da partida quando a pasta abre; o registro volta junto com a nota.
+  const INICIO = '9d8c7b6a-5f4e-4d3c-8b2a-190817263544'
+  const inicios: unknown[] = []
+  await page.route('/api/inicio', (rota) => {
+    inicios.push(rota.request().postDataJSON())
+    return rota.fulfill({ json: { inicio: INICIO } })
+  })
   await abrirCaso(page, CASOS[3].id, anteriores(3), 'Lady Ada')
   await abrirPasta(page)
   await tirarTodos(page)
@@ -181,7 +188,9 @@ test('resolve o caso 4 com o canhoto, a rasura e a carta do senhorio', async ({ 
     apelido: 'Lady Ada',
     caso: CASOS[3].id,
     entrega: { respostas: { quem: { escolha: 'pratt', prova: 't-canhoto-pratt' } }, tentativa: 1 },
+    inicio: INICIO,
   })
+  expect(inicios).toEqual([{ jogador: expect.any(String), caso: CASOS[3].id }])
   expect(enviados[0]).not.toHaveProperty('pontos')
   await resultado.getByRole('button', { name: 'Próximo caso: O livro de cautelas' }).click()
   await expect(page.getByTestId('pasta')).toContainText('Caso nº 5')

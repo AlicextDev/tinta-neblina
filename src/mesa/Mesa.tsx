@@ -12,7 +12,7 @@ import { Caderno } from '../caderno/Caderno'
 import { recortar, trechoNaSelecao, type Recorte } from '../caderno/recortes'
 import { Quadro } from '../quadro/Quadro'
 import { som } from '../som/som'
-import { enviarNota } from '../ranking/cliente'
+import { enviarNota, pedirInicio } from '../ranking/cliente'
 import { Relatorio } from '../relatorio/Relatorio'
 import { montarEntrega } from '../relatorio/entrega'
 import { Atmosfera } from './Atmosfera'
@@ -253,6 +253,20 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
     return () => clearInterval(id)
   }, [relogioAndando, passarTempo])
 
+  // Partida ranqueada: quando o relógio começa, o servidor anota a hora (uma vez por partida).
+  // Só com apelido escolhido: sem ele nada vai para o ranking. Quem escolhe o apelido no meio
+  // do caso ganha o registro nessa hora; o relógio do navegador continua valendo como teto.
+  const apelido = useOpcoes((o) => o.apelido)
+  const pedindoInicio = useRef(false)
+  useEffect(() => {
+    if (!apelido || !relogioAndando || mesa.relaxado || mesa.inicioRanking || pedindoInicio.current) return
+    pedindoInicio.current = true
+    void pedirInicio(caso.id).then((id) => {
+      pedindoInicio.current = false
+      if (id && useMesa.getState().casoId === caso.id) useMesa.getState().guardarInicioRanking(id)
+    })
+  }, [apelido, relogioAndando, mesa.relaxado, mesa.inicioRanking, caso.id])
+
   // Avisos de prazo para quem não está olhando o relógio (e para o leitor de tela).
   const restanteAntes = useRef(restante)
   useEffect(() => {
@@ -489,7 +503,7 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
     s.registrarEntrega(r)
     som.tocar('carimbo')
     if (!r.devolvido) useProgresso.getState().registrar(caso.id, r)
-    if (r.resolvido) void enviarNota(caso.id, entrega, s.relaxado)
+    if (r.resolvido) void enviarNota(caso.id, entrega, s.relaxado, s.inicioRanking)
   }
 
   const idSeguinte = proximo(
