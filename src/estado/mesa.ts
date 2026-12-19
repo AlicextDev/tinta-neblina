@@ -49,6 +49,8 @@ interface Partida {
   telegrama: boolean
   /** O modo relaxado foi usado neste caso: fica fora do ranking. */
   relaxado: boolean
+  /** Registro de início que o servidor do ranking deu quando a pasta abriu (null sem conexão). */
+  inicioRanking: string | null
 }
 
 interface EstadoMesa extends Partida {
@@ -76,6 +78,7 @@ interface EstadoMesa extends Partida {
   passarTempo: (ms: number) => void
   mandarTelegrama: (custoMs: number) => void
   usarModoRelaxado: () => void
+  guardarInicioRanking: (id: string) => void
   recomecar: () => void
 }
 
@@ -99,6 +102,7 @@ export const partidaNova = (): Partida => ({
   gastoMs: 0,
   telegrama: false,
   relaxado: false,
+  inicioRanking: null,
 })
 
 export const useMesa = create<EstadoMesa>()(
@@ -163,11 +167,12 @@ export const useMesa = create<EstadoMesa>()(
       mandarTelegrama: (custoMs) =>
         set((s) => (s.telegrama ? s : { telegrama: true, gastoMs: s.gastoMs + custoMs })),
       usarModoRelaxado: () => set((s) => (s.relaxado ? s : { relaxado: true })),
+      guardarInicioRanking: (id) => set({ inicioRanking: id }),
       recomecar: () => set(partidaNova()),
     }),
     {
       name: 'tinta-neblina:mesa',
-      version: 4,
+      version: 5,
       // Da versão 1 (só a mesa) aproveita a posição dos papéis e zera o resto.
       migrate: (salvo, versao) => {
         const antigo = (salvo ?? {}) as Partial<EstadoMesa>
@@ -180,7 +185,8 @@ export const useMesa = create<EstadoMesa>()(
             pilha: antigo.pilha ?? [],
           }
         }
-        // Da versão 2 para a 3 entram o relógio, o telegrama e o modo relaxado; na 4, a lâmpada e o verso.
+        // Da versão 2 para a 3 entram o relógio, o telegrama e o modo relaxado; na 4, a lâmpada e o verso;
+        // na 5, o registro de início do ranking.
         return { ...partidaNova(), ...antigo } as EstadoMesa
       },
     },

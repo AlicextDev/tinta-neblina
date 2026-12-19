@@ -39,19 +39,21 @@ export function Privacidade() {
 
       <h3>O que vai para o ranking</h3>
       <p>
-        Só se você escolher um apelido. Ao resolver um caso com relógio, o jogo envia o identificador, o
-        apelido, o caso, as respostas do relatório e o tempo. O servidor confere a nota e guarda o
-        identificador, o apelido, o caso, os pontos, as lupas e a data. Esses dados servem só para mostrar o
-        ranking, ficam no banco de dados da Cloudflare (que pode estar fora do Brasil) e são guardados até
-        você pedir para apagar. A base legal é o seu consentimento, dado ao escolher o apelido. Não use seu
-        nome completo nem dados pessoais no apelido.
+        Só se você escolher um apelido. Ao abrir a pasta de um caso com relógio, o jogo avisa o servidor, que
+        anota o identificador, o caso e a hora, para conferir o tempo depois. Ao resolver o caso, o jogo envia
+        o identificador, o apelido, o caso, as respostas do relatório e o tempo. O servidor confere a nota e
+        guarda o identificador, o apelido, o caso, os pontos, as lupas e a data. Esses dados servem só para
+        mostrar o ranking, ficam no banco de dados da Cloudflare (que pode estar fora do Brasil) e são
+        guardados até você pedir para apagar. A base legal é o seu consentimento, dado ao escolher o apelido.
+        Não use seu nome completo nem dados pessoais no apelido.
       </p>
 
       <h3>Hospedagem</h3>
       <p>
         O site está na Cloudflare, que registra dados técnicos de cada acesso, como o endereço IP e o
         navegador, para segurança e funcionamento, conforme a política de privacidade dela. As fontes e todo o
-        resto do jogo vêm do próprio site.
+        resto do jogo vêm do próprio site. Para barrar abusos, o ranking conta quantos pedidos cada endereço
+        faz por hora: guarda só um resumo irreversível do IP, que é apagado na hora seguinte.
       </p>
 
       <h3>Apoio ao jogo</h3>
