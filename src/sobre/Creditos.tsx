@@ -1,6 +1,4 @@
-import { APOIADORES } from './apoio'
-
-/** Créditos (GDD 5.5 e 8): quem fez, fontes, bibliotecas e apoiadores. */
+/** Créditos (GDD 8): quem fez, fontes e bibliotecas. */
 
 const FONTES = [
   ['IM Fell English', 'Igino Marini', 'SIL Open Font License 1.1'],
@@ -17,7 +15,7 @@ export function Creditos() {
   return (
     <div className="sobre-texto">
       <h3>Criação</h3>
-      <p>Roteiro, design e programação: Alice Xavier, com a ajuda do Claude, da Anthropic.</p>
+      <p>Roteiro, design e programação: Alice Xavier</p>
       <p>
         Personagens, lugares, casos e documentos são originais. Londres de 1889 é cenário; as pessoas e as
         lojas do jogo não existiram.
@@ -37,13 +35,6 @@ export function Creditos() {
 
       <h3>Bibliotecas</h3>
       <p>{BIBLIOTECAS.join(', ')}, todas com licença MIT.</p>
-
-      <h3>Apoiadores</h3>
-      {APOIADORES.length > 0 ? (
-        <p>{APOIADORES.join(' · ')}</p>
-      ) : (
-        <p>Ainda ninguém. Quem apoiar o jogo pode pedir para ter o nome aqui.</p>
-      )}
     </div>
   )
 }

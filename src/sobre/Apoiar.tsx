@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
-import { APOIO } from './apoio'
+import { PIX, type DadosPix } from './apoio'
 import { codigoPix } from './pix'
 
-/** Apoio ao jogo (GDD 5.5): Pix com QR code estático e Ko-fi. Só mostra o que estiver configurado. */
-export function Apoiar({ apoio = APOIO }: { apoio?: typeof APOIO }) {
-  const codigo = apoio.pix ? codigoPix(apoio.pix) : null
+/** Apoio ao jogo (GDD 5.5): Pix com QR code estático. */
+export function Apoiar({ pix = PIX }: { pix?: DadosPix | null }) {
+  const codigo = pix ? codigoPix(pix) : null
   const [svg, setSvg] = useState<string | null>(null)
   const [copiado, setCopiado] = useState(false)
 
@@ -32,7 +32,7 @@ export function Apoiar({ apoio = APOIO }: { apoio?: typeof APOIO }) {
         O jogo é gratuito e vai continuar assim, sem nada que dê vantagem nos casos. Se quiser ajudar a pagar
         os retratos, a música e os próximos arquivos, qualquer valor ajuda.
       </p>
-      {apoio.pix && codigo && (
+      {codigo && (
         <section className="apoio-pix" aria-labelledby="apoio-pix-titulo">
           <h3 id="apoio-pix-titulo">Pix</h3>
           {svg && (
@@ -52,16 +52,6 @@ export function Apoiar({ apoio = APOIO }: { apoio?: typeof APOIO }) {
           </p>
         </section>
       )}
-      {apoio.kofi && (
-        <section aria-labelledby="apoio-kofi-titulo">
-          <h3 id="apoio-kofi-titulo">Ko-fi</h3>
-          <p>Para quem paga de fora do Brasil, com cartão ou PayPal.</p>
-          <a className="menu-botao" href={apoio.kofi} target="_blank" rel="noreferrer">
-            Abrir a página no Ko-fi
-          </a>
-        </section>
-      )}
-      <p className="menu-nota">Quem apoiar pode pedir para ter o nome nos créditos.</p>
     </div>
   )
 }

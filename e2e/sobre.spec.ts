@@ -26,7 +26,7 @@ test('privacidade e créditos abrem já na primeira visita, sem problemas de ace
   await semProblemasGraves(page, 'créditos')
   await page.keyboard.press('Escape')
 
-  // Sem Pix nem Ko-fi configurados, o link de apoio não aparece.
+  // Sem o Pix configurado, o link de apoio não aparece.
   await expect(page.getByRole('button', { name: 'Apoiar o jogo' })).toHaveCount(0)
 })
 

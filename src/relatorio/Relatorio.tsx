@@ -58,7 +58,7 @@ const TEXTO_ENVIO = {
   'sem-relogio': () => 'Este caso não tem relógio e fica fora do ranking.',
 }
 
-/** Link fixo de apoio na tela de resultado (GDD 5.5), que abre o Pix e o Ko-fi ali mesmo. */
+/** Link fixo de apoio na tela de resultado (GDD 5.5), que abre o Pix ali mesmo. */
 function ApoioNoResultado() {
   const [aberto, setAberto] = useState(false)
   return (

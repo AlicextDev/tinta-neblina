@@ -55,10 +55,7 @@ export function Privacidade() {
       </p>
 
       <h3>Apoio ao jogo</h3>
-      <p>
-        Quem apoia por Pix ou Ko-fi paga diretamente no banco ou no Ko-fi. O jogo não recebe nem guarda dados
-        de pagamento.
-      </p>
+      <p>Quem apoia por Pix paga diretamente pelo banco. O jogo não recebe nem guarda dados de pagamento.</p>
 
       <h3>Idade</h3>
       <p>O jogo é indicado a partir de 12 anos. Ninguém precisa informar idade, nome ou e-mail para jogar.</p>
