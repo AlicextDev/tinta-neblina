@@ -1,0 +1,37 @@
+.sobre-texto h3 {
+  margin: 16px 0 4px;
+}
+.sobre-texto p {
+  margin: 0 0 8px;
+}
+.sobre-data {
+  font-style: italic;
+}
+.sobre-lista {
+  margin: 0;
+  padding-left: 20px;
+}
+.sobre-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.menu-botao.perigo {
+  background: #8a1a12;
+}
+.sobre-texto a:not(.menu-botao) {
+  color: #6a1a10;
+}
+a.menu-botao {
+  display: inline-block;
+  text-decoration: none;
+}
+.apoio-qr {
+  width: 200px;
+  height: 200px;
+  margin: 6px 0;
+}
+.apoio-qr svg {
+  width: 100%;
+  height: 100%;
+}

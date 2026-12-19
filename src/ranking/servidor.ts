@@ -100,6 +100,14 @@ export async function gravar(db: BancoD1, nota: Nota, agora = Date.now()) {
   ])
 }
 
+/** Apaga tudo o que o ranking guarda de um jogador (política de privacidade). */
+export async function apagar(db: BancoD1, jogador: string) {
+  await db.batch([
+    db.prepare('DELETE FROM notas WHERE jogador = ?1').bind(jogador),
+    db.prepare('DELETE FROM jogadores WHERE id = ?1').bind(jogador),
+  ])
+}
+
 export const TAMANHO_RANKING = 10
 
 /** Os dez melhores de um caso, ou do arquivo inteiro (soma das melhores notas) quando `caso` é null. */

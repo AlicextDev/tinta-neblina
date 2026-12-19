@@ -3,12 +3,12 @@
 Jogo de investigação para navegador. Londres, 1889: o jogador é o examinador (ou a examinadora) de documentos da polícia e resolve cada caso lendo papéis sobre uma mesa, recortando trechos, ligando pistas num quadro e acusando quem, como e por quê.
 
 - **Jogar:** https://tinta-neblina.pages.dev
-- **Game Design Document (versão 1.8):** https://claude.ai/artifact/Mb54GU2tWjo5LAkUBgdtYs
+- **Game Design Document (versão 1.10):** https://claude.ai/artifact/Mb54GU2tWjo5LAkUBgdtYs
 - **Protótipo jogável (HTML único):** [`prototipos/prototipo-jogavel.html`](prototipos/prototipo-jogavel.html)
 
 ## Estado
 
-Fase 2 do roadmap (MVP jogável) fechada e fase 3 em andamento: ciclos 1 a 3 prontos, a parte de código do ciclo 4 feita e os ciclos 5 e 6 fechados: os cinco casos do Arquivo 1 são jogáveis do começo ao fim, a partir de um menu inicial. O ciclo 7 trouxe o ranking (Cloudflare Pages Functions e D1).
+Fase 2 do roadmap (MVP jogável) fechada e fase 3 em andamento: ciclos 1 a 3 prontos, a parte de código do ciclo 4 feita e os ciclos 5 e 6 fechados: os cinco casos do Arquivo 1 são jogáveis do começo ao fim, a partir de um menu inicial. O ciclo 7 trouxe o ranking (Cloudflare Pages Functions e D1), e o ciclo 8, a privacidade, os créditos e o apoio ao jogo.
 
 - [x] Projeto com Vite, React e TypeScript, lint, formatação, testes e CI
 - [x] Formato do caso em Zod e caso 1 (Confeitaria Ashby) em JSON, com os documentos em HTML
@@ -27,6 +27,8 @@ Fase 2 do roadmap (MVP jogável) fechada e fase 3 em andamento: ciclos 1 a 3 pro
 - [x] Ciclo 6: menu inicial com escolha entre examinador e examinadora, lista de casos e fichário
 - [x] Ciclo 7: ranking com apelido, nota recalculada no servidor e janela no menu
 - [ ] Ciclo 7: teste do Arquivo 1 inteiro com jogadores
+- [x] Ciclo 8: política de privacidade, créditos e apoio por Pix
+- [ ] Ciclo 8: chave Pix
 - [x] Publicação no Cloudflare Pages: https://tinta-neblina.pages.dev
 
 ### Controles
@@ -82,6 +84,7 @@ src/ranking/              ranking: apelido com filtro, conferência da nota no s
                           e a janela do menu
 functions/api/ranking.ts  função da Cloudflare Pages em /api/ranking (POST grava, GET lista)
 migrations/               tabelas do banco D1 do ranking
+src/sobre/                privacidade, créditos e apoio (Pix com QR code; dados em apoio.ts)
 src/som/                  som ambiente e efeitos sintetizados com Web Audio (sem arquivos de áudio)
 src/caderno/              caderno lateral e recortes
 src/quadro/               quadro de conexões e fios
@@ -109,8 +112,12 @@ Cada trabalho vai numa branch própria e entra na `main` por pull request, depoi
 
 ## Publicação
 
-O site é estático e está no Cloudflare Pages, em **https://tinta-neblina.pages.dev**. O projeto está ligado a este repositório: cada pull request ganha um endereço de prévia, e cada envio à `main` publica de novo (build `npm run build`, pasta `dist`, variável `NODE_VERSION=22`).
+O jogo está no Cloudflare Pages, no plano gratuito, em **https://tinta-neblina.pages.dev**. O beta sai nesse endereço, sem domínio próprio; um domínio pode ser ligado depois sem mudar nada no jogo. O projeto está ligado a este repositório: cada pull request ganha um endereço de prévia, e cada envio à `main` publica de novo (build `npm run build`, pasta `dist`, variável `NODE_VERSION=22`).
 
 ### Ranking
 
 `/api/ranking` é uma função da Cloudflare Pages com o banco D1 ligado como `DB`. O navegador manda as respostas, as ligações, as dicas e o tempo do relatório resolvido, e a função recalcula a nota com a mesma `pontuar` do jogo; uma nota inventada no navegador não entra. Sem o banco ligado (em `npm run dev`, por exemplo), a função não existe ou responde 503, e o jogo mostra “O ranking está fora do ar”. A migração do banco fica em `migrations/0001_ranking.sql`.
+
+### Apoio ao jogo
+
+Os dados do Pix (chave aleatória, nome e cidade como estão no banco) ficam em `PIX`, em `src/sobre/apoio.ts`. Enquanto estiver `null`, o link “Apoiar o jogo” não aparece no menu nem na tela de resultado.

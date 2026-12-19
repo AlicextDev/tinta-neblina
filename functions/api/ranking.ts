@@ -1,9 +1,11 @@
-import { conferirEnvio, gravar, listar, type BancoD1 } from '../../src/ranking/servidor'
+import { z } from 'zod'
+import { apagar, conferirEnvio, gravar, listar, type BancoD1 } from '../../src/ranking/servidor'
 
 /**
  * /api/ranking, uma função da Cloudflare Pages com o banco D1 ligado como DB.
  * POST recebe um relatório entregue e grava a nota recalculada; GET devolve os
- * dez melhores do arquivo inteiro ou de um caso (?caso=<id>).
+ * dez melhores do arquivo inteiro ou de um caso (?caso=<id>); DELETE apaga
+ * os dados de um jogador ({jogador}).
  */
 
 interface Ambiente {
@@ -46,4 +48,12 @@ export async function onRequestGet({ request, env }: Contexto) {
   const url = new URL(request.url)
   const linhas = await listar(env.DB, url.searchParams.get('caso'), url.searchParams.get('jogador'))
   return json({ linhas })
+}
+
+export async function onRequestDelete({ request, env }: Contexto) {
+  if (!env.DB) return semBanco()
+  const corpo = z.object({ jogador: z.uuid() }).safeParse(await request.json().catch(() => null))
+  if (!corpo.success) return json({ erro: 'Envio mal formado.' }, 400)
+  await apagar(env.DB, corpo.data.jogador)
+  return json({ apagado: true })
 }

@@ -196,3 +196,10 @@
 .menu .referencia {
   position: fixed;
 }
+
+.menu-rodape {
+  display: flex;
+  justify-content: center;
+  gap: 22px;
+  margin: 18px 0 8px;
+}

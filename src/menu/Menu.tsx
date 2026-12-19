@@ -7,6 +7,11 @@ import { useTela } from '../estado/tela'
 import { Opcoes } from '../mesa/Opcoes'
 import { Fichario } from '../mesa/Referencia'
 import { Ranking } from '../ranking/Ranking'
+import { Apoiar } from '../sobre/Apoiar'
+import { temApoio } from '../sobre/apoio'
+import { Creditos } from '../sobre/Creditos'
+import { Privacidade } from '../sobre/Privacidade'
+import '../sobre/sobre.css'
 import { dataPorExtenso } from './datas'
 import './menu.css'
 
@@ -18,16 +23,25 @@ const SAUDACAO: Record<Tratamento, string> = {
 }
 
 /** Menu inicial (GDD 6): escolha de tratamento, continuar, seleção de casos e opções. */
+/** Janelas de texto do menu, abertas pelo botão de mesmo nome. */
+const JANELAS = {
+  ranking: { titulo: 'Ranking', conteudo: () => <Ranking /> },
+  apoiar: { titulo: 'Apoiar o jogo', conteudo: () => <Apoiar /> },
+  creditos: { titulo: 'Créditos', conteudo: () => <Creditos /> },
+  privacidade: { titulo: 'Privacidade', conteudo: () => <Privacidade /> },
+}
+type JanelaTexto = keyof typeof JANELAS
+
 export function Menu() {
   const tratamento = useOpcoes((o) => o.tratamento)
   const mudar = useOpcoes((o) => o.mudar)
   const resolvidos = useProgresso((s) => s.resolvidos)
   const casoId = useMesa((s) => s.casoId)
   const ir = useTela((s) => s.ir)
-  const [janela, setJanela] = useState<null | 'opcoes' | 'fichario' | 'ranking'>(null)
+  const [janela, setJanela] = useState<null | 'opcoes' | 'fichario' | JanelaTexto>(null)
   const abertos = liberados(ordem, resolvidos)
 
-  // Esc fecha a janela aberta (opções, fichário ou ranking), como na mesa.
+  // Esc fecha a janela aberta, como na mesa.
   useEffect(() => {
     if (!janela) return
     const aoTeclar = (e: KeyboardEvent) => e.key === 'Escape' && setJanela(null)
@@ -166,20 +180,33 @@ export function Menu() {
           <Fichario numero={fichasAteCaso} />
         </div>
       )}
-      {janela === 'ranking' && (
+      {janela && janela in JANELAS && (
         <div
-          className="referencia ref-ranking"
+          className={`referencia ref-${janela}`}
           role="dialog"
           aria-modal="true"
-          aria-labelledby="ranking-titulo"
+          aria-labelledby="janela-titulo"
         >
           <button type="button" className="fechar" aria-label="Fechar" onClick={() => setJanela(null)}>
             ×
           </button>
-          <h2 id="ranking-titulo">Ranking</h2>
-          <Ranking />
+          <h2 id="janela-titulo">{JANELAS[janela as JanelaTexto].titulo}</h2>
+          {JANELAS[janela as JanelaTexto].conteudo()}
         </div>
       )}
+      <footer className="menu-rodape">
+        {temApoio() && (
+          <button type="button" className="menu-link" onClick={() => setJanela('apoiar')}>
+            Apoiar o jogo
+          </button>
+        )}
+        <button type="button" className="menu-link" onClick={() => setJanela('creditos')}>
+          Créditos
+        </button>
+        <button type="button" className="menu-link" onClick={() => setJanela('privacidade')}>
+          Privacidade
+        </button>
+      </footer>
     </main>
   )
 }

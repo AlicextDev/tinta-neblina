@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { gravar, listar, type BancoD1, type Nota } from './servidor'
+import { apagar, gravar, listar, type BancoD1, type Nota } from './servidor'
 
 /** Um D1 de mentira sobre o SQLite do Node, com a mesma migração do banco de verdade. */
 function bancoDeTeste(): BancoD1 {
@@ -64,5 +64,12 @@ describe('ranking no banco', () => {
     await gravar(db, nota(ADA, 'Ada Lovelace', 'c2', 100), 3)
     const linhas = await listar(db, 'c1', null)
     expect(linhas.map((l) => l.apelido)).toEqual(['Bia', 'Ada Lovelace'])
+  })
+
+  it('apaga as notas e o apelido de um jogador, e só dele', async () => {
+    await gravar(db, nota(ADA, 'Ada', 'c1', 700), 1)
+    await gravar(db, nota(BIA, 'Bia', 'c1', 900), 2)
+    await apagar(db, ADA)
+    expect((await listar(db, null, null)).map((l) => l.apelido)).toEqual(['Bia'])
   })
 })
