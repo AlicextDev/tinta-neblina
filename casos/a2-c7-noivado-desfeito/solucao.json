@@ -1,0 +1,38 @@
+{
+  "caso": "a2-c7-noivado-desfeito",
+  "respostas": {
+    "quem": { "resposta": "beatrice", "provas": ["t-prima", "t-embrulho"] },
+    "como": { "resposta": "lavou", "provas": ["t-lavada", "t-letra"] },
+    "porque": { "resposta": "yorkshire", "provas": ["t-yorkshire"] }
+  },
+  "deducoes": [
+    {
+      "de": "t-prima",
+      "alternativas": ["t-embrulho"],
+      "para": "alibi:beatrice",
+      "tipo": "contradiz",
+      "texto": "A carta lavada contradiz o álibi de Beatrice"
+    },
+    {
+      "de": "t-durrant",
+      "alternativas": ["t-presente"],
+      "para": "alibi:durrant",
+      "tipo": "confirma",
+      "texto": "A lista de chegadas confirma o álibi de Durrant"
+    },
+    {
+      "de": "t-folga",
+      "para": "alibi:mabel",
+      "tipo": "confirma",
+      "texto": "O livro da governanta confirma o álibi de Mabel"
+    }
+  ],
+  "explicacao": [
+    "**Quem:** sob a lâmpada, a carta de amor mostra as linhas lavadas: “Querida prima Bea”. Era uma carta verdadeira de Clara para Beatrice, guardada pela própria Beatrice. E foi ela quem embrulhou o livro, às 18h, segundo o livro da governanta.",
+    "**Como:** as linhas antigas trazem a data de terça, 4 de setembro de 1888. Beatrice lavou o texto com água e sabão, manteve a assinatura e escreveu outra carta por cima. A nota do laboratório confirma: a assinatura é igual à de Clara; a letra do texto, não.",
+    "**Por quê:** Beatrice escreveu à amiga que, se Clara casasse em setembro, a tia a mandaria para Yorkshire.",
+    "**Álibis confirmados:** Durrant chegou às 22h20, depois de o Sr. Thorne abrir o presente, às 21h45. Mabel estava de folga das 14h às 22h, quando o livro foi embrulhado.",
+    "**Pista falsa:** o bilhete de Durrant é de 1887 e não prova carta nenhuma de Clara para ele.",
+    "**Lady Honoria:** a anfitriã também recebeu uma carta sem assinatura e a queimou."
+  ]
+}

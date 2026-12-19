@@ -1751,7 +1751,8 @@ button.escaninho.brilha::after,
   color: #4a2c7d;
 }
 .amostra.dia.uv,
-.amostra.dia.raspado {
+.amostra.dia.raspado,
+.amostra.dia.lavado {
   color: transparent;
   text-decoration: underline dotted rgba(90, 62, 30, 0.4);
 }
@@ -1779,6 +1780,10 @@ button.escaninho.brilha::after,
 .amostra.noite.raspado {
   color: #cdb8f2;
   text-shadow: 0 0 4px rgba(180, 140, 255, 0.9);
+}
+.amostra.noite.lavado {
+  color: #e8f3b4;
+  text-shadow: 0 0 5px rgba(190, 220, 90, 0.9);
 }
 .amostra.noite.cola-fresca {
   color: transparent;
