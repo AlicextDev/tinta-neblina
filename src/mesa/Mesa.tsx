@@ -3,26 +3,28 @@ import { casoPorId, casos, type CasoCarregado } from '../caso/casos'
 import { REFERENCIAS, type Documento, type Referencia as Ref } from '../caso/schema'
 import { descontoDicas, efeitosDasDicas, type NivelDica } from '../caso/dicas'
 import { pontuar } from '../caso/pontuacao'
-import { CUSTO_TELEGRAMA_MS, fracaoRestante, prazoMs, restanteMs } from '../caso/relogio'
+import { CUSTO_TELEGRAMA_MS, fracaoRestante, prazoMs } from '../caso/relogio'
+import { useShallow } from 'zustand/react/shallow'
 import { useMesa, type Pose } from '../estado/mesa'
 import { escalaDeLeitura, useOpcoes } from '../estado/opcoes'
 import { proximo, useProgresso } from '../estado/progresso'
-import { useTela } from '../estado/tela'
 import { Caderno } from '../caderno/Caderno'
 import { recortar, trechoNaSelecao, type Recorte } from '../caderno/recortes'
 import { Quadro } from '../quadro/Quadro'
 import { som } from '../som/som'
-import { enviarNota, pedirInicio } from '../ranking/cliente'
+import { enviarNota } from '../ranking/cliente'
+import { useInicioRanking } from '../ranking/inicio'
 import { Relatorio } from '../relatorio/Relatorio'
 import { montarEntrega } from '../relatorio/entrega'
-import { Atmosfera } from './Atmosfera'
 import { Escrivaninha } from './Escrivaninha'
 import { Opcoes } from './Opcoes'
 import { montarGavetas, restantes } from './gavetas'
+import { useAtalhos } from './atalhos'
+import { AvisoGire, Barra } from './Barra'
 import { Lampada } from './Lampada'
 import { Lupa } from './Lupa'
 import { Referencia } from './Referencia'
-import { Relogio } from './Relogio'
+import { NeblinaDoCaso, RelogioDoCaso } from './RelogioDoCaso'
 import { Telegrama } from './Telegrama'
 import { criarCorpo, criarLaco, pintar, type Corpo } from './mola'
 import './mesa.css'
@@ -92,12 +94,18 @@ const ehReferencia = (j: Janela): j is Ref => j !== null && (REFERENCIAS as read
 
 export function Mesa({ dados }: { dados: CasoCarregado }) {
   const { caso, solucao } = dados
-  const mesa = useMesa()
+  // A mesa lê todo o estado menos o tempo gasto, que muda a cada segundo e só
+  // interessa ao relógio e à neblina (RelogioDoCaso.tsx).
+  const mesa = useMesa(
+    useShallow((s) => {
+      const { gastoMs: _gastoMs, ...resto } = s
+      return resto
+    }),
+  )
   const letraLegivel = useOpcoes((o) => o.letraLegivel)
   const relaxado = useOpcoes((o) => o.relaxado)
   // Relógio do caso (GDD 4.6): null no tutorial e no modo relaxado.
   const prazo = prazoMs(caso, relaxado)
-  const restante = prazo === null ? null : restanteMs(prazo, mesa.gastoMs)
   // Lâmpada de exame (Arquivo 2) e papéis virados no verso.
   const temLampada = caso.ferramentas.includes('lampada')
   const virados = useMemo(() => new Set(mesa.versos), [mesa.versos])
@@ -253,34 +261,8 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
     return () => clearInterval(id)
   }, [relogioAndando, passarTempo])
 
-  // Partida ranqueada: quando o relógio começa, o servidor anota a hora (uma vez por partida).
-  // Só com apelido escolhido: sem ele nada vai para o ranking. Quem escolhe o apelido no meio
-  // do caso ganha o registro nessa hora; o relógio do navegador continua valendo como teto.
-  const apelido = useOpcoes((o) => o.apelido)
-  const pedindoInicio = useRef(false)
-  useEffect(() => {
-    if (!apelido || !relogioAndando || mesa.relaxado || mesa.inicioRanking || pedindoInicio.current) return
-    pedindoInicio.current = true
-    void pedirInicio(caso.id).then((id) => {
-      pedindoInicio.current = false
-      if (id && useMesa.getState().casoId === caso.id) useMesa.getState().guardarInicioRanking(id)
-    })
-  }, [apelido, relogioAndando, mesa.relaxado, mesa.inicioRanking, caso.id])
-
-  // Avisos de prazo para quem não está olhando o relógio (e para o leitor de tela).
-  const restanteAntes = useRef(restante)
-  useEffect(() => {
-    const antes = restanteAntes.current
-    restanteAntes.current = restante
-    if (antes === null || restante === null || restante >= antes) return
-    if (antes > 300_000 && restante <= 300_000 && restante > 0) avisar('Faltam 5 minutos para o prazo.', 4000)
-    else if (antes > 60_000 && restante <= 60_000 && restante > 0)
-      avisar('Falta 1 minuto para o prazo.', 4000)
-    else if (antes > 0 && restante === 0)
-      avisar('O prazo acabou. Você ainda pode acusar, mas sem bônus de tempo.', 6000)
-    // No último minuto o relógio de bolso tiquetaqueia cada vez mais depressa (GDD 8).
-    som.tiquetaque(restante)
-  }, [restante, avisar])
+  // Partida ranqueada: quando o relógio começa, o servidor anota a hora (src/ranking/inicio.ts).
+  useInicioRanking(caso.id, relogioAndando && !mesa.relaxado, mesa.inicioRanking)
 
   const mandarTelegrama = () => {
     const doc = caso.documentos.find((d) => d.id === caso.telegrama?.documento)
@@ -520,45 +502,26 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
     mesa.recomecar()
   }
 
-  // Teclado (GDD 7): Shift lupa, C caderno, Q quadro, R arrumar, Esc/Espaço fecham.
-  useEffect(() => {
-    const digitando = (e: KeyboardEvent) =>
-      e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement
-    const desce = (e: KeyboardEvent) => {
-      if (e.key === 'Shift' && !digitando(e)) return setShift(true)
-      if (janela === 'quadro') return // o quadro trata o próprio teclado
-      if (e.key === 'Escape') {
-        if (janela) return setJanela(null)
-        if (selecao) {
-          getSelection()?.removeAllRanges()
-          return setSelecao(null)
-        }
-        return fecharAmpliado()
-      }
-      if (digitando(e) || janela || e.metaKey || e.ctrlKey || e.altKey) return
-      if (e.key === ' ' && ampliado) {
-        e.preventDefault()
-        fecharAmpliado()
-      } else if (e.key === 'r' || e.key === 'R') arrumar()
-      else if (e.key === 'c' || e.key === 'C') {
-        const s = useMesa.getState()
-        s.abrirCaderno(!s.caderno.aberto)
-      } else if (e.key === 'q' || e.key === 'Q') abrirQuadro()
-      else if ((e.key === 'l' || e.key === 'L') && temLampada) useMesa.getState().alternarLampada()
-    }
-    const sobe = (e: KeyboardEvent) => e.key === 'Shift' && setShift(false)
-    const perdeu = () => setShift(false)
-    addEventListener('keydown', desce)
-    addEventListener('keyup', sobe)
-    addEventListener('blur', perdeu)
-    // Sinal para os testes de ponta a ponta: os atalhos já respondem.
-    palco.current?.setAttribute('data-atalhos', 'prontos')
-    return () => {
-      removeEventListener('keydown', desce)
-      removeEventListener('keyup', sobe)
-      removeEventListener('blur', perdeu)
-    }
-  }, [ampliado, janela, selecao, arrumar, fecharAmpliado, abrirQuadro, temLampada])
+  // Teclado (GDD 7): atalhos da mesa em atalhos.ts.
+  const fecharJanelaPorTecla = useCallback(() => setJanela(null), [])
+  const limparSelecao = useCallback(() => {
+    getSelection()?.removeAllRanges()
+    setSelecao(null)
+  }, [])
+  useAtalhos({
+    janela,
+    quadroAberto: janela === 'quadro',
+    ampliado,
+    temSelecao: !!selecao,
+    temLampada,
+    palco,
+    setShift,
+    fecharJanela: fecharJanelaPorTecla,
+    limparSelecao,
+    fecharAmpliado,
+    arrumar,
+    abrirQuadro,
+  })
 
   // Arrastar: a posição segue o ponteiro; a velocidade inclina o papel.
   const arrasto = useRef<{ id: string; dx: number; dy: number; r0: number; ux: number; t: number } | null>(
@@ -713,6 +676,22 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
               className="pg"
               dangerouslySetInnerHTML={{ __html: html[(virados.has(d.id) && d.verso) || d.frente] ?? '' }}
             />
+            {/* O canto dobrado vira o papel: funciona com toque, mouse e teclado. */}
+            {d.verso && (
+              <button
+                type="button"
+                className="virar"
+                aria-label={`Virar ${d.nome}`}
+                title="Virar o papel"
+                onPointerDown={(e) => e.stopPropagation()}
+                onDoubleClick={(e) => e.stopPropagation()}
+                onKeyDown={(e) => e.stopPropagation()}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  virarPapel(d.id)
+                }}
+              />
+            )}
           </div>
         ))}
 
@@ -744,7 +723,7 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
           </div>
         )}
 
-        <Atmosfera progresso={prazo === null ? 0 : Math.min(1, mesa.gastoMs / prazo)} />
+        <NeblinaDoCaso prazo={prazo} />
         <div className="janela-caixilho" aria-hidden="true" />
 
         <Caderno
@@ -782,9 +761,7 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
           </>
         )}
 
-        {prazo !== null && restante !== null && mesa.pastaAberta && (
-          <Relogio prazo={prazo} restante={restante} />
-        )}
+        <RelogioDoCaso prazo={prazo} visivel={mesa.pastaAberta} avisar={avisar} />
 
         {janela === 'telegrama' && (
           <>
@@ -849,48 +826,19 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
           {aviso}
         </div>
 
-        <div className="hud">
-          <span>
-            Clique duplo lê · <kbd>Shift</kbd> lupa
-            {temLampada && (
-              <>
-                {' '}
-                · <kbd>L</kbd> lâmpada
-              </>
-            )}{' '}
-            · <kbd>C</kbd> caderno · <kbd>Q</kbd> quadro
-          </span>
-          <span className="placar" data-testid="placar">
-            {caso.dicasGratis ? 'Dicas grátis' : `Relatório: ${100 - desconto}%`}
-          </span>
-          <button type="button" className="acusar" onClick={abrirRelatorio} disabled={!mesa.pastaAberta}>
-            {mesa.resultado ? 'Ver resultado' : 'Fazer acusação'}
-          </button>
-          <button type="button" onClick={() => setJanela('telegrama')} disabled={!mesa.pastaAberta}>
-            Telegrama
-          </button>
-          <button type="button" onClick={arrumar} disabled={!mesa.pastaAberta}>
-            Arrumar
-          </button>
-          <button type="button" onClick={recomecar}>
-            Recomeçar
-          </button>
-          <button type="button" onClick={() => setJanela('opcoes')}>
-            Opções
-          </button>
-          <button type="button" onClick={() => useTela.getState().ir('menu')}>
-            Menu
-          </button>
-        </div>
+        <Barra
+          temLampada={temLampada}
+          placar={caso.dicasGratis ? 'Dicas grátis' : `Relatório: ${100 - desconto}%`}
+          pastaAberta={mesa.pastaAberta}
+          temResultado={!!mesa.resultado}
+          aoAcusar={abrirRelatorio}
+          aoTelegrafar={() => setJanela('telegrama')}
+          aoArrumar={arrumar}
+          aoRecomecar={recomecar}
+          aoAbrirOpcoes={() => setJanela('opcoes')}
+        />
       </div>
-      {/* Só aparece em tela estreita e em pé (CSS): a mesa de 1280 × 720 fica ilegível assim. */}
-      <div className="gire" role="note" aria-label="Vire o aparelho">
-        <span className="gire-icone" aria-hidden="true" />
-        <p>Vire o aparelho de lado para ver a mesa inteira.</p>
-        <button type="button" onClick={() => useTela.getState().ir('menu')}>
-          Voltar ao menu
-        </button>
-      </div>
+      <AvisoGire />
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
+import { useMesa } from './estado/mesa'
 
 interface Estado {
   erro: boolean
@@ -37,6 +38,8 @@ export class ErroGeral extends Component<{ children: ReactNode }, Estado> {
               type="button"
               onClick={() => {
                 // A mesa do caso aberto é o estado que mais muda; os casos resolvidos ficam.
+                // clearStorage apaga também o que a gravação adiada ainda não escreveu.
+                useMesa.persist.clearStorage()
                 localStorage.removeItem('tinta-neblina:mesa')
                 location.assign('/')
               }}

@@ -1666,17 +1666,25 @@ button.escaninho.brilha::after,
     0 0 30px 10px rgba(140, 80, 255, 0.35);
 }
 
-/* Papel com verso: canto dobrado; V ou clique direito vira. */
-.papel.tem-verso:not(.brilha)::after {
-  content: '';
+/* Papel com verso: o canto dobrado é um botão que vira o papel (também V ou clique direito). */
+.papel .virar {
   position: absolute;
   right: 0;
   bottom: 0;
-  width: 18px;
-  height: 18px;
-  background: linear-gradient(135deg, transparent 50%, rgba(120, 95, 60, 0.45) 50%);
-  pointer-events: none;
   z-index: 2;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(135deg, transparent 50%, rgba(120, 95, 60, 0.5) 50%);
+  cursor: pointer;
+}
+.papel .virar:hover {
+  background: linear-gradient(135deg, transparent 50%, rgba(150, 105, 45, 0.85) 50%);
+}
+.papel .virar:focus-visible {
+  outline: 2px solid #ffd27a;
+  outline-offset: 2px;
 }
 
 /* Tabela de tintas: vidrinhos no escaninho e a janela de consulta. */

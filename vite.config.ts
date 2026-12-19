@@ -24,6 +24,21 @@ function cabecalhosDoSite() {
 export default defineConfig({
   plugins: [react()],
   preview: { headers: cabecalhosDoSite() },
+  build: {
+    // O maior arquivo é o PixiJS da neblina (~680 kB), que só carrega depois que a mesa aparece.
+    chunkSizeWarningLimit: 800,
+    rolldownOptions: {
+      output: {
+        // As bibliotecas mudam pouco: num arquivo próprio, ficam no cache entre uma versão do jogo e outra.
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+            { name: 'bibliotecas', test: /node_modules[\\/](zod|zustand)[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
   test: {
     include: ['src/**/*.test.{ts,tsx}'],
     environment: 'jsdom',
