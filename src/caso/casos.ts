@@ -4,8 +4,11 @@ import { Caso, Solucao } from './schema'
  * Carrega os casos da pasta `casos/` no build. O Zod confere cada arquivo:
  * um erro de escrita num caso quebra o build em vez de aparecer no jogo.
  *
- * No modo relaxado a solução vai para o navegador. No modo ranqueado (fase 4)
- * ela sai daqui e passa a viver só na função do servidor.
+ * A solução vai para o navegador: o jogo funciona sem internet e mostra a
+ * solução comentada no resultado. Quem joga um caso uma vez já sabe as
+ * respostas, então escondê-las protegeria pouco o ranking. A proteção fica no
+ * servidor: ele recalcula a nota, mede o tempo pelo próprio relógio e limita
+ * os pedidos (src/ranking/servidor.ts).
  */
 
 const arquivosCaso = import.meta.glob<unknown>('/casos/*/caso.json', { eager: true, import: 'default' })

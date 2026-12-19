@@ -19,6 +19,25 @@ export function jogadorId(): string {
   return id
 }
 
+/**
+ * Pede ao servidor o registro de início de uma partida ranqueada. Sem conexão
+ * devolve null: o jogo segue, só a nota não entra no ranking.
+ */
+export async function pedirInicio(casoId: string): Promise<string | null> {
+  try {
+    const resposta = await fetch('/api/inicio', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ jogador: jogadorId(), caso: casoId }),
+    })
+    if (!resposta.ok) return null
+    const corpo = (await resposta.json().catch(() => ({}))) as { inicio?: unknown }
+    return typeof corpo.inicio === 'string' ? corpo.inicio : null
+  } catch {
+    return null
+  }
+}
+
 /** O que aconteceu com a nota do último relatório resolvido. */
 export type SituacaoEnvio =
   | { estado: 'enviando' }
@@ -39,7 +58,12 @@ const marcar = (casoId: string, situacao: SituacaoEnvio) => useEnvio.setState({ 
  * fora o caso sem relógio, o caso em que o modo relaxado foi usado e quem
  * ainda não escolheu apelido.
  */
-export async function enviarNota(casoId: string, entrega: Entrega, relaxado: boolean) {
+export async function enviarNota(
+  casoId: string,
+  entrega: Entrega,
+  relaxado: boolean,
+  inicio: string | null = null,
+) {
   if (relaxado) return marcar(casoId, { estado: 'fora', motivo: 'relaxado' })
   if (entrega.tempoRestante === null) return marcar(casoId, { estado: 'fora', motivo: 'sem-relogio' })
   const apelido = useOpcoes.getState().apelido
@@ -49,7 +73,7 @@ export async function enviarNota(casoId: string, entrega: Entrega, relaxado: boo
     const resposta = await fetch('/api/ranking', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ jogador: jogadorId(), apelido, caso: casoId, entrega }),
+      body: JSON.stringify({ jogador: jogadorId(), apelido, caso: casoId, entrega, inicio }),
     })
     const corpo = (await resposta.json().catch(() => ({}))) as { pontos?: number; erro?: string }
     if (!resposta.ok || corpo.pontos === undefined)
