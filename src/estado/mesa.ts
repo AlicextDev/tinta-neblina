@@ -25,6 +25,10 @@ interface Partida {
   pilha: string[]
   /** Lupa pega no escaninho (fica ligada sem segurar Shift). */
   lupa: boolean
+  /** Lâmpada de exame acesa (Arquivo 2): a mesa escurece e a tinta invisível aparece. */
+  lampada: boolean
+  /** Papéis virados, mostrando o verso. */
+  versos: string[]
   /** Envelopes de dica abertos, na ordem em que foram abertos. */
   dicas: NivelDica[]
   caderno: { aberto: boolean; aba: AbaCaderno }
@@ -56,6 +60,9 @@ interface EstadoMesa extends Partida {
   trazerParaFrente: (id: string) => void
   arrumar: (poses: Record<string, Pose>) => void
   alternarLupa: () => void
+  alternarLampada: (acesa?: boolean) => void
+  /** Vira o papel; com `verso`, põe no lado pedido. */
+  virar: (id: string, verso?: boolean) => void
   abrirDica: (n: NivelDica) => void
   abrirCaderno: (aberto: boolean, aba?: AbaCaderno) => void
   guardarRecorte: (recorte: Recorte) => void
@@ -77,6 +84,8 @@ export const partidaNova = (): Partida => ({
   poses: {},
   pilha: [],
   lupa: false,
+  lampada: false,
+  versos: [],
   dicas: [],
   caderno: { aberto: true, aba: 'recortes' },
   recortes: [],
@@ -113,6 +122,13 @@ export const useMesa = create<EstadoMesa>()(
         set((s) => (s.pilha.at(-1) === id ? s : { pilha: [...s.pilha.filter((p) => p !== id), id] })),
       arrumar: (poses) => set((s) => ({ poses: { ...s.poses, ...poses } })),
       alternarLupa: () => set((s) => ({ lupa: !s.lupa })),
+      alternarLampada: (acesa) => set((s) => ({ lampada: acesa ?? !s.lampada })),
+      virar: (id, verso) =>
+        set((s) => {
+          const virado = s.versos.includes(id)
+          if ((verso ?? !virado) === virado) return s
+          return { versos: virado ? s.versos.filter((v) => v !== id) : [...s.versos, id] }
+        }),
       abrirDica: (n) => set((s) => (s.dicas.includes(n) ? s : { dicas: [...s.dicas, n] })),
       abrirCaderno: (aberto, aba) => set((s) => ({ caderno: { aberto, aba: aba ?? s.caderno.aba } })),
       guardarRecorte: (recorte) =>
@@ -151,7 +167,7 @@ export const useMesa = create<EstadoMesa>()(
     }),
     {
       name: 'tinta-neblina:mesa',
-      version: 3,
+      version: 4,
       // Da versão 1 (só a mesa) aproveita a posição dos papéis e zera o resto.
       migrate: (salvo, versao) => {
         const antigo = (salvo ?? {}) as Partial<EstadoMesa>
@@ -164,7 +180,7 @@ export const useMesa = create<EstadoMesa>()(
             pilha: antigo.pilha ?? [],
           }
         }
-        // Da versão 2 para a 3: entram o relógio, o telegrama e o modo relaxado.
+        // Da versão 2 para a 3 entram o relógio, o telegrama e o modo relaxado; na 4, a lâmpada e o verso.
         return { ...partidaNova(), ...antigo } as EstadoMesa
       },
     },

@@ -23,6 +23,12 @@ const SAUDACAO: Record<Tratamento, string> = {
 }
 
 /** Menu inicial (GDD 6): escolha de tratamento, continuar, seleção de casos e opções. */
+/** Arquivos da temporada 1 (GDD 9), com os meses de cada um. */
+const ARQUIVOS = [
+  { numero: 1, titulo: 'Primeiros papéis (março a maio de 1889)' },
+  { numero: 2, titulo: 'Tinta invisível (junho a agosto de 1889)' },
+].filter((a) => casos.some((c) => c.caso.arquivo === a.numero))
+
 /** Janelas de texto do menu, abertas pelo botão de mesmo nome. */
 const JANELAS = {
   ranking: { titulo: 'Ranking', conteudo: () => <Ranking /> },
@@ -57,8 +63,7 @@ export function Menu() {
     naMesa ??
     casos[0]
   // O fichário traz as fichas dos casos já resolvidos, em ordem.
-  const fichasAteCaso =
-    casos.filter((c) => c.caso.arquivo === 1).findIndex((c) => !resolvidos[c.caso.id]) + 1 || 99
+  const fichasAteCaso = casos.find((c) => !resolvidos[c.caso.id])?.caso.numero ?? 99
 
   const jogar = (id: string) => {
     useMesa.getState().iniciarCaso(id)
@@ -126,36 +131,46 @@ export function Menu() {
             </div>
           </section>
 
-          <section className="menu-casos" aria-labelledby="casos-titulo">
-            <h2 id="casos-titulo">Arquivo 1 · Primeiros papéis (março a maio de 1889)</h2>
-            <ol>
-              {casos.map(({ caso }) => {
-                const feito = resolvidos[caso.id]
-                const aberto = abertos.has(caso.id)
-                return (
-                  <li key={caso.id} className={feito ? 'feito' : aberto ? 'aberto' : 'trancado'}>
-                    <button type="button" disabled={!aberto} onClick={() => jogar(caso.id)}>
-                      <span className="numero">Caso nº {caso.numero}</span>
-                      <span className="titulo">{caso.titulo}</span>
-                      <span className="data">{dataPorExtenso(caso.data)}</span>
-                      <span className="estado">
-                        {feito
-                          ? `Resolvido · ${feito.lupas} de 5 lupas · ${feito.total} pontos`
-                          : aberto
-                            ? caso.id === casoId
-                              ? 'Em andamento'
-                              : 'Liberado'
-                            : 'Trancado: resolva o caso anterior'}
-                      </span>
-                    </button>
-                  </li>
-                )
-              })}
-            </ol>
-            <p className="menu-nota">
-              Abrir outro caso recomeça a mesa dele. Os casos resolvidos guardam a melhor nota.
-            </p>
-          </section>
+          {ARQUIVOS.map((arquivo) => (
+            <section
+              key={arquivo.numero}
+              className="menu-casos"
+              aria-labelledby={`casos-titulo-${arquivo.numero}`}
+            >
+              <h2 id={`casos-titulo-${arquivo.numero}`}>
+                Arquivo {arquivo.numero} · {arquivo.titulo}
+              </h2>
+              <ol>
+                {casos
+                  .filter(({ caso }) => caso.arquivo === arquivo.numero)
+                  .map(({ caso }) => {
+                    const feito = resolvidos[caso.id]
+                    const aberto = abertos.has(caso.id)
+                    return (
+                      <li key={caso.id} className={feito ? 'feito' : aberto ? 'aberto' : 'trancado'}>
+                        <button type="button" disabled={!aberto} onClick={() => jogar(caso.id)}>
+                          <span className="numero">Caso nº {caso.numero}</span>
+                          <span className="titulo">{caso.titulo}</span>
+                          <span className="data">{dataPorExtenso(caso.data)}</span>
+                          <span className="estado">
+                            {feito
+                              ? `Resolvido · ${feito.lupas} de 5 lupas · ${feito.total} pontos`
+                              : aberto
+                                ? caso.id === casoId
+                                  ? 'Em andamento'
+                                  : 'Liberado'
+                                : 'Trancado: resolva o caso anterior'}
+                          </span>
+                        </button>
+                      </li>
+                    )
+                  })}
+              </ol>
+            </section>
+          ))}
+          <p className="menu-nota">
+            Abrir outro caso recomeça a mesa dele. Os casos resolvidos guardam a melhor nota.
+          </p>
         </>
       )}
 

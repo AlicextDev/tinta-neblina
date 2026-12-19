@@ -275,12 +275,12 @@ function Mapa() {
 }
 
 export function Fichario({ numero }: { numero: number }) {
-  const { fichas, crane } = fichasAte(numero)
+  const { fichas, crane, depoisDeCrewe } = fichasAte(numero)
   return (
     <>
       <h2 id="ref-titulo">Fichário da delegacia</h2>
       <div className="sub2">Gabinete de Exame de Papéis · fichas dos casos já fechados</div>
-      {fichas.length === 0 && <p>Ainda não há fichas: nenhum caso do arquivo foi fechado.</p>}
+      {fichas.length === 0 && <p>Ainda não há fichas: nenhum caso foi fechado.</p>}
       <div className="fichas">
         {fichas.map((f) => (
           <section key={f.nome} className="ficha-policia">
@@ -297,8 +297,21 @@ export function Fichario({ numero }: { numero: number }) {
         ))}
         {crane.length > 0 && (
           <section className="ficha-policia crane">
-            <h3>Crane, H. — paradeiro desconhecido</h3>
-            <div className="situacao">“Empréstimos.” Não consta no anuário. Lacre de cera com um grou.</div>
+            {depoisDeCrewe ? (
+              <>
+                <h3>O grou: quem cobra depois de Crewe?</h3>
+                <div className="situacao">
+                  “H. Crane” era Hollis Crewe, preso em maio. O lacre do grou continua aparecendo.
+                </div>
+              </>
+            ) : (
+              <>
+                <h3>Crane, H. — paradeiro desconhecido</h3>
+                <div className="situacao">
+                  “Empréstimos.” Não consta no anuário. Lacre de cera com um grou.
+                </div>
+              </>
+            )}
             <ul>
               {crane.map((n) => (
                 <li key={n}>{n}</li>
@@ -307,6 +320,92 @@ export function Fichario({ numero }: { numero: number }) {
           </section>
         )}
       </div>
+    </>
+  )
+}
+
+/** Tabela de tintas (GDD 9.2): como cada tinta e cada cola aparecem à luz do dia e sob a lâmpada. */
+const TINTAS: Array<{ nome: string; uso: string; dia: string; lampada: string; amostra: string }> = [
+  {
+    nome: 'Tinta ferrogálica',
+    uso: 'a tinta preta comum, de escrever e de assinar',
+    dia: 'preta, puxando para o castanho com o tempo',
+    lampada: 'fica escura; não brilha',
+    amostra: 'ferrogalica',
+  },
+  {
+    nome: 'Anilina violeta',
+    uso: 'tinta de ateliê, de copiar e de carimbo',
+    dia: 'violeta; em traço fino, quase preta',
+    lampada: 'brilha em violeta forte',
+    amostra: 'anilina',
+  },
+  {
+    nome: 'Leite ou suco de limão',
+    uso: 'a tinta invisível dos bilhetes escondidos',
+    dia: 'não aparece',
+    lampada: 'aparece em azul pálido',
+    amostra: 'uv',
+  },
+  {
+    nome: 'Escrita raspada',
+    uso: 'letras tiradas com lâmina para escrever outra coisa por cima',
+    dia: 'some; o papel fica fosco e áspero',
+    lampada: 'o traço antigo volta em lilás fraco',
+    amostra: 'raspado',
+  },
+  {
+    nome: 'Cola fresca',
+    uso: 'goma de envelope aplicada há poucos dias',
+    dia: 'transparente',
+    lampada: 'brilha bem mais que a cola velha',
+    amostra: 'cola-fresca',
+  },
+  {
+    nome: 'Cola velha',
+    uso: 'goma de fábrica ou de meses atrás',
+    dia: 'amarelada',
+    lampada: 'brilho fraco, opaco',
+    amostra: 'cola-velha',
+  },
+]
+
+function TabelaDeTintas() {
+  return (
+    <>
+      <h2 id="ref-titulo">Tabela de tintas</h2>
+      <div className="sub2">Laboratório da Polícia · para uso com a lâmpada de exame</div>
+      <table className="tintas">
+        <thead>
+          <tr>
+            <th scope="col">Tinta ou cola</th>
+            <th scope="col">À luz do dia</th>
+            <th scope="col">Sob a lâmpada</th>
+          </tr>
+        </thead>
+        <tbody>
+          {TINTAS.map((t) => (
+            <tr key={t.nome}>
+              <th scope="row">
+                {t.nome}
+                <small>{t.uso}</small>
+              </th>
+              <td>
+                <span className={`amostra dia ${t.amostra}`} aria-hidden="true">
+                  Abc
+                </span>
+                {t.dia}
+              </td>
+              <td>
+                <span className={`amostra noite ${t.amostra}`} aria-hidden="true">
+                  Abc
+                </span>
+                {t.lampada}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </>
   )
 }
@@ -328,7 +427,9 @@ function conteudo(qual: Ref, caso: Caso) {
     case 'mapa-do-bairro':
       return <Mapa />
     case 'fichario-da-delegacia':
-      return <Fichario numero={caso.arquivo === 1 ? caso.numero : 99} />
+      return <Fichario numero={caso.numero} />
+    case 'tabela-de-tintas':
+      return <TabelaDeTintas />
   }
 }
 

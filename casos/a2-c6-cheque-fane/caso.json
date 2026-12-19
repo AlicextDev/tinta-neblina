@@ -1,0 +1,142 @@
+{
+  "id": "a2-c6-cheque-fane",
+  "arquivo": 2,
+  "numero": 6,
+  "titulo": "O cheque de cinco libras",
+  "data": "1889-06-05",
+  "dificuldade": "medio",
+  "tempoLimiteMin": 20,
+  "dicasGratis": false,
+  "ferramentas": ["lupa", "lampada"],
+  "referencias": ["tabela-de-tintas", "fichario-da-delegacia"],
+  "suspeitos": [
+    {
+      "id": "fane",
+      "nome": "Odile Fane",
+      "relacao": "Modista que recebeu o cheque",
+      "alibi": "O cheque já chegou escrito “cinquenta”; achou que era adiantamento do vestido de noiva"
+    },
+    {
+      "id": "pike",
+      "nome": "Harold Pike",
+      "relacao": "Mordomo dos Larkspur, levou o cheque",
+      "alibi": "Entregou o cheque exatamente como a patroa escreveu"
+    },
+    {
+      "id": "toby",
+      "nome": "Toby Wren",
+      "relacao": "Mensageiro do ateliê, 14 anos",
+      "alibi": "Levou ao banco um envelope fechado e voltou com outro envelope fechado"
+    }
+  ],
+  "documentos": [
+    {
+      "id": "doc-bilhete",
+      "nome": "Bilhete do inspetor",
+      "tipo": "bilhete",
+      "local": "mesa",
+      "frente": "docs/bilhete-inspetor.html",
+      "verso": null,
+      "tamanho": [280, 340],
+      "posicao": [250, 420, -4],
+      "trechos": [{ "id": "t-quarta", "texto": "quarta, 5 de junho" }]
+    },
+    {
+      "id": "doc-cheque",
+      "nome": "Cheque nº 4471",
+      "tipo": "cheque",
+      "local": "mesa",
+      "frente": "docs/cheque.html",
+      "verso": null,
+      "tamanho": [440, 200],
+      "posicao": [660, 430, 2],
+      "trechos": [
+        { "id": "t-quenta", "texto": "quenta" },
+        { "id": "t-raspado", "texto": "cinco" }
+      ]
+    },
+    {
+      "id": "doc-canhoto",
+      "nome": "Canhoto do talão da Sra. Larkspur",
+      "tipo": "registro",
+      "local": "escaninho",
+      "frente": "docs/canhoto.html",
+      "verso": null,
+      "tamanho": [300, 190],
+      "posicao": [980, 400, -3],
+      "trechos": [{ "id": "t-canhoto", "texto": "£5 (cinco libras)" }]
+    },
+    {
+      "id": "doc-recibo",
+      "nome": "Recibo do Ateliê Fane",
+      "tipo": "recibo",
+      "local": "escaninho",
+      "frente": "docs/recibo-fane.html",
+      "verso": null,
+      "tamanho": [320, 230],
+      "posicao": [420, 560, 3],
+      "trechos": [{ "id": "t-recibo", "texto": "um cheque de £5 (cinco libras)" }]
+    },
+    {
+      "id": "doc-banco",
+      "nome": "Comprovante do Banco Holloway",
+      "tipo": "comprovante",
+      "local": "escaninho",
+      "frente": "docs/comprovante-banco.html",
+      "verso": "docs/comprovante-verso.html",
+      "tamanho": [340, 250],
+      "posicao": [760, 560, -2],
+      "trechos": [
+        { "id": "t-envelope", "texto": "entregue ao portador em envelope fechado" },
+        { "id": "t-mensageiro", "texto": "ao meu mensageiro. O. F." }
+      ]
+    },
+    {
+      "id": "doc-cartao",
+      "nome": "Cartão achado na gaveta do ateliê",
+      "tipo": "cartao",
+      "local": "escaninho",
+      "frente": "docs/cartao-gaveta.html",
+      "verso": null,
+      "tamanho": [290, 190],
+      "posicao": [1040, 580, 4],
+      "trechos": [{ "id": "t-juros", "texto": "Quarenta e cinco libras" }]
+    },
+    {
+      "id": "doc-queixa",
+      "nome": "Queixa da cozinheira dos Larkspur",
+      "tipo": "carta",
+      "local": "escaninho",
+      "frente": "docs/queixa-cozinheira.html",
+      "verso": null,
+      "tamanho": [300, 240],
+      "posicao": [180, 580, -3],
+      "trechos": [{ "id": "t-apostas", "texto": "o Sr. Pike anda apostando nos cavalos" }]
+    }
+  ],
+  "acusacao": {
+    "quem": [
+      { "id": "fane", "texto": "Odile Fane" },
+      { "id": "pike", "texto": "Harold Pike" },
+      { "id": "toby", "texto": "Toby Wren" }
+    ],
+    "como": [
+      { "id": "raspou", "texto": "Raspou “cinco” e escreveu “cinquenta” por cima, em tinta violeta" },
+      { "id": "trocou", "texto": "Trocou o cheque por outro, já preenchido" },
+      { "id": "banco", "texto": "O banco pagou o valor errado" }
+    ],
+    "porque": [
+      { "id": "grou", "texto": "Pagar os juros devidos ao grou" },
+      { "id": "apostas", "texto": "Pagar dívidas de apostas" },
+      { "id": "casaco", "texto": "Ficar com a diferença para comprar um casaco" }
+    ]
+  },
+  "dicas": [
+    { "nivel": "olhar", "alvo": "doc-cheque" },
+    { "nivel": "foco", "alvo": "t-quenta" },
+    {
+      "nivel": "pergunta",
+      "texto": "Sob a lâmpada, que pedaço do valor brilha em violeta? E quem nesta história escreve com tinta violeta?"
+    }
+  ]
+}

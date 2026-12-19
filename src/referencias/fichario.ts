@@ -5,7 +5,7 @@
  */
 
 export interface Ficha {
-  /** Caso do Arquivo 1 que abriu a ficha. */
+  /** Caso que abriu a ficha. */
   caso: number
   nome: string
   situacao: string
@@ -46,6 +46,15 @@ export const FICHAS: Ficha[] = [
       'A quermesse era patrocinada por Lady Honoria Vale.',
     ],
   },
+  {
+    caso: 5,
+    nome: 'Crewe, Hollis',
+    situacao: 'Preso pelo livro de cautelas da Casa de Penhores Wexley (maio de 1889)',
+    notas: [
+      'Secretário da Associação de Comerciantes; assinava os empréstimos como “H. Crane”.',
+      'Depois da prisão chegou um cartão com o lacre do grou: “Uma mão a menos. O grou tem outras.”',
+    ],
+  },
 ]
 
 /** Aparições de H. Crane e do selo do grou, caso a caso. */
@@ -54,15 +63,18 @@ const CRANE: Record<number, string> = {
   2: 'Caso 2: o lacre do grou na cautela da Wexley e no bilhete “H.C.”.',
   3: 'Caso 3: pagou a cópia de vidro na Oficina Tapp.',
   4: 'Caso 4: benfeitor que doou o relógio da rifa; “H.C.” no livro de caixa.',
+  5: 'Caso 5: “H. Crane” era Hollis Crewe, preso; um cartão com o grou chega depois da prisão.',
 }
 
-/** Fichas que o examinador já tem quando abre o caso deste número no Arquivo 1. */
-export function fichasAte(numero: number): { fichas: Ficha[]; crane: string[] } {
+/** Fichas que o examinador já tem quando abre o caso deste número (a numeração segue entre os arquivos). */
+export function fichasAte(numero: number): { fichas: Ficha[]; crane: string[]; depoisDeCrewe: boolean } {
   const anteriores = (n: number) => n < numero
   return {
     fichas: FICHAS.filter((f) => anteriores(f.caso)),
     crane: Object.entries(CRANE)
       .filter(([n]) => anteriores(Number(n)))
       .map(([, t]) => t),
+    // Do caso 6 em diante o grou continua cobrando, com Crewe já preso.
+    depoisDeCrewe: numero > 5,
   }
 }

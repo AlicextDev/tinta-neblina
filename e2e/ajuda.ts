@@ -5,9 +5,9 @@ import { expect, type Page } from '@playwright/test'
 
 export const papel = (page: Page, id: string) => page.locator(`[data-doc="${id}"]`)
 
-export async function abrirPasta(page: Page) {
+export async function abrirPasta(page: Page, papeis = 3) {
   await page.getByTestId('pasta').click()
-  await expect(page.locator('.papel')).toHaveCount(3)
+  await expect(page.locator('.papel')).toHaveCount(papeis)
 }
 
 export async function tirar(page: Page, nome: string) {
@@ -37,7 +37,7 @@ export async function recortar(page: Page, doc: string, trecho: string) {
 }
 
 /** Liga, no quadro, o recorte com este texto a uma etiqueta de álibi ou motivo. */
-export async function ligar(page: Page, texto: string, etiqueta: RegExp, tipo: string) {
+export async function ligar(page: Page, texto: string | RegExp, etiqueta: RegExp, tipo: string) {
   await page.locator('.cartao', { hasText: texto }).click()
   await page.getByRole('button', { name: etiqueta }).click()
   await page.getByRole('menuitem', { name: tipo }).click()

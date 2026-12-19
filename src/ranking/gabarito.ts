@@ -9,6 +9,8 @@ import c4 from '../../casos/a1-c4-rifa-associacao/caso.json'
 import s4 from '../../casos/a1-c4-rifa-associacao/solucao.json'
 import c5 from '../../casos/a1-c5-livro-de-cautelas/caso.json'
 import s5 from '../../casos/a1-c5-livro-de-cautelas/solucao.json'
+import c6 from '../../casos/a2-c6-cheque-fane/caso.json'
+import s6 from '../../casos/a2-c6-cheque-fane/solucao.json'
 
 /**
  * Casos e soluções do lado do servidor. A função da Cloudflare não tem o
@@ -22,6 +24,7 @@ export const GABARITO = new Map(
     [c3, s3],
     [c4, s4],
     [c5, s5],
+    [c6, s6],
   ].map(([c, s]) => {
     const caso = Caso.parse(c)
     return [caso.id, { caso, solucao: Solucao.parse(s) }] as const
