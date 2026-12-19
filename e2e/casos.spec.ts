@@ -253,6 +253,13 @@ test('caso 6: a lâmpada revela o raspado e o verso do comprovante mostra o bilh
   await banco.press('v')
   await expect(banco).toContainText('envelope fechado')
   await expect(banco).not.toContainText('ao meu mensageiro')
+  // No toque não há clique direito nem tecla: o canto dobrado é um botão que também vira o papel.
+  // (Aqui outro papel cobre o canto, então o botão é usado pelo teclado.)
+  const virar = page.getByRole('button', { name: 'Virar Comprovante do Banco Holloway' })
+  await virar.press('Enter')
+  await expect(banco).toContainText('ao meu mensageiro. O. F.')
+  await virar.press('Enter')
+  await expect(banco).toContainText('envelope fechado')
 
   // O fichário já traz Crewe preso e a ficha do grou trocou de título.
   await page.getByRole('button', { name: 'Fichário da delegacia: consultar' }).click()

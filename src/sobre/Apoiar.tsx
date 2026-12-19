@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import QRCode from 'qrcode'
 import { PIX, type DadosPix } from './apoio'
 import { codigoPix } from './pix'
 
@@ -12,9 +11,12 @@ export function Apoiar({ pix = PIX }: { pix?: DadosPix | null }) {
   useEffect(() => {
     if (!codigo) return
     let vivo = true
-    QRCode.toString(codigo, { type: 'svg', margin: 1, color: { dark: '#2a1a0e', light: '#fbf6e6' } }).then(
-      (s) => vivo && setSvg(s),
-    )
+    // O gerador de QR só é baixado quando a janela de apoio abre.
+    void import('qrcode')
+      .then(({ default: QRCode }) =>
+        QRCode.toString(codigo, { type: 'svg', margin: 1, color: { dark: '#2a1a0e', light: '#fbf6e6' } }),
+      )
+      .then((s) => vivo && setSvg(s))
     return () => {
       vivo = false
     }

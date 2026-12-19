@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useMesa } from '../estado/mesa'
 import { apagarMeusDados } from '../ranking/cliente'
 import { useOpcoes } from '../estado/opcoes'
 
@@ -18,6 +19,8 @@ export function Privacidade() {
 
   const apagarTudo = async () => {
     await apagarMeusDados()
+    // A mesa grava com atraso: limpa também o que ainda não foi gravado.
+    useMesa.persist.clearStorage()
     localStorage.clear()
     location.reload()
   }

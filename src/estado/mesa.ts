@@ -1,5 +1,6 @@
 import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
+import { createJSONStorage, persist } from 'zustand/middleware'
+import { armazenamentoAdiado } from './armazenamento'
 import type { Resultado } from '../caso/pontuacao'
 import { avancar } from '../caso/relogio'
 import type { Pergunta, TipoLigacao } from '../caso/schema'
@@ -172,6 +173,8 @@ export const useMesa = create<EstadoMesa>()(
     }),
     {
       name: 'tinta-neblina:mesa',
+      // O relógio muda o estado a cada segundo: a gravação espera um pouco e junta as mudanças.
+      storage: createJSONStorage(() => armazenamentoAdiado(localStorage)),
       version: 5,
       // Da versão 1 (só a mesa) aproveita a posição dos papéis e zera o resto.
       migrate: (salvo, versao) => {

@@ -34,21 +34,21 @@ Fase 2 do roadmap (MVP jogável) fechada e fase 3 em andamento: ciclos 1 a 3 pro
 
 ### Controles
 
-| Ação                         | Mouse                                                     | Teclado            |
-| ---------------------------- | --------------------------------------------------------- | ------------------ |
-| Mover documento              | Arrastar                                                  | —                  |
-| Ler (ampliar) e fechar       | Clique duplo                                              | Enter · Esc        |
-| Lupa                         | Clique no escaninho da lupa                               | Segurar Shift      |
-| Lâmpada de exame (Arquivo 2) | Clique no escaninho da lâmpada                            | L                  |
-| Virar o papel (verso)        | Clique direito no papel com canto dobrado                 | V no papel em foco |
-| Recortar trecho              | Selecionar texto no papel ampliado e clicar em “Recortar” | —                  |
-| Abrir e fechar o caderno     | Aba do caderno                                            | C                  |
-| Quadro de conexões           | Quadro de cortiça na parede ou botão do caderno           | Q                  |
-| Arrumar a mesa               | Botão “Arrumar”                                           | R                  |
-| Telegrama ao inspetor        | Botão “Telegrama”                                         | —                  |
-| Letra legível, leitura       | Botão “Opções”                                            | —                  |
-| Som e volumes                | Botão “Opções”                                            | —                  |
-| Voltar ao menu               | Botão “Menu”                                              | —                  |
+| Ação                         | Mouse                                                      | Teclado            |
+| ---------------------------- | ---------------------------------------------------------- | ------------------ |
+| Mover documento              | Arrastar                                                   | —                  |
+| Ler (ampliar) e fechar       | Clique duplo                                               | Enter · Esc        |
+| Lupa                         | Clique no escaninho da lupa                                | Segurar Shift      |
+| Lâmpada de exame (Arquivo 2) | Clique no escaninho da lâmpada                             | L                  |
+| Virar o papel (verso)        | Canto dobrado do papel (toque ou clique) ou clique direito | V no papel em foco |
+| Recortar trecho              | Selecionar texto no papel ampliado e clicar em “Recortar”  | —                  |
+| Abrir e fechar o caderno     | Aba do caderno                                             | C                  |
+| Quadro de conexões           | Quadro de cortiça na parede ou botão do caderno            | Q                  |
+| Arrumar a mesa               | Botão “Arrumar”                                            | R                  |
+| Telegrama ao inspetor        | Botão “Telegrama”                                          | —                  |
+| Letra legível, leitura       | Botão “Opções”                                             | —                  |
+| Som e volumes                | Botão “Opções”                                             | —                  |
+| Voltar ao menu               | Botão “Menu”                                               | —                  |
 
 ## Como rodar
 
