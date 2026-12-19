@@ -1,0 +1,38 @@
+{
+  "caso": "a2-c6-cheque-fane",
+  "respostas": {
+    "quem": { "resposta": "fane", "provas": ["t-recibo", "t-mensageiro"] },
+    "como": { "resposta": "raspou", "provas": ["t-quenta", "t-raspado"] },
+    "porque": { "resposta": "grou", "provas": ["t-juros"] }
+  },
+  "deducoes": [
+    {
+      "de": "t-recibo",
+      "para": "alibi:fane",
+      "tipo": "contradiz",
+      "texto": "O recibo de Mme Fane contradiz o álibi dela"
+    },
+    {
+      "de": "t-canhoto",
+      "alternativas": ["t-recibo"],
+      "para": "alibi:pike",
+      "tipo": "confirma",
+      "texto": "O canhoto confirma o álibi de Pike"
+    },
+    {
+      "de": "t-envelope",
+      "alternativas": ["t-mensageiro"],
+      "para": "alibi:toby",
+      "tipo": "confirma",
+      "texto": "O comprovante do banco confirma o álibi de Toby"
+    }
+  ],
+  "explicacao": [
+    "**Quem:** o recibo, escrito pela própria Mme Fane, diz que ela recebeu “um cheque de £5 (cinco libras)”. O cheque não chegou escrito “cinquenta”.",
+    "**Como:** sob a lâmpada, “cinco” aparece raspado por baixo de “cinquenta”. Só “quenta” e o zero de £50 brilham em violeta: a tabela de tintas mostra que é anilina, a mesma tinta violeta do recibo e do bilhete colado no verso do comprovante. O resto do cheque é tinta ferrogálica, da Sra. Larkspur.",
+    "**Por quê:** o cartão da gaveta cobra £45 de juros para sábado, 8 de junho, com o lacre do grou. A diferença entre £50 e £5 são exatamente £45.",
+    "**Álibis confirmados:** o canhoto da Sra. Larkspur registra £5, como Pike disse. O comprovante do banco entregou as notas em envelope fechado, como Toby contou, a pedido de “O. F.”.",
+    "**Pista falsa:** o mordomo aposta nos cavalos, mas não tocou no cheque depois de entregá-lo.",
+    "**O grou:** Crewe está preso desde maio, e mesmo assim alguém continua cobrando juros com o lacre dele."
+  ]
+}

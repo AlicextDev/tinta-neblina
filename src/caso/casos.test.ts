@@ -17,6 +17,13 @@ const pastas = readdirSync(raiz, { withFileTypes: true })
 
 const ler = (...p: string[]) => readFileSync(join(raiz, ...p), 'utf8')
 
+/** Frente e verso de um documento, juntos: os trechos podem estar em qualquer lado. */
+const lerFaces = (pasta: string, doc: { frente: string; verso: string | null }) =>
+  [doc.frente, doc.verso]
+    .filter((f): f is string => f !== null)
+    .map((f) => ler(pasta, f))
+    .join('\n')
+
 describe.each(pastas)('caso %s', (pasta) => {
   const caso = Caso.parse(JSON.parse(ler(pasta, 'caso.json')))
   const solucao = Solucao.parse(JSON.parse(ler(pasta, 'solucao.json')))
@@ -32,11 +39,11 @@ describe.each(pastas)('caso %s', (pasta) => {
   it.each(caso.documentos.map((d) => [d.id, d] as const))(
     '%s: cada trecho está marcado no HTML',
     (_, doc) => {
-      const html = ler(pasta, doc.frente)
+      const html = lerFaces(pasta, doc)
       const el = new DOMParser().parseFromString(html, 'text/html')
       for (const t of doc.trechos) {
         const marcado = el.querySelector(`[data-t="${t.id}"]`)
-        expect(marcado, `falta data-t="${t.id}" em ${doc.frente}`).not.toBeNull()
+        expect(marcado, `falta data-t="${t.id}" em ${doc.frente} ou no verso`).not.toBeNull()
         expect(marcado!.textContent?.trim()).toBe(t.texto)
       }
     },
@@ -44,7 +51,7 @@ describe.each(pastas)('caso %s', (pasta) => {
 
   it('usa a letra de mão pela variável --mao, para a opção “letra legível” funcionar', () => {
     for (const doc of caso.documentos) {
-      expect(ler(pasta, doc.frente), doc.frente).not.toMatch(/Kalam|Caveat/)
+      expect(lerFaces(pasta, doc), doc.frente).not.toMatch(/Kalam|Caveat/)
     }
   })
 
@@ -52,8 +59,7 @@ describe.each(pastas)('caso %s', (pasta) => {
     const ano = Number(caso.data.slice(0, 4))
     let conferidas = 0
     for (const doc of caso.documentos) {
-      const texto =
-        new DOMParser().parseFromString(ler(pasta, doc.frente), 'text/html').body.textContent ?? ''
+      const texto = new DOMParser().parseFromString(lerFaces(pasta, doc), 'text/html').body.textContent ?? ''
       for (const m of texto.matchAll(DATA_ESCRITA)) {
         const semana = DIAS_DA_SEMANA.indexOf(m[1].toLowerCase() as (typeof DIAS_DA_SEMANA)[number])
         const mes = MESES.indexOf(m[3].toLowerCase() as (typeof MESES)[number]) + 1
@@ -69,7 +75,7 @@ describe.each(pastas)('caso %s', (pasta) => {
   it('não tem trechos marcados no HTML que faltam no JSON', () => {
     const declarados = new Set(caso.documentos.flatMap((d) => d.trechos.map((t) => t.id)))
     for (const doc of caso.documentos) {
-      const el = new DOMParser().parseFromString(ler(pasta, doc.frente), 'text/html')
+      const el = new DOMParser().parseFromString(lerFaces(pasta, doc), 'text/html')
       for (const m of el.querySelectorAll('[data-t]')) {
         expect(declarados.has(m.getAttribute('data-t')!), `${doc.frente}: ${m.getAttribute('data-t')}`).toBe(
           true,

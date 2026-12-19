@@ -19,6 +19,7 @@ import { Atmosfera } from './Atmosfera'
 import { Escrivaninha } from './Escrivaninha'
 import { Opcoes } from './Opcoes'
 import { montarGavetas, restantes } from './gavetas'
+import { Lampada } from './Lampada'
 import { Lupa } from './Lupa'
 import { Referencia } from './Referencia'
 import { Relogio } from './Relogio'
@@ -97,6 +98,13 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
   // Relógio do caso (GDD 4.6): null no tutorial e no modo relaxado.
   const prazo = prazoMs(caso, relaxado)
   const restante = prazo === null ? null : restanteMs(prazo, mesa.gastoMs)
+  // Lâmpada de exame (Arquivo 2) e papéis virados no verso.
+  const temLampada = caso.ferramentas.includes('lampada')
+  const virados = useMemo(() => new Set(mesa.versos), [mesa.versos])
+  const virarPapel = (id: string) => {
+    useMesa.getState().virar(id)
+    som.tocar('folhear')
+  }
   const { iniciarCaso } = mesa
   const palco = useRef<HTMLDivElement>(null)
   const escala = useRef({ k: 1, x: 0, y: 0 })
@@ -291,7 +299,7 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
     const g = gavetas[i]
     if (g.tipo === 'referencia') return setJanela(g.ref)
     if (g.tipo === 'lupa') return mesa.alternarLupa()
-    if (g.tipo === 'lampada') return balancar(i)
+    if (g.tipo === 'lampada') return temLampada ? mesa.alternarLampada() : balancar(i)
     if (!mesa.pastaAberta) return balancar(i)
     if (g.tipo === 'documento') {
       const [proximo] = restantes(g, (id) => !!mesa.poses[id])
@@ -455,6 +463,12 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
       fecharAmpliado()
       ampliar(r.doc)
     }
+    // O trecho pode estar no verso: o papel vira para o lado dele.
+    const doc = caso.documentos.find((d) => d.id === r.doc)
+    if (r.trecho && doc?.verso) {
+      const noVerso = (html[doc.verso] ?? '').includes(`data-t="${r.trecho}"`)
+      useMesa.getState().virar(r.doc, noVerso)
+    }
     if (r.trecho) setPiscar({ doc: r.doc, trecho: r.trecho, vez: Date.now() })
   }
 
@@ -516,6 +530,7 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
         const s = useMesa.getState()
         s.abrirCaderno(!s.caderno.aberto)
       } else if (e.key === 'q' || e.key === 'Q') abrirQuadro()
+      else if ((e.key === 'l' || e.key === 'L') && temLampada) useMesa.getState().alternarLampada()
     }
     const sobe = (e: KeyboardEvent) => e.key === 'Shift' && setShift(false)
     const perdeu = () => setShift(false)
@@ -529,7 +544,7 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
       removeEventListener('keyup', sobe)
       removeEventListener('blur', perdeu)
     }
-  }, [ampliado, janela, selecao, arrumar, fecharAmpliado, abrirQuadro])
+  }, [ampliado, janela, selecao, arrumar, fecharAmpliado, abrirQuadro, temLampada])
 
   // Arrastar: a posição segue o ponteiro; a velocidade inclina o papel.
   const arrasto = useRef<{ id: string; dx: number; dy: number; r0: number; ux: number; t: number } | null>(
@@ -608,6 +623,7 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
           naMesa={(id) => !!mesa.poses[id]}
           dicasAbertas={mesa.dicas}
           lupa={mesa.lupa}
+          lampada={mesa.lampada}
           brilham={escaninhosBrilhando}
           balanca={balanca}
           aoUsar={usarEscaninho}
@@ -637,6 +653,8 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
             className={[
               'papel',
               ampliado === d.id && 'ampliado',
+              d.verso && 'tem-verso',
+              virados.has(d.id) && 'virado',
               brilhando && efeitos.brilham.has(d.id) && 'brilha',
             ]
               .filter(Boolean)
@@ -645,7 +663,11 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
             role="group"
             aria-roledescription="documento"
             tabIndex={0}
-            aria-label={`${d.nome}. Enter ou clique duplo para ler.`}
+            aria-label={
+              d.verso
+                ? `${d.nome}, ${virados.has(d.id) ? 'verso' : 'frente'}. Enter ou clique duplo para ler; V ou clique direito para virar.`
+                : `${d.nome}. Enter ou clique duplo para ler.`
+            }
             style={{
               width: d.tamanho[0],
               height: d.tamanho[1],
@@ -659,7 +681,13 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
               if (ampliado === d.id) fecharAmpliado()
               else ampliar(d.id)
             }}
+            onContextMenu={(e) => {
+              if (!d.verso) return
+              e.preventDefault()
+              virarPapel(d.id)
+            }}
             onKeyDown={(e) => {
+              if ((e.key === 'v' || e.key === 'V') && d.verso) return virarPapel(d.id)
               if (e.key !== 'Enter') return
               if (ampliado === d.id) fecharAmpliado()
               else ampliar(d.id)
@@ -667,7 +695,10 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
           >
             <div className="sombra" />
             {/* O HTML dos documentos vem dos arquivos do próprio repositório. */}
-            <div className="pg" dangerouslySetInnerHTML={{ __html: html[d.frente] ?? '' }} />
+            <div
+              className="pg"
+              dangerouslySetInnerHTML={{ __html: html[(virados.has(d.id) && d.verso) || d.frente] ?? '' }}
+            />
           </div>
         ))}
 
@@ -721,8 +752,10 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
           paraPalco={paraPalco}
         />
 
+        <Lampada acesa={temLampada && mesa.lampada && janela === null} paraPalco={paraPalco} palco={palco} />
+
         <Lupa
-          ligada={(mesa.lupa || shift) && janela === null}
+          ligada={(mesa.lupa || shift) && janela === null && !(temLampada && mesa.lampada)}
           topo={TAMPO}
           paraPalco={paraPalco}
           palco={palco}
@@ -804,7 +837,14 @@ export function Mesa({ dados }: { dados: CasoCarregado }) {
 
         <div className="hud">
           <span>
-            Clique duplo lê · <kbd>Shift</kbd> lupa · <kbd>C</kbd> caderno · <kbd>Q</kbd> quadro
+            Clique duplo lê · <kbd>Shift</kbd> lupa
+            {temLampada && (
+              <>
+                {' '}
+                · <kbd>L</kbd> lâmpada
+              </>
+            )}{' '}
+            · <kbd>C</kbd> caderno · <kbd>Q</kbd> quadro
           </span>
           <span className="placar" data-testid="placar">
             {caso.dicasGratis ? 'Dicas grátis' : `Relatório: ${100 - desconto}%`}

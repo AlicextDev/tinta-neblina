@@ -1614,3 +1614,170 @@ button.escaninho.brilha::after,
   background: #fbf6e6;
   color: #2a1a0e;
 }
+
+/* Lâmpada de exame (Arquivo 2): a mesa escurece fora do facho. */
+.lampada-luz {
+  position: absolute;
+  inset: 0;
+  z-index: 510;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s;
+  background: radial-gradient(
+    circle var(--raio) at var(--x, 640px) var(--y, 440px),
+    rgba(40, 20, 90, 0.3) 0,
+    rgba(30, 14, 70, 0.45) 72%,
+    rgba(6, 4, 16, 0.84) 100%
+  );
+}
+.lampada-luz.acesa {
+  opacity: 1;
+}
+.sob-lampada .atmosfera {
+  opacity: 0.15;
+  transition: opacity 0.35s;
+}
+
+.lampada-guardada {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  width: 34px;
+  height: 46px;
+  margin-left: -17px;
+  border-radius: 12px 12px 4px 4px;
+  background: linear-gradient(#3d3350, #241d31);
+  box-shadow: inset 0 -10px 0 #6b5a2e;
+}
+.lampada-guardada::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 6px;
+  width: 20px;
+  height: 14px;
+  border-radius: 50%;
+  background: #6e5b97;
+}
+.lampada-guardada.acesa::before {
+  background: #d6b2ff;
+  box-shadow:
+    0 0 12px 4px rgba(170, 110, 255, 0.8),
+    0 0 30px 10px rgba(140, 80, 255, 0.35);
+}
+
+/* Papel com verso: canto dobrado; V ou clique direito vira. */
+.papel.tem-verso:not(.brilha)::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 18px;
+  height: 18px;
+  background: linear-gradient(135deg, transparent 50%, rgba(120, 95, 60, 0.45) 50%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Tabela de tintas: vidrinhos no escaninho e a janela de consulta. */
+.vidros {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  display: flex;
+  gap: 5px;
+  transform: translateX(-50%);
+}
+.vidro {
+  width: 16px;
+  height: 34px;
+  border-radius: 4px 4px 3px 3px;
+  border-top: 7px solid #6b4a24;
+  box-shadow: inset -3px 0 0 rgba(255, 255, 255, 0.18);
+}
+.vidro.preto {
+  background: #1d1712;
+}
+.vidro.violeta {
+  background: #4a2c7d;
+}
+.vidro.claro {
+  background: rgba(240, 236, 220, 0.75);
+}
+
+.ref-tabela-de-tintas {
+  width: 720px;
+}
+.tintas {
+  width: 100%;
+  border-collapse: collapse;
+}
+.tintas th,
+.tintas td {
+  padding: 7px 8px;
+  border-bottom: 1px solid rgba(90, 62, 30, 0.25);
+  text-align: left;
+  vertical-align: top;
+}
+.tintas tbody th small {
+  display: block;
+  font-weight: normal;
+  font-style: italic;
+}
+.amostra {
+  display: inline-block;
+  min-width: 46px;
+  margin-right: 8px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font:
+    700 16px 'IM Fell English',
+    serif;
+  text-align: center;
+}
+.amostra.dia {
+  background: #f6ecd2;
+  color: #2a1a0e;
+}
+.amostra.dia.anilina {
+  color: #4a2c7d;
+}
+.amostra.dia.uv,
+.amostra.dia.raspado {
+  color: transparent;
+  text-decoration: underline dotted rgba(90, 62, 30, 0.4);
+}
+.amostra.dia.cola-fresca {
+  color: transparent;
+  background: linear-gradient(#f6ecd2, #f6ecd2) padding-box;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.8);
+}
+.amostra.dia.cola-velha {
+  color: transparent;
+  background: #e9d49a;
+}
+.amostra.noite {
+  background: #1a1430;
+  color: #8a7fa3;
+}
+.amostra.noite.anilina {
+  color: #f3dcff;
+  text-shadow: 0 0 6px #a050ff;
+}
+.amostra.noite.uv {
+  color: #d3e5ff;
+  text-shadow: 0 0 6px #8fb7ff;
+}
+.amostra.noite.raspado {
+  color: #cdb8f2;
+  text-shadow: 0 0 4px rgba(180, 140, 255, 0.9);
+}
+.amostra.noite.cola-fresca {
+  color: transparent;
+  background: #5c4f9e;
+  box-shadow: 0 0 10px 2px rgba(150, 120, 255, 0.8);
+}
+.amostra.noite.cola-velha {
+  color: transparent;
+  background: #2e2748;
+}

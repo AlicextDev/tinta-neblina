@@ -18,6 +18,7 @@ export const REFERENCIAS = [
   'anuario-de-enderecos',
   'mapa-do-bairro',
   'fichario-da-delegacia',
+  'tabela-de-tintas',
 ] as const
 export type Referencia = (typeof REFERENCIAS)[number]
 

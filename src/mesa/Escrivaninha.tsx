@@ -32,6 +32,14 @@ function ObjetoDeReferencia({ ref_ }: { ref_: Referencia }) {
           <span className="ficha-pontinha" />
         </span>
       )
+    case 'tabela-de-tintas':
+      return (
+        <span className="vidros">
+          <span className="vidro preto" />
+          <span className="vidro violeta" />
+          <span className="vidro claro" />
+        </span>
+      )
   }
 }
 
@@ -42,12 +50,16 @@ interface Props {
   naMesa: (docId: string) => boolean
   dicasAbertas: NivelDica[]
   lupa: boolean
+  /** Lâmpada de exame acesa; só existe nos casos que a têm em `ferramentas`. */
+  lampada: boolean
   /** Escaninhos que brilham por causa de uma dica (documento ainda guardado). */
   brilham: Set<number>
   /** Escaninho que balança (lâmpada trancada, pasta fechada). */
   aoUsar: (i: number) => void
   balanca: number | null
 }
+
+const liberada = (props: Props) => props.caso.ferramentas.includes('lampada')
 
 function ficha(g: Gaveta, props: Props): { titulo: string; texto: string; aviso?: string } {
   switch (g.tipo) {
@@ -73,7 +85,13 @@ function ficha(g: Gaveta, props: Props): { titulo: string; texto: string; aviso?
     case 'lupa':
       return { titulo: 'Lupa', texto: 'Clique para pegar ou guardar. Também funciona segurando Shift.' }
     case 'lampada':
-      return { titulo: 'Lâmpada de exame', texto: 'Revela tinta invisível. Chega no Arquivo 2.' }
+      return liberada(props)
+        ? {
+            titulo: 'Lâmpada de exame',
+            texto: 'Clique para acender ou apagar. Também funciona com a tecla L.',
+            aviso: 'Mostra o que foi raspado, lavado ou escrito com tinta invisível.',
+          }
+        : { titulo: 'Lâmpada de exame', texto: 'Revela tinta invisível. Chega no Arquivo 2.' }
     default:
       return { titulo: '', texto: '' }
   }
@@ -109,7 +127,8 @@ function rotulo(g: Gaveta, props: Props): string {
     case 'lupa':
       return props.lupa ? 'Guardar a lupa, em uso' : 'Pegar a lupa'
     case 'lampada':
-      return 'Lâmpada de exame, trancada até o Arquivo 2'
+      if (!liberada(props)) return 'Lâmpada de exame, trancada até o Arquivo 2'
+      return props.lampada ? 'Apagar a lâmpada de exame, acesa' : 'Acender a lâmpada de exame'
     default:
       return ''
   }
@@ -156,7 +175,12 @@ function Conteudo({ g, props }: { g: Gaveta; props: Props }) {
         </>
       )
     case 'lampada':
-      return (
+      return liberada(props) ? (
+        <>
+          <span className={`lampada-guardada${props.lampada ? ' acesa' : ''}`} />
+          <span className="etiqueta">{props.lampada ? 'Acesa' : 'Lâmpada'}</span>
+        </>
+      ) : (
         <>
           <span className="cadeado" />
           <span className="etiqueta trancada">Arquivo 2</span>
@@ -187,7 +211,7 @@ export function Escrivaninha(props: Props) {
           const classes = [
             'escaninho',
             vazio && 'vazio',
-            g.tipo === 'lampada' && 'trancado',
+            g.tipo === 'lampada' && !liberada(props) && 'trancado',
             brilham.has(i) && 'brilha',
             balanca === i && 'balanca',
           ]

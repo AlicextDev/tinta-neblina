@@ -44,7 +44,7 @@ export function montarGavetas(caso: Caso): Gaveta[] {
     { tipo: 'dica', nivel: 2 },
     { tipo: 'dica', nivel: 3 },
     { tipo: 'lupa' },
-    // A lâmpada de exame fica trancada até o Arquivo 2.
+    // A lâmpada de exame fica trancada até o caso que a traz em `ferramentas` (Arquivo 2).
     { tipo: 'lampada' },
     { tipo: 'decoracao', enfeite: 'cartas' },
   ]
@@ -92,5 +92,10 @@ export const NOME_REFERENCIA: Record<
     nome: 'Fichário da delegacia',
     etiqueta: 'Fichário',
     ficha: 'Fichas de quem passou pelos casos anteriores. Clique para consultar.',
+  },
+  'tabela-de-tintas': {
+    nome: 'Tabela de tintas',
+    etiqueta: 'Tintas',
+    ficha: 'Como cada tinta e cada cola aparecem sob a lâmpada de exame. Clique para consultar.',
   },
 }

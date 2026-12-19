@@ -8,7 +8,7 @@ Jogo de investigação para navegador. Londres, 1889: o jogador é o examinador 
 
 ## Estado
 
-Fase 2 do roadmap (MVP jogável) fechada e fase 3 em andamento: ciclos 1 a 3 prontos, a parte de código do ciclo 4 feita e os ciclos 5 e 6 fechados: os cinco casos do Arquivo 1 são jogáveis do começo ao fim, a partir de um menu inicial. O ciclo 7 trouxe o ranking (Cloudflare Pages Functions e D1), e o ciclo 8, a privacidade, os créditos e o apoio ao jogo.
+Fase 2 do roadmap (MVP jogável) fechada e fase 3 em andamento: ciclos 1 a 3 prontos, a parte de código do ciclo 4 feita e os ciclos 5 e 6 fechados: os cinco casos do Arquivo 1 são jogáveis do começo ao fim, a partir de um menu inicial. O ciclo 7 trouxe o ranking (Cloudflare Pages Functions e D1), o ciclo 8, a privacidade, os créditos e o apoio ao jogo, e o ciclo 9 abriu o Arquivo 2 com a lâmpada de exame, o verso dos papéis e o caso 6.
 
 - [x] Projeto com Vite, React e TypeScript, lint, formatação, testes e CI
 - [x] Formato do caso em Zod e caso 1 (Confeitaria Ashby) em JSON, com os documentos em HTML
@@ -29,23 +29,26 @@ Fase 2 do roadmap (MVP jogável) fechada e fase 3 em andamento: ciclos 1 a 3 pro
 - [ ] Ciclo 7: teste do Arquivo 1 inteiro com jogadores
 - [x] Ciclo 8: política de privacidade, créditos e apoio por Pix
 - [ ] Ciclo 8: chave Pix
+- [x] Ciclo 9: lâmpada de exame, tabela de tintas, verso dos documentos e caso 6 (O cheque de cinco libras)
 - [x] Publicação no Cloudflare Pages: https://tinta-neblina.pages.dev
 
 ### Controles
 
-| Ação                     | Mouse                                                     | Teclado       |
-| ------------------------ | --------------------------------------------------------- | ------------- |
-| Mover documento          | Arrastar                                                  | —             |
-| Ler (ampliar) e fechar   | Clique duplo                                              | Enter · Esc   |
-| Lupa                     | Clique no escaninho da lupa                               | Segurar Shift |
-| Recortar trecho          | Selecionar texto no papel ampliado e clicar em “Recortar” | —             |
-| Abrir e fechar o caderno | Aba do caderno                                            | C             |
-| Quadro de conexões       | Quadro de cortiça na parede ou botão do caderno           | Q             |
-| Arrumar a mesa           | Botão “Arrumar”                                           | R             |
-| Telegrama ao inspetor    | Botão “Telegrama”                                         | —             |
-| Letra legível, leitura   | Botão “Opções”                                            | —             |
-| Som e volumes            | Botão “Opções”                                            | —             |
-| Voltar ao menu           | Botão “Menu”                                              | —             |
+| Ação                         | Mouse                                                     | Teclado            |
+| ---------------------------- | --------------------------------------------------------- | ------------------ |
+| Mover documento              | Arrastar                                                  | —                  |
+| Ler (ampliar) e fechar       | Clique duplo                                              | Enter · Esc        |
+| Lupa                         | Clique no escaninho da lupa                               | Segurar Shift      |
+| Lâmpada de exame (Arquivo 2) | Clique no escaninho da lâmpada                            | L                  |
+| Virar o papel (verso)        | Clique direito no papel com canto dobrado                 | V no papel em foco |
+| Recortar trecho              | Selecionar texto no papel ampliado e clicar em “Recortar” | —                  |
+| Abrir e fechar o caderno     | Aba do caderno                                            | C                  |
+| Quadro de conexões           | Quadro de cortiça na parede ou botão do caderno           | Q                  |
+| Arrumar a mesa               | Botão “Arrumar”                                           | R                  |
+| Telegrama ao inspetor        | Botão “Telegrama”                                         | —                  |
+| Letra legível, leitura       | Botão “Opções”                                            | —                  |
+| Som e volumes                | Botão “Opções”                                            | —                  |
+| Voltar ao menu               | Botão “Menu”                                              | —                  |
 
 ## Como rodar
 
@@ -98,11 +101,13 @@ prototipos/               protótipos em HTML usados para validar o design
 1. Crie `casos/<id>/` com `caso.json`, `solucao.json` e os documentos em `docs/`.
 2. Marque no HTML cada trecho que pode virar prova com `data-t="t-…"` e declare o mesmo trecho, com o mesmo texto, em `caso.json`.
 3. Em `solucao.json`, escreva cada dedução com o texto que aparece no resultado e a solução comentada em `explicacao`. No último caso de um arquivo, `gancho` traz o envelope que o inspetor manda no fim. Se outro trecho prova a mesma dedução, liste-o em `alternativas`.
-4. Em `referencias`, liste o que fica nos escaninhos: `almanaque-1889`, `horario-de-trens`, `tabela-de-moedas`, `guia-de-carimbos`, `anuario-de-enderecos`, `mapa-do-bairro` ou `fichario-da-delegacia`. Lugares novos entram no mapa (`src/referencias/mapa.ts`); quem reaparece em casos seguintes ganha ficha em `src/referencias/fichario.ts`. Nomes e endereços novos entram no anuário (`src/referencias/anuario.ts`).
+4. Em `referencias`, liste o que fica nos escaninhos: `almanaque-1889`, `horario-de-trens`, `tabela-de-moedas`, `guia-de-carimbos`, `anuario-de-enderecos`, `mapa-do-bairro`, `fichario-da-delegacia` ou `tabela-de-tintas`. Lugares novos entram no mapa (`src/referencias/mapa.ts`); quem reaparece em casos seguintes ganha ficha em `src/referencias/fichario.ts`. Nomes e endereços novos entram no anuário (`src/referencias/anuario.ts`).
 5. Acrescente o caso em `src/ranking/gabarito.ts`, para o servidor do ranking conhecer a solução; um teste avisa se faltar.
 6. Se o caso tiver telegrama, declare `telegrama` (`pedido` e `documento`) e marque esse documento com `"local": "telegrama"`.
-7. Na letra de mão dos documentos, use `font-family: var(--mao)` (nunca Kalam direto), para a opção “letra legível” funcionar.
-8. Rode `npm test` e `npm run e2e`: os testes conferem o schema, se a solução bate com o caso, se cada trecho está marcado no HTML e se cada data escrita nos documentos (“sábado, 9 de março de 1889”) cai mesmo nesse dia da semana, e se nenhum papel transborda o próprio tamanho.
+7. Documento com dois lados: aponte `verso` para o segundo HTML; os trechos podem ficar em qualquer lado, e a dica vira o papel para o lado certo.
+8. Para a lâmpada de exame (só nos casos com `"lampada"` em `ferramentas`), use as classes `uv` (tinta invisível, some de dia), `raspado` (escrita raspada, some de dia) e `anilina` (tinta violeta; com `disfarcada`, quase preta de dia). Sob a lâmpada, as três brilham.
+9. Na letra de mão dos documentos, use `font-family: var(--mao)` (nunca Kalam direto), para a opção “letra legível” funcionar.
+10. Rode `npm test` e `npm run e2e`: os testes conferem o schema, se a solução bate com o caso, se cada trecho está marcado no HTML e se cada data escrita nos documentos (“sábado, 9 de março de 1889”) cai mesmo nesse dia da semana, e se nenhum papel transborda o próprio tamanho. Frente e verso são conferidos juntos.
 
 Os roteiros dos 15 casos da temporada 1 estão na seção 9 do GDD.
 

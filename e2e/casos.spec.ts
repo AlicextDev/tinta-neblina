@@ -1,8 +1,17 @@
 import { expect, test } from '@playwright/test'
-import { abrirCaso, abrirPasta, escolher, ligar, recortar, semProblemasGraves, tirarTodos } from './ajuda'
+import {
+  abrirCaso,
+  abrirPasta,
+  escolher,
+  ligar,
+  papel,
+  recortar,
+  semProblemasGraves,
+  tirarTodos,
+} from './ajuda'
 
 /**
- * Ciclos 5 e 6: casos 2 a 5, as referências de cada um, a passagem de um
+ * Ciclos 5, 6 e 9: casos 2 a 6, as referências de cada um, a passagem de um
  * caso para o seguinte e o menu inicial.
  */
 
@@ -12,6 +21,7 @@ const CASOS = [
   { id: 'a1-c3-joalheria-ferrand', titulo: 'O anel de vidro' },
   { id: 'a1-c4-rifa-associacao', titulo: 'O relógio da rifa' },
   { id: 'a1-c5-livro-de-cautelas', titulo: 'O livro de cautelas' },
+  { id: 'a2-c6-cheque-fane', titulo: 'O cheque de cinco libras', papeis: 2 },
 ]
 
 const anteriores = (i: number) => CASOS.slice(0, i).map((c) => c.id)
@@ -26,17 +36,20 @@ test('o caso 2 só abre depois de resolver o caso 1', async ({ page }) => {
   await expect(page.getByTestId('pasta')).toContainText('Caso nº 2')
 })
 
-for (const [i, { id, titulo }] of CASOS.entries()) {
+for (const [i, { id, titulo, papeis }] of CASOS.entries()) {
   test(`${titulo}: todo papel cabe no próprio tamanho`, async ({ page }) => {
     await abrirCaso(
       page,
       id,
       CASOS.slice(0, i).map((c) => c.id),
     )
-    await abrirPasta(page)
+    await abrirPasta(page, papeis)
     await tirarTodos(page)
     await page.getByRole('button', { name: 'Telegrama' }).click()
-    await page.getByRole('button', { name: 'Mandar telegrama' }).click()
+    await expect(page.getByRole('dialog', { name: 'Telegrama ao inspetor' })).toBeVisible()
+    const mandar = page.getByRole('button', { name: 'Mandar telegrama' })
+    if (await mandar.isVisible()) await mandar.click()
+    else await page.keyboard.press('Escape')
     const estouros = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>('[data-doc] .pg > div')]
         .filter((d) => d.scrollHeight > d.clientHeight + 1 || d.scrollWidth > d.clientWidth + 1)
@@ -199,6 +212,80 @@ test('caso 5: o fichário traz quatro fichas, e resolver o caso abre o envelope 
   await expect(resultado.getByRole('note', { name: 'Envelope do inspetor' })).toContainText(
     'o grou é outra pessoa',
   )
-  // O caso 5 fecha o arquivo: não há próximo caso.
-  await expect(resultado.getByRole('button', { name: /^Próximo caso/ })).toHaveCount(0)
+  // O caso 5 fecha o Arquivo 1; o próximo abre o Arquivo 2.
+  await resultado.getByRole('button', { name: 'Próximo caso: O cheque de cinco libras' }).click()
+  await expect(page.getByTestId('pasta')).toContainText('Caso nº 6')
+})
+
+test('caso 6: a lâmpada revela o raspado e o verso do comprovante mostra o bilhete de O. F.', async ({
+  page,
+}) => {
+  test.slow()
+  await abrirCaso(page, CASOS[5].id, anteriores(5))
+  await abrirPasta(page, 2)
+  const raspado = papel(page, 'doc-cheque').locator('[data-t="t-raspado"]')
+  const corDoRaspado = () => raspado.evaluate((el) => getComputedStyle(el).color)
+
+  // À luz do dia o “cinco” raspado não aparece; sob a lâmpada, sim.
+  expect(await corDoRaspado()).toBe('rgba(0, 0, 0, 0)')
+  await page.getByRole('button', { name: 'Acender a lâmpada de exame' }).click()
+  await expect(page.getByTestId('lampada')).toHaveClass(/acesa/)
+  expect(await corDoRaspado()).not.toBe('rgba(0, 0, 0, 0)')
+  await semProblemasGraves(page, 'mesa sob a lâmpada')
+  await page.keyboard.press('l')
+  await expect(page.getByTestId('lampada')).not.toHaveClass(/acesa/)
+
+  // O comprovante tem verso: clique direito vira, V desvira.
+  await tirarTodos(page)
+  const banco = papel(page, 'doc-banco')
+  await expect(banco).toHaveAttribute('aria-label', /frente.*V ou clique direito para virar/)
+  await banco.click({ button: 'right' })
+  await expect(banco).toContainText('ao meu mensageiro. O. F.')
+  await banco.press('v')
+  await expect(banco).toContainText('envelope fechado')
+  await expect(banco).not.toContainText('ao meu mensageiro')
+
+  // O fichário já traz Crewe preso e a ficha do grou trocou de título.
+  await page.getByRole('button', { name: 'Fichário da delegacia: consultar' }).click()
+  const fichario = page.getByRole('dialog', { name: 'Fichário da delegacia' })
+  await expect(fichario).toContainText('Crewe, Hollis')
+  await expect(fichario).toContainText('O grou: quem cobra depois de Crewe?')
+  await page.keyboard.press('Escape')
+
+  await page.getByRole('button', { name: 'Tabela de tintas: consultar' }).click()
+  const tabela = page.getByRole('dialog', { name: 'Tabela de tintas' })
+  await expect(tabela).toContainText('Anilina violeta')
+  await semProblemasGraves(page, 'tabela de tintas')
+  await page.keyboard.press('Escape')
+})
+
+test('resolve o caso 6 com o recibo, o cheque sob a lâmpada e o cartão do grou', async ({ page }) => {
+  test.slow()
+  await abrirCaso(page, CASOS[5].id, anteriores(5))
+  await abrirPasta(page, 2)
+  await tirarTodos(page)
+  await page.keyboard.press('l')
+  await recortar(page, 'doc-cheque', 't-quenta')
+  await page.keyboard.press('l')
+  await recortar(page, 'doc-recibo', 't-recibo')
+  await recortar(page, 'doc-cartao', 't-juros')
+  await recortar(page, 'doc-canhoto', 't-canhoto')
+  await recortar(page, 'doc-banco', 't-envelope')
+
+  await page.keyboard.press('q')
+  await ligar(page, 'um cheque de £5', /^Álibi de Odile/, 'contradiz ✕')
+  await ligar(page, /^£5 \(cinco libras\)/, /^Álibi de Harold/, 'confirma ✓')
+  await ligar(page, 'envelope fechado', /^Álibi de Toby/, 'confirma ✓')
+  await page.keyboard.press('Escape')
+
+  await page.getByRole('button', { name: 'Fazer acusação' }).click()
+  await escolher(page, 'Quem cometeu o crime?', 'Odile Fane', /um cheque de £5/)
+  await escolher(page, 'Como foi feito?', 'Raspou “cinco”', /^quenta/)
+  await escolher(page, 'Por quê?', 'Pagar os juros devidos ao grou', /Quarenta e cinco/)
+  await page.getByRole('button', { name: 'Assinar e entregar' }).click()
+
+  const resultado = page.getByRole('dialog', { name: 'Relatório aceito' })
+  await expect(resultado).toContainText('✓ O recibo de Mme Fane contradiz o álibi dela')
+  await expect(resultado).toContainText('✓ O canhoto confirma o álibi de Pike')
+  await expect(resultado).toContainText('✓ O comprovante do banco confirma o álibi de Toby')
 })

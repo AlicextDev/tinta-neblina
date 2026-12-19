@@ -705,3 +705,202 @@
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M5 19V4M15 19V3M5 11c3-1 7-1 10 0M15 3c3-2 6 1 3 4s-6 1-3-4' fill='none' stroke='%231f2a52' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M17 2l3 4' stroke='%231f2a52' stroke-width='1.2'/%3E%3C/svg%3E")
     no-repeat center / contain;
 }
+
+/*
+ * Arquivo 2: o que a lâmpada de exame revela. À luz do dia a tinta invisível
+ * (leite, limão) e o que foi raspado não aparecem; sob a lâmpada brilham. A
+ * anilina é a tinta violeta; com .disfarcada, quase preta à luz do dia.
+ */
+.uv,
+.raspado {
+  color: transparent;
+}
+.anilina {
+  color: #4a2c7d;
+}
+.anilina.disfarcada {
+  color: #1d1a26;
+}
+.sob-lampada .papel .uv {
+  color: #d3e5ff;
+  text-shadow:
+    0 0 4px #8fb7ff,
+    0 0 9px rgba(140, 180, 255, 0.8);
+}
+.sob-lampada .papel .raspado {
+  color: #cdb8f2;
+  text-shadow: 0 0 5px rgba(180, 140, 255, 0.9);
+}
+.sob-lampada .papel .anilina {
+  color: #f3dcff;
+  text-shadow:
+    0 0 4px #c27bff,
+    0 0 10px #a050ff;
+}
+
+/* Caso 6: cheque, canhoto, recibo do ateliê e comprovante do banco com verso. */
+.d-cheque {
+  position: relative;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 22px, rgba(60, 90, 110, 0.07) 22px 23px),
+    linear-gradient(#e6eadf, #dfe3d4);
+  border: 1px solid #8a9a8a;
+  padding: 12px 18px;
+  font: 18px/1.5 var(--mao);
+  color: #1d1712;
+}
+.d-cheque .cab {
+  display: flex;
+  justify-content: space-between;
+  font:
+    600 14px 'Cormorant Garamond',
+    serif;
+  color: #2f4a4a;
+  letter-spacing: 0.04em;
+}
+.d-cheque .data {
+  text-align: right;
+}
+.d-cheque .linha b {
+  font-weight: normal;
+}
+.d-cheque .sobrescrito {
+  position: relative;
+  display: inline-block;
+}
+.d-cheque .por-baixo {
+  position: absolute;
+  left: 2px;
+  top: 0.45em;
+  font-size: 0.92em;
+  pointer-events: none;
+}
+.sob-lampada .papel .d-cheque .por-baixo {
+  pointer-events: auto;
+}
+.d-cheque .pe {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  margin-top: 8px;
+}
+.d-cheque .valor {
+  padding: 2px 10px;
+  border: 1px solid #6a7a6a;
+  font-size: 20px;
+}
+.d-cheque .assina {
+  font-size: 20px;
+  border-top: 1px solid #6a7a6a;
+  padding: 0 14px;
+}
+
+.d-canhoto {
+  background: #e9e4d6;
+  border-right: 2px dashed #9a9080;
+  padding: 12px 16px;
+  font:
+    14px/1.5 'Cormorant Garamond',
+    serif;
+}
+.d-canhoto .cab {
+  margin-bottom: 6px;
+  font-weight: 700;
+  color: #2f4a4a;
+}
+.d-canhoto .f {
+  display: flex;
+  gap: 10px;
+  border-bottom: 1px dotted rgba(60, 60, 60, 0.3);
+}
+.d-canhoto .f span {
+  width: 42px;
+  font-style: italic;
+}
+.d-canhoto .f b {
+  font: 400 16px var(--mao);
+}
+
+.d-recibo-fane {
+  background: #f5eee2;
+  padding: 14px 18px;
+  font: 16px/1.4 var(--mao);
+}
+.d-recibo-fane .cab {
+  text-align: center;
+  font:
+    400 18px 'IM Fell English',
+    serif;
+  color: #3b2a4a;
+}
+.d-recibo-fane .sub {
+  margin-bottom: 8px;
+  text-align: center;
+  font:
+    italic 13px 'Cormorant Garamond',
+    serif;
+}
+.d-recibo-fane p {
+  margin: 0 0 6px;
+}
+.d-recibo-fane .who {
+  text-align: right;
+  font-size: 18px;
+}
+
+.d-banco .sub {
+  margin-bottom: 6px;
+  text-align: center;
+  font-style: italic;
+}
+.d-banco .l {
+  display: flex;
+  gap: 10px;
+  border-bottom: 1px dotted rgba(60, 60, 60, 0.3);
+  padding: 2px 0;
+}
+.d-banco .l span {
+  width: 64px;
+  flex: none;
+  font-style: italic;
+}
+.d-banco .vire {
+  margin-top: 8px;
+  text-align: right;
+  font-size: 13px;
+  font-style: italic;
+  color: #6a4a2a;
+}
+
+.d-verso {
+  height: 100%;
+  background: #e8dfca;
+  padding: 14px 18px;
+  font:
+    italic 13px 'Cormorant Garamond',
+    serif;
+  color: #6a4a2a;
+}
+.d-verso .colado {
+  margin-top: 10px;
+  padding: 12px 14px;
+  background: #f5eee2;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transform: rotate(-1.5deg);
+  font: normal 17px/1.4 var(--mao);
+}
+
+/*
+ * Sob a lâmpada o papel fica escuro e a tinta comum quase some; a sombra
+ * interna cobre o fundo do documento mas fica por baixo do texto, então só
+ * o que brilha aparece.
+ */
+.sob-lampada .papel .pg > *,
+.sob-lampada .papel .d-verso .colado,
+.sob-lampada .papel .d-cheque .valor {
+  box-shadow: inset 0 0 0 9999px rgba(22, 12, 52, 0.7);
+  transition: box-shadow 0.35s;
+}
+.sob-lampada .papel .pg {
+  color: #3a3050;
+}
