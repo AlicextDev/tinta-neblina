@@ -158,6 +158,8 @@ export const Solucao = z.object({
   gancho: z.string().min(1).optional(),
   /** P.S. do inspetor na tela de resultado: puxa o fio da temporada (GDD 9.2, caso 8). */
   ps: z.string().min(1).optional(),
+  /** Recorte de jornal que vem junto do resultado e abre o próximo arquivo (GDD 9.2, caso 10). */
+  recorte: z.string().min(1).optional(),
 })
 export type Solucao = z.infer<typeof Solucao>
 

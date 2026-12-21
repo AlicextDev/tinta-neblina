@@ -1,0 +1,163 @@
+{
+  "id": "a2-c9-cartas-abertas",
+  "arquivo": 2,
+  "numero": 9,
+  "titulo": "As cartas abertas",
+  "data": "1889-08-02",
+  "dificuldade": "medio",
+  "tempoLimiteMin": 25,
+  "dicasGratis": false,
+  "ferramentas": ["lupa", "lampada"],
+  "referencias": ["tabela-de-tintas", "almanaque-1889"],
+  "suspeitos": [
+    {
+      "id": "bligh",
+      "nome": "Walter Bligh",
+      "relacao": "Separador do turno da noite, na central",
+      "alibi": "Nunca toca nas cartas depois que elas saem da central"
+    },
+    {
+      "id": "dobbs",
+      "nome": "Percy Dobbs",
+      "relacao": "Carteiro do bairro",
+      "alibi": "Só carrega os maços já amarrados"
+    },
+    {
+      "id": "moss",
+      "nome": "Sra. Harriet Moss",
+      "relacao": "Agente da agência de Mayfair",
+      "alibi": "Abre os sacos às 6h30, mas nunca fica sozinha com as cartas: o menino do telégrafo está sempre com ela"
+    },
+    {
+      "id": "alfie",
+      "nome": "Alfie Penn",
+      "relacao": "Menino do telégrafo",
+      "alibi": "Passa as manhãs entregando telegramas"
+    }
+  ],
+  "documentos": [
+    {
+      "id": "doc-bilhete",
+      "nome": "Bilhete do inspetor",
+      "tipo": "bilhete",
+      "local": "mesa",
+      "frente": "docs/bilhete-inspetor.html",
+      "verso": null,
+      "tamanho": [290, 370],
+      "posicao": [250, 420, -4],
+      "trechos": [{ "id": "t-sexta", "texto": "sexta-feira, 2 de agosto" }]
+    },
+    {
+      "id": "doc-fenwick",
+      "nome": "Envelope do Sr. Fenwick",
+      "tipo": "envelope",
+      "local": "mesa",
+      "frente": "docs/envelope-fenwick.html",
+      "verso": null,
+      "tamanho": [400, 250],
+      "posicao": [690, 430, 2],
+      "trechos": [{ "id": "t-chegada", "texto": "MAYFAIR 6.30 AM 30 JY 89" }]
+    },
+    {
+      "id": "doc-restante",
+      "nome": "Envelope de posta-restante",
+      "tipo": "envelope",
+      "local": "escaninho",
+      "frente": "docs/envelope-restante.html",
+      "verso": null,
+      "tamanho": [400, 250],
+      "posicao": [1010, 430, 3],
+      "trechos": [{ "id": "t-restante", "texto": "Posta-restante: fica no balcão, não sai com o carteiro" }]
+    },
+    {
+      "id": "doc-telegrafo",
+      "nome": "Livro de saídas do telégrafo",
+      "tipo": "registro",
+      "local": "escaninho",
+      "frente": "docs/livro-telegrafo.html",
+      "verso": null,
+      "tamanho": [360, 280],
+      "posicao": [430, 560, -2],
+      "trechos": [{ "id": "t-alfie", "texto": "saída 6h35 · volta 7h05" }]
+    },
+    {
+      "id": "doc-horario",
+      "nome": "Horário da agência",
+      "tipo": "aviso",
+      "local": "escaninho",
+      "frente": "docs/horario-agencia.html",
+      "verso": null,
+      "tamanho": [340, 270],
+      "posicao": [560, 300, -2],
+      "trechos": [
+        { "id": "t-sacos", "texto": "chegam às 6h30, abertos pela agente" },
+        { "id": "t-macos", "texto": "recebe os maços já amarrados às 7h" }
+      ]
+    },
+    {
+      "id": "doc-botas",
+      "nome": "Recibo das botas de Alfie",
+      "tipo": "recibo",
+      "local": "escaninho",
+      "frente": "docs/recibo-botas.html",
+      "verso": "docs/recibo-verso.html",
+      "tamanho": [310, 220],
+      "posicao": [900, 300, -3],
+      "trechos": [
+        { "id": "t-botas", "texto": "botas de couro, 8 xelins" },
+        { "id": "t-gorjetas", "texto": "pagas com as gorjetas guardadas desde maio" }
+      ]
+    },
+    {
+      "id": "doc-cobranca",
+      "nome": "Cobrança à Ferragens Moss",
+      "tipo": "carta",
+      "local": "escaninho",
+      "frente": "docs/cobranca-moss.html",
+      "verso": null,
+      "tamanho": [320, 270],
+      "posicao": [1050, 600, 4],
+      "trechos": [
+        { "id": "t-dezoito", "texto": "£18 em atraso" },
+        { "id": "t-prazo", "texto": "sábado, 3 de agosto" }
+      ]
+    },
+    {
+      "id": "doc-honoria",
+      "nome": "Envelope de Lady Honoria Vale",
+      "tipo": "envelope",
+      "local": "escaninho",
+      "frente": "docs/envelope-honoria.html",
+      "verso": null,
+      "tamanho": [400, 250],
+      "posicao": [200, 590, -3],
+      "trechos": [{ "id": "t-honoria", "texto": "Lady Honoria Vale" }]
+    }
+  ],
+  "acusacao": {
+    "quem": [
+      { "id": "bligh", "texto": "Walter Bligh" },
+      { "id": "dobbs", "texto": "Percy Dobbs" },
+      { "id": "moss", "texto": "Sra. Harriet Moss" },
+      { "id": "alfie", "texto": "Alfie Penn" }
+    ],
+    "como": [
+      { "id": "agencia", "texto": "Abria as cartas na agência entre 6h30 e 7h e colava de novo" },
+      { "id": "separacao", "texto": "Abria as cartas na separação da noite" },
+      { "id": "entrega", "texto": "Abria as cartas durante a entrega" }
+    ],
+    "porque": [
+      { "id": "divida", "texto": "Pagar a dívida da loja do marido" },
+      { "id": "botas", "texto": "Comprar botas novas" },
+      { "id": "segredos", "texto": "Vender os segredos das cartas" }
+    ]
+  },
+  "dicas": [
+    { "nivel": "olhar", "alvo": "doc-fenwick" },
+    { "nivel": "foco", "alvo": "t-alfie" },
+    {
+      "nivel": "pergunta",
+      "texto": "Sob a lâmpada, a cola nova está por cima ou por baixo do carimbo de chegada? E onde estava o menino do telégrafo entre 6h35 e 7h05?"
+    }
+  ]
+}

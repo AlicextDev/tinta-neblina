@@ -1,0 +1,37 @@
+{
+  "caso": "a2-c9-cartas-abertas",
+  "respostas": {
+    "quem": { "resposta": "moss", "provas": ["t-alfie"] },
+    "como": { "resposta": "agencia", "provas": ["t-chegada", "t-sacos"] },
+    "porque": { "resposta": "divida", "provas": ["t-dezoito"] }
+  },
+  "deducoes": [
+    {
+      "de": "t-chegada",
+      "para": "alibi:bligh",
+      "tipo": "confirma",
+      "texto": "A cola nova por cima do carimbo de chegada confirma o álibi de Bligh"
+    },
+    {
+      "de": "t-restante",
+      "para": "alibi:dobbs",
+      "tipo": "confirma",
+      "texto": "A carta de posta-restante nunca foi ao carteiro: confirma o álibi de Dobbs"
+    },
+    {
+      "de": "t-alfie",
+      "para": "alibi:moss",
+      "tipo": "contradiz",
+      "texto": "O livro do telégrafo contradiz o álibi da Sra. Moss"
+    }
+  ],
+  "explicacao": [
+    "**Quem:** a Sra. Moss diz que nunca fica sozinha com as cartas, mas o livro do telégrafo mostra Alfie na rua das 6h35 às 7h05 todas as manhãs da semana, levando os telegramas da Bolsa. Ela mesma rubricou o livro.",
+    "**Como:** sob a lâmpada, a cola nova do envelope do Sr. Fenwick escorre por cima do carimbo de chegada “MAYFAIR 6.30 AM 30 JY 89”. A carta foi colada de novo depois de chegar à agência. Os sacos chegam às 6h30 e o carteiro só recebe os maços às 7h: é a meia hora em que a agente fica sozinha.",
+    "**Por quê:** a loja de ferragens do marido deve £18 ao atacado, com prazo até o sábado, 3 de agosto. As cartas levavam notas de £5 e de £3.",
+    "**Álibis confirmados:** a cola por cima do carimbo de chegada tira a culpa da separação da noite, onde Bligh trabalha. A carta de posta-restante também foi aberta e nunca saiu do balcão, então não passou pelas mãos de Dobbs.",
+    "**Pista falsa:** as botas de Alfie custaram 8 xelins, pagos com as gorjetas que a mãe guardava desde maio. E as botas foram compradas no sábado, 27 de julho, antes de a primeira carta ser aberta.",
+    "**O envelope de Lady Honoria:** a cola da agência está na aba, mas sob a lâmpada aparece outra, mais velha, por baixo do selo. Essa carta foi aberta e colada antes mesmo de ir ao correio."
+  ],
+  "ps": "A carta de Lady Honoria foi aberta antes de ser postada. Quem escreve as cartas para ela está perto dela."
+}

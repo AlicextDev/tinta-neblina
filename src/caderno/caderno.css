@@ -118,8 +118,10 @@
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.28));
 }
 
+/* Recorte já usado como prova: mais apagado, mas com contraste para ler (WCAG AA). */
 .recorte-sombra.usado {
-  opacity: 0.42;
+  opacity: 0.72;
+  filter: grayscale(0.6) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.2));
 }
 
 .recorte {
@@ -174,7 +176,7 @@
   font:
     italic 13.5px 'Cormorant Garamond',
     serif;
-  color: #7a4a1a;
+  color: #4f2c0c;
   text-decoration: underline dotted;
   text-underline-offset: 2px;
   cursor: pointer;

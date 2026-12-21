@@ -3,6 +3,7 @@ import type { Caso, TipoLigacao } from '../caso/schema'
 import type { Recorte } from '../caderno/recortes'
 import { TIPOS, ehEtiqueta, type Fio } from './fios'
 import { nomeCurto } from './nome'
+import { retratoDe } from './retratos'
 import './quadro.css'
 
 /** Área útil da cortiça, dentro da moldura de 14 px. */
@@ -174,9 +175,12 @@ export function Quadro(props: Props) {
         {caso.suspeitos.map((s, i) => {
           const passo = LARGURA / caso.suspeitos.length
           const x = passo * i + (passo - 250) / 2
+          const retrato = retratoDe(s.id)
           return (
             <div key={s.id} className="ficha-suspeito" style={{ left: x }}>
-              <div className="retrato" />
+              <div className={`retrato${retrato ? ' desenhado' : ''}`}>
+                {retrato && <img src={retrato} alt="" draggable={false} />}
+              </div>
               <b>{s.nome}</b>
               <i>{s.relacao}</i>
               <span className="alfinete" style={{ left: 125, top: 6 }} />

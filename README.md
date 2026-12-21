@@ -8,7 +8,7 @@ Jogo de investigação para navegador. Londres, 1889: o jogador é o examinador 
 
 ## Estado
 
-Fase 2 do roadmap (MVP jogável) fechada e fase 3 em andamento: ciclos 1 a 3 prontos, a parte de código do ciclo 4 feita e os ciclos 5 e 6 fechados: os cinco casos do Arquivo 1 são jogáveis do começo ao fim, a partir de um menu inicial. O ciclo 7 trouxe o ranking (Cloudflare Pages Functions e D1), o ciclo 8, a privacidade, os créditos e o apoio ao jogo, o ciclo 9 abriu o Arquivo 2 com a lâmpada de exame, o verso dos papéis e o caso 6, e o ciclo 10 trouxe os casos 7 e 8, com a escrita lavada e a tinta invisível entre as linhas.
+Fase 2 do roadmap (MVP jogável) fechada e fase 3 em andamento: ciclos 1 a 3 prontos, a parte de código do ciclo 4 feita e os ciclos 5 e 6 fechados: os cinco casos do Arquivo 1 são jogáveis do começo ao fim, a partir de um menu inicial. O ciclo 7 trouxe o ranking (Cloudflare Pages Functions e D1), o ciclo 8, a privacidade, os créditos e o apoio ao jogo, o ciclo 9 abriu o Arquivo 2 com a lâmpada de exame, o verso dos papéis e o caso 6, o ciclo 10 trouxe os casos 7 e 8, com a escrita lavada e a tinta invisível entre as linhas, e o ciclo 11 fechou o Arquivo 2 com os casos 9 e 10 e deixou o quadro pronto para os retratos encomendados.
 
 - [x] Projeto com Vite, React e TypeScript, lint, formatação, testes e CI
 - [x] Formato do caso em Zod e caso 1 (Confeitaria Ashby) em JSON, com os documentos em HTML
@@ -31,6 +31,7 @@ Fase 2 do roadmap (MVP jogável) fechada e fase 3 em andamento: ciclos 1 a 3 pro
 - [ ] Ciclo 8: chave Pix
 - [x] Ciclo 9: lâmpada de exame, tabela de tintas, verso dos documentos e caso 6 (O cheque de cinco libras)
 - [x] Ciclo 10: escrita lavada e tinta invisível entre as linhas; casos 7 (O noivado desfeito) e 8 (A prataria de Belgrave)
+- [x] Ciclo 11: cola fresca sob a lâmpada; casos 9 (As cartas abertas) e 10 (O preço do silêncio), que fecha o Arquivo 2; retratos dos suspeitos no quadro, lidos de `retratos/` (os arquivos chegam com a encomenda)
 - [x] Publicação no Cloudflare Pages: https://tinta-neblina.pages.dev
 
 ### Controles
@@ -62,13 +63,13 @@ npm run dev        # abre em http://localhost:5173
 
 O jogo abre no menu inicial. Cada caso só abre depois de resolver o anterior. Um caso já liberado abre direto, sem passar pelo menu, com `?caso=<id>`, por exemplo `?caso=a1-c2-chapelaria-marsh`.
 
-| Comando          | O que faz                                                                                                                   |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `npm run build`  | Confere os tipos e gera o site em `dist/`                                                                                   |
-| `npm test`       | Testes unitários e de componentes (Vitest e Testing Library)                                                                |
-| `npm run e2e`    | Testes de ponta a ponta no Chromium, jogando os casos 1, 2, 4, 5, 6, 7 e 8 inteiros, e checagem de acessibilidade com o axe |
-| `npm run lint`   | oxlint                                                                                                                      |
-| `npm run format` | Prettier                                                                                                                    |
+| Comando          | O que faz                                                                                                                          |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run build`  | Confere os tipos e gera o site em `dist/`                                                                                          |
+| `npm test`       | Testes unitários e de componentes (Vitest e Testing Library)                                                                       |
+| `npm run e2e`    | Testes de ponta a ponta no Chromium, jogando os casos 1, 2, 4, 5, 6, 7, 8, 9 e 10 inteiros, e checagem de acessibilidade com o axe |
+| `npm run lint`   | oxlint                                                                                                                             |
+| `npm run format` | Prettier                                                                                                                           |
 
 ## Estrutura
 

@@ -1,0 +1,38 @@
+{
+  "caso": "a2-c10-preco-do-silencio",
+  "respostas": {
+    "quem": { "resposta": "dunne", "provas": ["t-portaria", "t-luvas", "t-oculos"] },
+    "como": { "resposta": "tinta", "provas": ["t-instrucoes", "t-xelim"] },
+    "porque": { "resposta": "nova-york", "provas": ["t-passagem", "t-saldo"] }
+  },
+  "deducoes": [
+    {
+      "de": "t-portaria",
+      "para": "alibi:dunne",
+      "tipo": "contradiz",
+      "texto": "O livro da portaria contradiz o álibi de Dunne"
+    },
+    {
+      "de": "t-clube",
+      "para": "alibi:durrant",
+      "tipo": "confirma",
+      "texto": "O livro do Clube Naval confirma o álibi de Durrant"
+    },
+    {
+      "de": "t-fianca",
+      "para": "alibi:fane",
+      "tipo": "confirma",
+      "texto": "O livro de fiança confirma o álibi de Odile Fane"
+    }
+  ],
+  "explicacao": [
+    "**Quem:** Dunne disse que passou a tarde de sábado no escritório de Wapping, mas a portaria anotou que o escritório fechou às 13h e que ele não compareceu. O menino descreve luvas cinza e óculos de aro dourado; na casa Vale, só o secretário usa óculos assim.",
+    "**Como:** à vista, a carta nº 4 só tem palavras recortadas de jornal. Sob a lâmpada aparecem as instruções em tinta invisível: £200 em notas usadas, sábado, 16h, banco do coreto. Às 15h40, um senhor pagou um xelim ao menino para buscar o pacote.",
+    "**Por quê:** Dunne tem passagem para Nova York no sábado, 31 de agosto. Pagou £20 de sinal e precisa de mais £40 até sexta, 30.",
+    "**Perto dela:** o carimbo é de LONDON W., o distrito Oeste, onde fica a casa Vale. No caso das cartas abertas, a carta de Lady Honoria já tinha sido aberta antes de ir ao correio: quem abre a correspondência da casa é o secretário.",
+    "**Álibis confirmados:** o Capitão Durrant assinou o livro do Clube Naval das 15h às 18h, diante do porteiro. Odile Fane assinou o livro de fiança às 16h, com visto do sargento.",
+    "**Pista falsa:** Haskett queimou papéis na grelha, mas a mando da patroa, na sexta à noite. Sob a lâmpada, o que restou foi a marca de um lacre com o pé de uma ave."
+  ],
+  "ps": "Dunne foi preso. No interrogatório disse uma única frase: “Perguntem a ela o que é o grou.” Chantagista diz qualquer coisa para se salvar. Lady Honoria mandou flores à Divisão.",
+  "recorte": "A Companhia de Navegação Vale anuncia que o vapor Gaivota parte de Wapping para Lisboa em 25 de outubro."
+}

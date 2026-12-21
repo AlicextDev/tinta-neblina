@@ -1,0 +1,198 @@
+{
+  "id": "a2-c10-preco-do-silencio",
+  "arquivo": 2,
+  "numero": 10,
+  "titulo": "O preço do silêncio",
+  "data": "1889-08-24",
+  "dificuldade": "dificil",
+  "tempoLimiteMin": 30,
+  "dicasGratis": false,
+  "ferramentas": ["lupa", "lampada"],
+  "referencias": ["tabela-de-tintas", "guia-de-carimbos"],
+  "suspeitos": [
+    {
+      "id": "dunne",
+      "nome": "Ellery Dunne",
+      "relacao": "Secretário de Lady Honoria; abre a correspondência da casa",
+      "alibi": "Passou a tarde de sábado no escritório da Companhia de Navegação Vale, em Wapping, fechando os livros"
+    },
+    {
+      "id": "durrant",
+      "nome": "Capitão Miles Durrant",
+      "relacao": "Esteve na festa do noivado desfeito",
+      "alibi": "Passou a tarde no Clube Naval"
+    },
+    {
+      "id": "fane",
+      "nome": "Odile Fane",
+      "relacao": "Solta sob fiança desde o caso do cheque; conhece o selo do grou",
+      "alibi": "Às 16h estava na delegacia assinando o livro de fiança"
+    },
+    {
+      "id": "haskett",
+      "nome": "Prue Haskett",
+      "relacao": "Criada pessoal de Lady Honoria",
+      "alibi": "Ficou com a patroa o dia inteiro"
+    }
+  ],
+  "documentos": [
+    {
+      "id": "doc-bilhete",
+      "nome": "Bilhete do inspetor",
+      "tipo": "bilhete",
+      "local": "mesa",
+      "frente": "docs/bilhete-inspetor.html",
+      "verso": null,
+      "tamanho": [290, 370],
+      "posicao": [250, 420, -4],
+      "trechos": [{ "id": "t-sabado", "texto": "sábado, 24 de agosto" }]
+    },
+    {
+      "id": "doc-anonima",
+      "nome": "Carta anônima nº 4",
+      "tipo": "carta",
+      "local": "mesa",
+      "frente": "docs/carta-anonima.html",
+      "verso": null,
+      "tamanho": [380, 300],
+      "posicao": [680, 430, 2],
+      "trechos": [
+        { "id": "t-grou", "texto": "GROU FAZ NO CAIS 4" },
+        { "id": "t-instrucoes", "texto": "£200 em notas usadas, sábado, 16h, banco do coreto." },
+        { "id": "t-carimbo-w", "texto": "LONDON W." }
+      ]
+    },
+    {
+      "id": "doc-honoria",
+      "nome": "Depoimento de Lady Honoria",
+      "tipo": "depoimento",
+      "local": "escaninho",
+      "frente": "docs/depoimento-honoria.html",
+      "verso": null,
+      "tamanho": [330, 290],
+      "posicao": [1010, 420, 3],
+      "trechos": [
+        {
+          "id": "t-versao",
+          "texto": "Se os jornais disserem que a minha companhia paga a esse homem, ela afunda."
+        },
+        { "id": "t-haskett", "texto": "a minha criada, Prue, ficou comigo a tarde inteira" }
+      ]
+    },
+    {
+      "id": "doc-policial",
+      "nome": "Relatório do agente à paisana",
+      "tipo": "relatorio",
+      "local": "escaninho",
+      "frente": "docs/relatorio-policial.html",
+      "verso": null,
+      "tamanho": [330, 300],
+      "posicao": [430, 560, -2],
+      "trechos": [
+        { "id": "t-xelim", "texto": "um senhor lhe pagou um xelim às 15h40" },
+        { "id": "t-luvas", "texto": "luvas cinza e óculos de aro dourado" }
+      ]
+    },
+    {
+      "id": "doc-empregados",
+      "nome": "Lista de empregados da casa Vale",
+      "tipo": "registro",
+      "local": "escaninho",
+      "frente": "docs/lista-empregados.html",
+      "verso": null,
+      "tamanho": [340, 260],
+      "posicao": [560, 300, -2],
+      "trechos": [{ "id": "t-oculos", "texto": "óculos de aro dourado" }]
+    },
+    {
+      "id": "doc-portaria",
+      "nome": "Livro da portaria da Companhia Vale",
+      "tipo": "registro",
+      "local": "escaninho",
+      "frente": "docs/livro-portaria.html",
+      "verso": null,
+      "tamanho": [340, 250],
+      "posicao": [780, 570, 2],
+      "trechos": [{ "id": "t-portaria", "texto": "Sr. Dunne não compareceu" }]
+    },
+    {
+      "id": "doc-clube",
+      "nome": "Livro de visitas do Clube Naval",
+      "tipo": "registro",
+      "local": "escaninho",
+      "frente": "docs/livro-clube.html",
+      "verso": null,
+      "tamanho": [340, 230],
+      "posicao": [900, 300, -3],
+      "trechos": [{ "id": "t-clube", "texto": "Capitão M. Durrant, das 15h às 18h" }]
+    },
+    {
+      "id": "doc-fianca",
+      "nome": "Livro de fiança da delegacia",
+      "tipo": "registro",
+      "local": "escaninho",
+      "frente": "docs/livro-fianca.html",
+      "verso": null,
+      "tamanho": [330, 250],
+      "posicao": [190, 580, -3],
+      "trechos": [{ "id": "t-fianca", "texto": "assinou às 16h" }]
+    },
+    {
+      "id": "doc-vapores",
+      "nome": "Recibo da companhia de vapores",
+      "tipo": "recibo",
+      "local": "escaninho",
+      "frente": "docs/recibo-vapores.html",
+      "verso": null,
+      "tamanho": [330, 220],
+      "posicao": [1050, 600, 4],
+      "trechos": [
+        { "id": "t-passagem", "texto": "Nova York, sábado, 31 de agosto" },
+        { "id": "t-saldo", "texto": "£40 a pagar até sexta, 30" }
+      ]
+    },
+    {
+      "id": "doc-queimado",
+      "nome": "Papel queimado da grelha",
+      "tipo": "fragmento",
+      "local": "escaninho",
+      "frente": "docs/papel-queimado.html",
+      "verso": null,
+      "tamanho": [300, 210],
+      "posicao": [620, 600, -4],
+      "trechos": [
+        { "id": "t-queimado", "texto": "queimado por Prue Haskett a mando da patroa" },
+        { "id": "t-lacre-ave", "texto": "a marca de um lacre com o pé de uma ave" }
+      ]
+    }
+  ],
+  "acusacao": {
+    "quem": [
+      { "id": "dunne", "texto": "Ellery Dunne" },
+      { "id": "durrant", "texto": "Capitão Miles Durrant" },
+      { "id": "fane", "texto": "Odile Fane" },
+      { "id": "haskett", "texto": "Prue Haskett" }
+    ],
+    "como": [
+      {
+        "id": "tinta",
+        "texto": "Escreveu as instruções em tinta invisível e mandou um menino buscar o dinheiro"
+      },
+      { "id": "correio", "texto": "Abriu as cartas no correio" },
+      { "id": "festa", "texto": "Ameaçou Lady Honoria pessoalmente na festa" }
+    ],
+    "porque": [
+      { "id": "nova-york", "texto": "Pagar a passagem para Nova York" },
+      { "id": "noivado", "texto": "Vingar-se do noivado desfeito" },
+      { "id": "grou", "texto": "Voltar a cobrar para o grou" }
+    ]
+  },
+  "dicas": [
+    { "nivel": "olhar", "alvo": "doc-policial" },
+    { "nivel": "foco", "alvo": "t-portaria" },
+    {
+      "nivel": "pergunta",
+      "texto": "Quem, na casa Vale, usa óculos de aro dourado? E onde ele estava, de fato, na tarde de sábado?"
+    }
+  ]
+}
