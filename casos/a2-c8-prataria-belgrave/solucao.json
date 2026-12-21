@@ -1,0 +1,38 @@
+{
+  "caso": "a2-c8-prataria-belgrave",
+  "respostas": {
+    "quem": { "resposta": "thrale", "provas": ["t-pecas", "t-n14"] },
+    "como": { "resposta": "tinta", "provas": ["t-instrucao", "t-chaves"] },
+    "porque": { "resposta": "sanatorio", "provas": ["t-trinta"] }
+  },
+  "deducoes": [
+    {
+      "de": "t-pecas",
+      "alternativas": ["t-n14"],
+      "para": "alibi:thrale",
+      "tipo": "contradiz",
+      "texto": "As linhas invisíveis contradizem o álibi da Sra. Thrale"
+    },
+    {
+      "de": "t-farmacia",
+      "para": "alibi:ned",
+      "tipo": "confirma",
+      "texto": "O livro de recados confirma o álibi de Ned"
+    },
+    {
+      "de": "t-coyle",
+      "para": "alibi:coyle",
+      "tipo": "confirma",
+      "texto": "O comprovante do banco confirma o álibi de Coyle"
+    }
+  ],
+  "explicacao": [
+    "**Quem:** sob a lâmpada, entre as linhas da carta de Ned, aparece “nº 14— a nº 17—”: o número seguido de traço, do jeito que a Sra. Thrale escreve no inventário. É ela quem põe as cartas dos criados no correio.",
+    "**Como:** as linhas invisíveis marcam o dia, a hora e o sinal: quinta, 15h, porta da área, duas batidas. Às 15h a chave do mordomo estava no banco, e o regulamento diz que as chaves nunca saem da casa sem o dono. Só a chave da governanta estava lá para abrir o armário.",
+    "**Por quê:** o sanatório de Margate cobra da Sra. Thrale £30 atrasados pelo tratamento do sobrinho.",
+    "**Quem lia as instruções:** Ned não sabia de nada. O Sr. Gage, inquilino da mãe dele, esquentava as cartas perto do fogão, e o calor fazia o suco de limão aparecer.",
+    "**Álibis confirmados:** Ned estava na Farmácia Bell às 15h10, com a rubrica do farmacêutico. Coyle depositou o dinheiro da casa às 15h05.",
+    "**Pista falsa:** a colher que a copeira penhorou é gravada E.S. 1841, herança da avó. A prataria dos Penhallow leva um P."
+  ],
+  "ps": "Lady Honoria Vale me mandou chamar de novo. Recebeu uma segunda carta. Desta vez pedem £200."
+}

@@ -355,6 +355,13 @@ const TINTAS: Array<{ nome: string; uso: string; dia: string; lampada: string; a
     amostra: 'raspado',
   },
   {
+    nome: 'Escrita lavada',
+    uso: 'texto tirado com água e sabão para escrever outro no mesmo papel',
+    dia: 'some; o papel fica um pouco ondulado',
+    lampada: 'as linhas antigas voltam em amarelo-esverdeado',
+    amostra: 'lavado',
+  },
+  {
     nome: 'Cola fresca',
     uso: 'goma de envelope aplicada há poucos dias',
     dia: 'transparente',

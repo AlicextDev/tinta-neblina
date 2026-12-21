@@ -323,6 +323,13 @@ function TelaResultado(props: Props & { resultado: Resultado }) {
           <p>{solucao.gancho}</p>
         </div>
       )}
+      {solucao.ps && (
+        <div className="gancho ps" role="note" aria-label="P.S. do inspetor">
+          <p>
+            <b>P.S.</b> {solucao.ps}
+          </p>
+        </div>
+      )}
       <NotaNoRanking casoId={caso.id} />
       {temApoio() && <ApoioNoResultado />}
       <div className="rodape-relatorio">

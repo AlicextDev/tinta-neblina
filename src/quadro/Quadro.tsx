@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Caso, TipoLigacao } from '../caso/schema'
 import type { Recorte } from '../caderno/recortes'
 import { TIPOS, ehEtiqueta, type Fio } from './fios'
+import { nomeCurto } from './nome'
 import './quadro.css'
 
 /** Área útil da cortiça, dentro da moldura de 14 px. */
@@ -35,7 +36,7 @@ function etiquetas(caso: Caso): Etiqueta[] {
   const passo = LARGURA / caso.suspeitos.length
   return caso.suspeitos.flatMap((s, i) => {
     const x0 = passo * i + (passo - 2 * ETIQUETA.w - 10) / 2
-    const primeiro = s.nome.split(' ')[0]
+    const primeiro = nomeCurto(s.nome)
     return [
       { id: `alibi:${s.id}`, tipo: 'Álibi' as const, texto: s.alibi, x: x0, dono: `o álibi de ${primeiro}` },
       {

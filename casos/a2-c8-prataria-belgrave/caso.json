@@ -1,0 +1,174 @@
+{
+  "id": "a2-c8-prataria-belgrave",
+  "arquivo": 2,
+  "numero": 8,
+  "titulo": "A prataria de Belgrave",
+  "data": "1889-07-11",
+  "dificuldade": "medio",
+  "tempoLimiteMin": 25,
+  "dicasGratis": false,
+  "ferramentas": ["lupa", "lampada"],
+  "referencias": ["tabela-de-tintas", "almanaque-1889"],
+  "suspeitos": [
+    {
+      "id": "ned",
+      "nome": "Ned Calloway",
+      "relacao": "Lacaio; escreve toda semana à mãe",
+      "alibi": "Estava na rua, fazendo os recados da casa, das 14h às 16h"
+    },
+    {
+      "id": "thrale",
+      "nome": "Sra. Agatha Thrale",
+      "relacao": "Governanta; tem uma das chaves do armário e põe no correio as cartas dos criados",
+      "alibi": "Passou a tarde no quarto fazendo as contas; a chave não saiu do cinto dela"
+    },
+    {
+      "id": "coyle",
+      "nome": "Sr. Lucius Coyle",
+      "relacao": "Mordomo; tem a outra chave",
+      "alibi": "Foi ao banco às 14h30 depositar o dinheiro da casa"
+    },
+    {
+      "id": "ivy",
+      "nome": "Ivy Sproule",
+      "relacao": "Copeira nova, admitida em junho",
+      "alibi": "Estava na lavanderia, nos fundos"
+    }
+  ],
+  "documentos": [
+    {
+      "id": "doc-bilhete",
+      "nome": "Bilhete do inspetor",
+      "tipo": "bilhete",
+      "local": "mesa",
+      "frente": "docs/bilhete-inspetor.html",
+      "verso": null,
+      "tamanho": [290, 370],
+      "posicao": [250, 420, -4],
+      "trechos": [{ "id": "t-quinta", "texto": "quinta-feira, 11 de julho" }]
+    },
+    {
+      "id": "doc-carta",
+      "nome": "Carta de Ned à mãe",
+      "tipo": "carta",
+      "local": "mesa",
+      "frente": "docs/carta-ned.html",
+      "verso": null,
+      "tamanho": [390, 320],
+      "posicao": [680, 440, 2],
+      "trechos": [
+        { "id": "t-instrucao", "texto": "quinta, 15h, porta da área, bata duas vezes" },
+        { "id": "t-pecas", "texto": "nº 14— a nº 17—" }
+      ]
+    },
+    {
+      "id": "doc-inventario",
+      "nome": "Inventário da prataria",
+      "tipo": "registro",
+      "local": "escaninho",
+      "frente": "docs/inventario.html",
+      "verso": null,
+      "tamanho": [320, 270],
+      "posicao": [1010, 420, 3],
+      "trechos": [{ "id": "t-n14", "texto": "nº 14— bule" }]
+    },
+    {
+      "id": "doc-recados",
+      "nome": "Livro de recados",
+      "tipo": "registro",
+      "local": "escaninho",
+      "frente": "docs/livro-recados.html",
+      "verso": null,
+      "tamanho": [340, 260],
+      "posicao": [420, 560, -2],
+      "trechos": [{ "id": "t-farmacia", "texto": "Farmácia Bell, 15h10" }]
+    },
+    {
+      "id": "doc-banco",
+      "nome": "Comprovante do Banco Holloway",
+      "tipo": "comprovante",
+      "local": "escaninho",
+      "frente": "docs/comprovante-banco.html",
+      "verso": null,
+      "tamanho": [340, 220],
+      "posicao": [780, 570, 2],
+      "trechos": [{ "id": "t-coyle", "texto": "depositado por L. Coyle às 15h05" }]
+    },
+    {
+      "id": "doc-mae",
+      "nome": "Depoimento da mãe de Ned",
+      "tipo": "depoimento",
+      "local": "escaninho",
+      "frente": "docs/depoimento-mae.html",
+      "verso": null,
+      "tamanho": [310, 250],
+      "posicao": [190, 580, -3],
+      "trechos": [{ "id": "t-fogao", "texto": "as esquenta perto do fogão" }]
+    },
+    {
+      "id": "doc-regulamento",
+      "nome": "Regulamento da casa",
+      "tipo": "regulamento",
+      "local": "escaninho",
+      "frente": "docs/regulamento.html",
+      "verso": null,
+      "tamanho": [320, 290],
+      "posicao": [560, 300, -2],
+      "trechos": [{ "id": "t-chaves", "texto": "nunca saem da casa sem o dono" }]
+    },
+    {
+      "id": "doc-sanatorio",
+      "nome": "Carta do sanatório à Sra. Thrale",
+      "tipo": "carta",
+      "local": "escaninho",
+      "frente": "docs/carta-sanatorio.html",
+      "verso": null,
+      "tamanho": [310, 250],
+      "posicao": [1050, 600, 4],
+      "trechos": [{ "id": "t-trinta", "texto": "atrasado em £30" }]
+    },
+    {
+      "id": "doc-cautela",
+      "nome": "Cautela de penhor de Ivy Sproule",
+      "tipo": "cautela",
+      "local": "escaninho",
+      "frente": "docs/cautela-ivy.html",
+      "verso": "docs/cautela-verso.html",
+      "tamanho": [300, 210],
+      "posicao": [900, 300, -3],
+      "trechos": [
+        { "id": "t-colher", "texto": "1 colher de prata" },
+        { "id": "t-es", "texto": "gravada E.S. 1841, herança da avó" }
+      ]
+    }
+  ],
+  "acusacao": {
+    "quem": [
+      { "id": "ned", "texto": "Ned Calloway" },
+      { "id": "thrale", "texto": "Sra. Agatha Thrale" },
+      { "id": "coyle", "texto": "Sr. Lucius Coyle" },
+      { "id": "ivy", "texto": "Ivy Sproule" }
+    ],
+    "como": [
+      {
+        "id": "tinta",
+        "texto": "Escreveu as instruções com tinta invisível nas cartas de Ned e abriu o armário com a própria chave"
+      },
+      { "id": "recados", "texto": "Ned levou a prata durante os recados" },
+      { "id": "pecas", "texto": "A copeira tirou a prata peça por peça" }
+    ],
+    "porque": [
+      { "id": "sanatorio", "texto": "Pagar o sanatório do sobrinho" },
+      { "id": "jogo", "texto": "Pagar dívidas de jogo" },
+      { "id": "penhor", "texto": "Vender a prata ao penhor" }
+    ]
+  },
+  "dicas": [
+    { "nivel": "olhar", "alvo": "doc-carta" },
+    { "nivel": "foco", "alvo": "t-pecas" },
+    {
+      "nivel": "pergunta",
+      "texto": "Sob a lâmpada, quem nesta casa escreve os números com um traço depois, como em “nº 14—”? E quem leva as cartas dos criados ao correio?"
+    }
+  ]
+}
