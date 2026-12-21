@@ -992,3 +992,235 @@
 .d-inv .ln span:first-child {
   white-space: nowrap;
 }
+
+/*
+ * Ciclo 11. Envelopes (caso 9): aba, selo, carimbo de postagem e de chegada.
+ * A cola (.cola) quase não se vê à luz do dia; sob a lâmpada a fresca brilha
+ * forte e a velha, fraca. A ordem das camadas conta a história: cola por cima
+ * do carimbo de chegada quer dizer que a carta foi colada depois de chegar.
+ */
+.d-env {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: #e6dbbd;
+  padding: 18px 16px 12px;
+  font:
+    13px/1.3 'Cormorant Garamond',
+    serif;
+  color: #2a1a0e;
+}
+.d-env .aba {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 46%;
+  background:
+    linear-gradient(to bottom right, transparent 49.4%, rgba(120, 90, 50, 0.35) 50%, transparent 50.8%) left /
+      50% 100% no-repeat,
+    linear-gradient(to bottom left, transparent 49.4%, rgba(120, 90, 50, 0.35) 50%, transparent 50.8%) right /
+      50% 100% no-repeat;
+  pointer-events: none;
+}
+.d-env .selo {
+  position: absolute;
+  right: 14px;
+  top: 12px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 46px;
+  border: 3px dotted #e6dbbd;
+  outline: 1px solid rgba(90, 20, 30, 0.5);
+  background: #b2434d;
+  font:
+    700 13px 'IM Fell English',
+    serif;
+  color: #f6e8d8;
+}
+.d-env .carimbo-postal.origem {
+  right: 40px;
+  top: 16px;
+  z-index: 2;
+}
+.d-env .carimbo-postal.chegada {
+  left: 18px;
+  right: auto;
+  top: auto;
+  bottom: 58px;
+  rotate: 6deg;
+  border-color: rgba(110, 30, 40, 0.85);
+  color: rgba(110, 30, 40, 0.9);
+}
+.d-env .carimbo-postal.chegada [data-t] {
+  display: grid;
+  justify-items: center;
+}
+.d-env .dest {
+  margin: 78px 0 0 120px;
+  font: 17px/1.3 var(--mao);
+}
+.d-env .tarja {
+  margin: 8px 0 0 120px;
+  padding: 2px 6px;
+  border: 1.5px solid #6a2a1a;
+  font:
+    700 11px/1.3 'Courier New',
+    monospace;
+  color: #6a2a1a;
+  text-transform: uppercase;
+}
+.d-env .nota {
+  position: absolute;
+  left: 110px;
+  right: 14px;
+  bottom: 10px;
+  font:
+    italic 12.5px/1.25 'Cormorant Garamond',
+    serif;
+  color: #4a3a2a;
+}
+.cola {
+  position: absolute;
+  z-index: 3;
+  border-radius: 46% 54% 42% 58% / 55% 45% 55% 45%;
+  pointer-events: none;
+  transition:
+    background 0.35s,
+    box-shadow 0.35s;
+}
+.cola.fresca {
+  background: rgba(255, 255, 255, 0.12);
+}
+.cola.velha {
+  z-index: 0;
+  background: rgba(214, 182, 100, 0.3);
+}
+.cola.sobre-chegada {
+  left: 34px;
+  bottom: 72px;
+  width: 92px;
+  height: 52px;
+}
+.cola.na-aba {
+  left: 30%;
+  top: 34%;
+  width: 40%;
+  height: 22px;
+}
+.cola.sob-selo {
+  right: 8px;
+  top: 6px;
+  width: 54px;
+  height: 64px;
+}
+/* Sob a lâmpada o carimbo continua legível, para se ver o que ficou por cima dele. */
+.sob-lampada .papel .d-env .carimbo-postal {
+  border-color: rgba(240, 190, 200, 0.8);
+  color: rgba(240, 190, 200, 0.95);
+}
+.sob-lampada .papel .cola.fresca {
+  background: radial-gradient(
+    rgba(240, 236, 255, 0.72),
+    rgba(200, 185, 255, 0.55) 55%,
+    rgba(170, 150, 255, 0.25)
+  );
+  box-shadow:
+    0 0 10px 3px rgba(210, 195, 255, 0.85),
+    0 0 26px 8px rgba(160, 130, 255, 0.5);
+  /* A cola por cima borra um pouco o que está embaixo: é assim que se vê a ordem. */
+  backdrop-filter: blur(1.2px);
+}
+.sob-lampada .papel .cola.velha {
+  background: rgba(150, 135, 200, 0.5);
+  box-shadow: 0 0 5px 1px rgba(150, 135, 200, 0.45);
+}
+.d-tav .pe {
+  margin-top: 8px;
+  font:
+    italic 12.5px/1.25 'Cormorant Garamond',
+    serif;
+  color: #5a4a3a;
+}
+
+/* Caso 10: a carta anônima de palavras recortadas e o papel tirado da grelha. */
+.d-anonima {
+  position: relative;
+  height: 100%;
+  background: #efe8d6;
+  padding: 18px 18px 12px;
+  color: #1a1612;
+}
+.d-anonima .rec {
+  max-width: 250px;
+  line-height: 1.9;
+}
+.d-anonima .rec span span,
+.d-anonima .rec > span:not([data-t]) {
+  display: inline-block;
+  padding: 0 4px;
+  background: #e2dccb;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.d-anonima .r1 {
+  font:
+    700 17px 'Cormorant Garamond',
+    serif;
+  rotate: -2deg;
+}
+.d-anonima .r2 {
+  font:
+    400 20px 'IM Fell English',
+    serif;
+  rotate: 1.5deg;
+}
+.d-anonima .r3 {
+  font:
+    italic 600 15px 'Cormorant Garamond',
+    serif;
+  rotate: -1deg;
+}
+.d-anonima .r4 {
+  font:
+    700 22px 'Courier New',
+    monospace;
+  rotate: 2deg;
+}
+.d-anonima .instrucao {
+  margin-top: 12px;
+  font: 16px/1.4 var(--mao);
+}
+.d-anonima .tira {
+  position: absolute;
+  left: 18px;
+  right: 100px;
+  bottom: 12px;
+  font:
+    italic 12.5px/1.25 'Cormorant Garamond',
+    serif;
+  color: #5a4a3a;
+}
+.d-anonima .carimbo-postal {
+  top: auto;
+  bottom: 12px;
+}
+.d-queimado {
+  height: 100%;
+  padding: 14px 18px;
+  background:
+    radial-gradient(ellipse 60% 40% at 100% 100%, #2a1a0e 40%, transparent 72%),
+    radial-gradient(ellipse 50% 35% at 0% 0%, #3a2414 35%, transparent 70%),
+    radial-gradient(ellipse 45% 30% at 95% 0%, #4a2c16 30%, transparent 70%), #d8c49a;
+  font: 15px/1.4 var(--mao);
+  color: #2a1a0e;
+}
+.d-queimado .etq {
+  margin: 18px 0 8px 40px;
+  font:
+    italic 12.5px/1.25 'Cormorant Garamond',
+    serif;
+  color: #4a3420;
+}
+.d-queimado .marca {
+  margin-top: 10px;
+}

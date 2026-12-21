@@ -325,6 +325,24 @@
   background: #ece3cc;
   font-style: italic;
 }
+.gancho.recorte {
+  max-width: 420px;
+  background: #e8e2d0;
+  border-top: 2px solid #2a2420;
+  font:
+    700 15px/1.35 'Cormorant Garamond',
+    serif;
+  color: #2a2420;
+  rotate: -1deg;
+}
+.gancho.recorte small {
+  display: block;
+  margin-bottom: 4px;
+  text-align: center;
+  font:
+    italic 400 12.5px 'IM Fell English',
+    serif;
+}
 .gancho .lacre-grou {
   flex: none;
   width: 44px;

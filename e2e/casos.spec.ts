@@ -11,7 +11,7 @@ import {
 } from './ajuda'
 
 /**
- * Ciclos 5, 6, 9 e 10: casos 2 a 8, as referências de cada um, a passagem de um
+ * Ciclos 5, 6, 9, 10 e 11: casos 2 a 10, as referências de cada um, a passagem de um
  * caso para o seguinte e o menu inicial.
  */
 
@@ -24,6 +24,8 @@ const CASOS = [
   { id: 'a2-c6-cheque-fane', titulo: 'O cheque de cinco libras', papeis: 2 },
   { id: 'a2-c7-noivado-desfeito', titulo: 'O noivado desfeito', papeis: 2 },
   { id: 'a2-c8-prataria-belgrave', titulo: 'A prataria de Belgrave', papeis: 2 },
+  { id: 'a2-c9-cartas-abertas', titulo: 'As cartas abertas', papeis: 2 },
+  { id: 'a2-c10-preco-do-silencio', titulo: 'O preço do silêncio', papeis: 2 },
 ]
 
 const anteriores = (i: number) => CASOS.slice(0, i).map((c) => c.id)
@@ -127,8 +129,8 @@ test('primeira visita: escolhe examinadora, entra no caso 1 e volta ao menu', as
   await page.getByRole('button', { name: 'Menu' }).click()
   await expect(page.getByRole('heading', { name: /Bem-vinda de volta/ })).toBeVisible()
   // Só o primeiro caso está aberto; os outros esperam o anterior ser resolvido.
-  await expect(page.getByRole('button', { name: /^Caso nº 1/ })).toBeEnabled()
-  await expect(page.getByRole('button', { name: /^Caso nº 2/ })).toBeDisabled()
+  await expect(page.getByRole('button', { name: /^Caso nº 1 / })).toBeEnabled()
+  await expect(page.getByRole('button', { name: /^Caso nº 2 / })).toBeDisabled()
   await page.getByRole('button', { name: 'Trocar para examinador' }).click()
   await expect(page.getByRole('heading', { name: /Bem-vindo de volta/ })).toBeVisible()
 })
@@ -407,4 +409,95 @@ test('resolve o caso 8 com a tinta invisível entre as linhas e mostra o P.S. do
   await expect(resultado.getByRole('note', { name: 'P.S. do inspetor' })).toContainText(
     'Desta vez pedem £200',
   )
+})
+
+test('caso 9: sob a lâmpada a cola nova brilha por cima do carimbo de chegada', async ({ page }) => {
+  await abrirCaso(page, CASOS[8].id, anteriores(8))
+  await abrirPasta(page, 2)
+  const cola = papel(page, 'doc-fenwick').locator('.cola.fresca')
+  const brilho = () => cola.evaluate((el) => getComputedStyle(el).boxShadow)
+  expect(await brilho()).toBe('none')
+  await page.keyboard.press('l')
+  expect(await brilho()).not.toBe('none')
+  // A cola fica numa camada acima do carimbo: foi passada depois de a carta chegar.
+  const camadas = await papel(page, 'doc-fenwick').evaluate((p) => {
+    const z = (sel: string) => Number(getComputedStyle(p.querySelector(sel)!).zIndex) || 0
+    return { cola: z('.cola.fresca'), carimbo: z('.carimbo-postal.chegada') }
+  })
+  expect(camadas.cola).toBeGreaterThan(camadas.carimbo)
+})
+
+test('resolve o caso 9 com a cola, o livro do telégrafo e a cobrança', async ({ page }) => {
+  test.slow()
+  await abrirCaso(page, CASOS[8].id, anteriores(8))
+  await abrirPasta(page, 2)
+  await tirarTodos(page)
+  await recortar(page, 'doc-fenwick', 't-chegada')
+  await recortar(page, 'doc-restante', 't-restante')
+  await recortar(page, 'doc-telegrafo', 't-alfie')
+  await recortar(page, 'doc-horario', 't-sacos')
+  await recortar(page, 'doc-cobranca', 't-dezoito')
+
+  // O recibo das botas tem verso: a pista falsa se desfaz nele.
+  await page.getByRole('button', { name: 'Virar Recibo das botas de Alfie' }).press('Enter')
+  await expect(papel(page, 'doc-botas')).toContainText('gorjetas guardadas desde maio')
+
+  await page.getByRole('button', { name: 'Abrir o quadro de conexões', exact: true }).click()
+  await ligar(page, 'MAYFAIR 6.30 AM 30 JY 89', /^Álibi de Walter/, 'confirma ✓')
+  await ligar(page, 'Posta-restante: fica no balcão', /^Álibi de Percy/, 'confirma ✓')
+  await ligar(page, 'saída 6h35 · volta 7h05', /^Álibi de Harriet/, 'contradiz ✕')
+  await page.keyboard.press('Escape')
+
+  await page.getByRole('button', { name: 'Fazer acusação' }).click()
+  await escolher(page, 'Quem cometeu o crime?', 'Sra. Harriet Moss', /saída 6h35/)
+  await escolher(page, 'Como foi feito?', 'Abria as cartas na agência', /MAYFAIR 6.30 AM/)
+  await escolher(page, 'Por quê?', 'Pagar a dívida da loja do marido', /£18 em atraso/)
+  await page.getByRole('button', { name: 'Assinar e entregar' }).click()
+
+  const resultado = page.getByRole('dialog', { name: 'Relatório aceito' })
+  await expect(resultado).toContainText('✓ O livro do telégrafo contradiz o álibi da Sra. Moss')
+  await expect(resultado).toContainText('✓ A carta de posta-restante nunca foi ao carteiro')
+  await expect(resultado.getByRole('note', { name: 'P.S. do inspetor' })).toContainText(
+    'aberta antes de ser postada',
+  )
+})
+
+test('resolve o caso 10, fecha o Arquivo 2 e mostra o recorte de jornal', async ({ page }) => {
+  test.slow()
+  await abrirCaso(page, CASOS[9].id, anteriores(9))
+  await abrirPasta(page, 2)
+  const instrucoes = papel(page, 'doc-anonima').locator('[data-t="t-instrucoes"]')
+  expect(await instrucoes.evaluate((el) => getComputedStyle(el).color)).toBe('rgba(0, 0, 0, 0)')
+
+  await tirarTodos(page)
+  await page.keyboard.press('l')
+  await recortar(page, 'doc-anonima', 't-instrucoes')
+  await page.keyboard.press('l')
+  await recortar(page, 'doc-policial', 't-luvas')
+  await recortar(page, 'doc-portaria', 't-portaria')
+  await recortar(page, 'doc-clube', 't-clube')
+  await recortar(page, 'doc-fianca', 't-fianca')
+  await recortar(page, 'doc-vapores', 't-passagem')
+
+  await page.getByRole('button', { name: 'Abrir o quadro de conexões', exact: true }).click()
+  await ligar(page, 'Sr. Dunne não compareceu', /^Álibi de Ellery/, 'contradiz ✕')
+  await ligar(page, 'Capitão M. Durrant, das 15h às 18h', /^Álibi de Miles/, 'confirma ✓')
+  await ligar(page, 'assinou às 16h', /^Álibi de Odile/, 'confirma ✓')
+  await page.keyboard.press('Escape')
+
+  await page.getByRole('button', { name: 'Fazer acusação' }).click()
+  await escolher(page, 'Quem cometeu o crime?', 'Ellery Dunne', /não compareceu/)
+  await escolher(page, 'Como foi feito?', 'Escreveu as instruções em tinta invisível', /£200 em notas usadas/)
+  await escolher(page, 'Por quê?', 'Pagar a passagem para Nova York', /Nova York/)
+  await page.getByRole('button', { name: 'Assinar e entregar' }).click()
+
+  const resultado = page.getByRole('dialog', { name: 'Relatório aceito' })
+  await expect(resultado).toContainText('✓ O livro da portaria contradiz o álibi de Dunne')
+  await expect(resultado.getByRole('note', { name: 'P.S. do inspetor' })).toContainText(
+    'Perguntem a ela o que é o grou.',
+  )
+  await expect(resultado.getByRole('note', { name: 'Recorte de jornal' })).toContainText(
+    'o vapor Gaivota parte de Wapping para Lisboa',
+  )
+  await semProblemasGraves(page, 'resultado do caso 10')
 })
